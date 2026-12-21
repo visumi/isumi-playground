@@ -1,19 +1,16 @@
-import { UpperCasePipe } from "@angular/common";
 import { HttpErrorResponse } from "@angular/common/http";
 import { ChangeDetectionStrategy, Component, DestroyRef, HostListener, OnInit, computed, effect, inject, signal, untracked } from "@angular/core";
+import { NgTemplateOutlet } from "@angular/common";
 import { FormsModule } from "@angular/forms";
 import {
   LucideArrowBigRightDash,
   LucideArrowUp,
-  LucideBanknoteArrowUp,
-  LucideCalendar,
   LucideCalendarDays,
   LucideCheck,
   LucideChevronLeft,
   LucideChevronRight,
   LucideDownload,
   LucideBrushCleaning,
-  LucideCoins,
   LucideGoal,
   LucidePencil,
   LucidePiggyBank,
@@ -21,13 +18,18 @@ import {
   LucideReceiptText,
   LucideSearch,
   LucideSettings2,
-  LucideTableOfContents,
   LucideTrash2,
   LucideCalendarRange,
   LucideUpload,
   LucideBrickWall,
   LucideDollarSign,
-  LucideBlocks
+  LucideBlocks,
+  LucideTrendingDown,
+  LucideTrendingUp,
+  LucideCalendar,
+  LucideCalendars,
+  LucideBanknoteArrowUp,
+  LucideSave
 } from "@lucide/angular";
 import { MonthlyExpensesService } from "../../core/api/monthly-expenses.service";
 import { MonthlyExpenseCatalogItem, MonthlyExpenseDetail, MonthlyExpenseItem, MonthlyExpenseMonth, MonthlyExpensePendingItem, MonthlyExpenseType, UpsertMonthlyExpenseItemRequest } from "../../core/api/api.types";
@@ -37,6 +39,8 @@ import { formatBrl, formatMoneyInput, normalizeDecimalInput, parseMoneyCents } f
 import { environment } from "../../../environments/environment";
 import { finalize, firstValueFrom } from "rxjs";
 
+import { groupByDay } from "./group-by-day";
+import { installmentsInProgress } from "./installments-in-progress";
 import {
   CATALOG_PALETTE,
   MONTH_NAMES,
@@ -56,6 +60,7 @@ const MAX_CSV_IMPORT_ROWS = 1_000;
 const MOBILE_SWIPE_LIMIT_PX = 88;
 const MOBILE_SWIPE_THRESHOLD_PX = 56;
 const MOBILE_SWIPE_AXIS_LOCK_PX = 8;
+const SEGMENT_SIZE = 100 / 3;
 const CATEGORY_INSIGHT_LIMIT = 5;
 const CATEGORY_OTHER_COLOR = "#71717a";
 const CATEGORY_CHART_RADIUS = 42;
@@ -80,6 +85,7 @@ interface MonthlyExpenseInsight {
   standalone: true,
   imports: [
     FormsModule,
+    NgTemplateOutlet,
     IsumiButtonComponent,
     IsumiEmptyStateComponent,
     IsumiFilterChipComponent,
@@ -89,18 +95,14 @@ interface MonthlyExpenseInsight {
     IsumiTabComponent,
     IsumiTagComponent,
     IsumiTooltipComponent,
-    UpperCasePipe,
     LucideArrowBigRightDash,
     LucideArrowUp,
-    LucideBanknoteArrowUp,
-    LucideCalendar,
     LucideCalendarDays,
     LucideCheck,
     LucideChevronLeft,
     LucideChevronRight,
     LucideDownload,
     LucideBrushCleaning,
-    LucideCoins,
     LucideGoal,
     LucidePencil,
     LucidePiggyBank,
@@ -111,10 +113,15 @@ interface MonthlyExpenseInsight {
     LucideDollarSign,
     LucideSearch,
     LucideSettings2,
-    LucideTableOfContents,
     LucideTrash2,
     LucideUpload,
-    LucideBlocks
+    LucideBlocks,
+    LucideTrendingDown,
+    LucideTrendingUp,
+    LucideCalendar,
+    LucideCalendars,
+    LucideBanknoteArrowUp,
+    LucideSave
   ],
   templateUrl: "./monthly-expenses.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -141,6 +148,12 @@ export class MonthlyExpensesComponent implements OnInit {
   readonly selectedMonth = signal(new Date().getMonth() + 1);
   readonly income = signal("");
   readonly variableLimit = signal("");
+  readonly valuesChanged = computed(() => {
+    const month = this.detail()?.month;
+
+    return !!month && (parseMoneyCents(this.income(), { allowZero: true }) !== month.incomeCents
+      || parseMoneyCents(this.variableLimit(), { allowZero: true }) !== month.variableLimitCents);
+  });
   readonly query = signal("");
   readonly selectedView = signal<MonthlyExpenseView>("list");
   readonly insightMode = signal<MonthlyExpenseInsightMode>("category");
@@ -148,7 +161,6 @@ export class MonthlyExpensesComponent implements OnInit {
   readonly categoryFilter = signal("ALL");
   readonly paymentFilter = signal("ALL");
   readonly csvErrors = signal<Array<{ line: number; message: string }>>([]);
-  readonly mobileActionsOpen = signal(false);
   readonly mobileSwipeItemId = signal<string | null>(null);
   readonly mobileSwipeOffset = signal(0);
   readonly activeInsightId = signal<string | null>(null);
@@ -208,23 +220,23 @@ export class MonthlyExpensesComponent implements OnInit {
   }
 
   readonly variableBands = [
-    { track: "bg-green-500/20", fill: "bg-green-500", ring: "ring-green-500", halo: "bg-green-500/40" },
-    { track: "bg-yellow-500/20", fill: "bg-yellow-500", ring: "ring-yellow-500", halo: "bg-yellow-500/40" },
-    { track: "bg-orange-500/20", fill: "bg-orange-500", ring: "ring-orange-500", halo: "bg-orange-500/40" },
-    { track: "bg-red-500/20", fill: "bg-red-500", ring: "ring-red-500", halo: "bg-red-500/40" }
+    { track: "bg-success/20", fill: "bg-success", ring: "ring-success", halo: "bg-success/40", text: "text-success" },
+    { track: "bg-warning/20", fill: "bg-warning", ring: "ring-warning", halo: "bg-warning/40", text: "text-warning" },
+    { track: "bg-destructive/20", fill: "bg-destructive", ring: "ring-destructive", halo: "bg-destructive/40", text: "text-destructive" }
   ];
-  readonly variableMarkerBand = computed(() => this.variableBands[Math.min(3, Math.floor(this.shownProgress() / 25))]);
-  // Os 4 segmentos têm vão de 4px: a posição soma segmentos inteiros (25% + 1px) e a fração do atual (25% - 3px).
+  readonly variableStatus = computed(() => this.variableBands[Math.min(2, Math.floor(this.variableProgress() / SEGMENT_SIZE))]);
+  readonly variableMarkerBand = computed(() => this.variableBands[Math.min(2, Math.floor(this.shownProgress() / SEGMENT_SIZE))]);
+  // Os 3 segmentos têm vão de 4px: a posição soma segmentos inteiros (1/3 + 4/3px) e a fração do atual (1/3 - 8/3px).
   readonly variableMarkerLeft = computed(() => {
     const progress = this.shownProgress();
-    const index = Math.min(3, Math.floor(progress / 25));
-    const within = (progress - index * 25) / 25;
+    const index = Math.min(2, Math.floor(progress / SEGMENT_SIZE));
+    const within = (progress - index * SEGMENT_SIZE) / SEGMENT_SIZE;
 
-    return `calc(${index} * (25% + 1px) + ${within} * (25% - 3px))`;
+    return `calc(${index} * (33.3333% + 1.3333px) + ${within} * (33.3333% - 2.6667px))`;
   });
 
   segmentFill(index: number): number {
-    return Math.min(100, Math.max(0, (this.shownProgress() - index * 25) * 4));
+    return Math.min(100, Math.max(0, ((this.shownProgress() - index * SEGMENT_SIZE) / SEGMENT_SIZE) * 100));
   }
   readonly filteredItems = computed(() => {
     const search = this.query().trim().toLocaleLowerCase("pt-BR");
@@ -243,6 +255,8 @@ export class MonthlyExpensesComponent implements OnInit {
       return matchesSearch && matchesType && matchesCategory && matchesPayment;
     });
   });
+  readonly installments = computed(() => installmentsInProgress(this.detail()?.items || []));
+  readonly groupedItems = computed(() => groupByDay(this.filteredItems()));
   readonly insights = computed<MonthlyExpenseInsight[]>(() => {
     const detail = this.detail();
     const totalCents = detail?.summary.monthTotalCents || 0;
@@ -440,6 +454,14 @@ export class MonthlyExpensesComponent implements OnInit {
       next: (updated) => this.setDetail(updated),
       error: () => this.toast.error("Não foi possível salvar os valores do mês.", { id: "monthly-expense-settings-save-error" })
     });
+  }
+
+  setIncome(value: string | number): void {
+    this.income.set(normalizeDecimalInput(value));
+  }
+
+  setVariableLimit(value: string | number): void {
+    this.variableLimit.set(normalizeDecimalInput(value));
   }
 
   migrateFixedExpensesToNextMonth(): void {
@@ -646,11 +668,6 @@ export class MonthlyExpensesComponent implements OnInit {
     return `linear-gradient(90deg, color-mix(in srgb, ${color} 18%, transparent), rgb(255 255 255 / 0.03) 42%, rgb(255 255 255 / 0.015))`;
   }
 
-  toggleMobileActions(): void {
-    this.mobileActionsOpen.update((open) => !open);
-    this.closeMobileExpenseAction();
-  }
-
   startMobileExpenseSwipe(event: PointerEvent, itemId: string): void {
     if (event.pointerType === "mouse" && event.button !== 0) {
       return;
@@ -837,14 +854,6 @@ export class MonthlyExpensesComponent implements OnInit {
   tagTone(color: string): IsumiTagTone {
     const normalized = color.trim().toLowerCase();
     return CATALOG_PALETTE.find((option) => option.color === normalized)?.tone ?? "slate";
-  }
-
-  setIncome(value: string | number): void {
-    this.income.set(normalizeDecimalInput(value));
-  }
-
-  setVariableLimit(value: string | number): void {
-    this.variableLimit.set(normalizeDecimalInput(value));
   }
 
   private loadDetail(monthId: string): void {

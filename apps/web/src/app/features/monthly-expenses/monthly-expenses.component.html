@@ -1,289 +1,223 @@
-<section class="grid gap-5" aria-labelledby="monthly-expenses-title">
+<section class="grid gap-4" aria-labelledby="monthly-expenses-title">
   <isumi-page-header eyebrow="Ferramenta" title="Gastos mensais" titleId="monthly-expenses-title" />
 
-  <header class="grid gap-5 overflow-hidden rounded-xl bg-card p-5 text-card-foreground max-sm:p-4">
-    <div class="flex items-start justify-between gap-5 max-lg:flex-col">
-      <div class="min-w-0">
-        <isumi-tag tone="primary">
-          <svg icon lucideCalendarRange aria-hidden="true"></svg>
-          {{ monthLabel() }}
-        </isumi-tag>
-      </div>
+  <div class="grid grid-cols-[2.75rem_minmax(0,1fr)_2.75rem] items-center gap-2 sm:max-w-sm"
+    role="group" aria-label="Escolher mês">
+    <isumi-button variant="secondary" size="sm" iconOnly ariaLabel="Mês anterior" (click)="shiftMonth(-1)">
+      <svg icon lucideChevronLeft class="size-5" aria-hidden="true"></svg>
+      Mês anterior
+    </isumi-button>
 
-      <div
-        class="grid grid-cols-[2.25rem_minmax(13rem,18rem)_2.25rem] items-center gap-3 max-lg:w-full max-lg:grid-cols-[2.25rem_minmax(0,1fr)_2.25rem]">
-        <isumi-button variant="secondary" size="sm" iconOnly ariaLabel="Mês anterior" (click)="shiftMonth(-1)">
-          <svg icon lucideChevronLeft class="size-5" aria-hidden="true"></svg>
-          Mês anterior
-        </isumi-button>
+    <label class="relative grid items-center">
+      <svg lucideCalendarDays class="pointer-events-none absolute left-3 z-10 size-4 text-muted-foreground"
+        aria-hidden="true"></svg>
+      <select isumiSelect size="sm" class="pl-9 font-semibold leading-none" [disabled]="months().length === 0"
+        [ngModel]="activeMonth()?.id || ''" (ngModelChange)="selectMonth($event)"
+        aria-label="Selecionar mês cadastrado">
+        @if (months().length === 0) {
+        <option value="">Nenhum mês encontrado</option>
+        } @else if (!activeMonth()) {
+        <option value="">{{ selectedMonth().toString().padStart(2, "0") }}/{{ selectedYear() }}</option>
+        }
+        @for (month of monthOptions(); track month.id) {
+        <option [value]="month.id">{{ month.month.toString().padStart(2, "0") }}/{{ month.year }}</option>
+        }
+      </select>
+    </label>
 
-        <label class="relative grid items-center">
-          <svg lucideCalendarDays class="pointer-events-none absolute left-3 z-10 size-4 text-muted-foreground"
-            aria-hidden="true"></svg>
-          <select isumiSelect size="sm" class="pl-9 font-semibold leading-none" [disabled]="months().length === 0"
-            [ngModel]="activeMonth()?.id || ''" (ngModelChange)="selectMonth($event)"
-            aria-label="Selecionar mês cadastrado">
-            @if (months().length === 0) {
-            <option value="">Nenhum mês encontrado</option>
-            } @else if (!activeMonth()) {
-            <option value="">{{ selectedMonth().toString().padStart(2, "0") }}/{{ selectedYear() }}</option>
-            }
-            @for (month of monthOptions(); track month.id) {
-            <option [value]="month.id">{{ month.month.toString().padStart(2, "0") }}/{{ month.year }}</option>
-            }
-          </select>
-        </label>
-
-        <isumi-button variant="secondary" size="sm" iconOnly ariaLabel="Próximo mês" (click)="shiftMonth(1)">
-          <svg icon lucideChevronRight class="size-5" aria-hidden="true"></svg>
-          Próximo mês
-        </isumi-button>
-      </div>
-    </div>
-
-    @if (detail(); as state) {
-    <div class="grid grid-cols-[minmax(0,1fr)_minmax(17rem,22rem)] items-stretch gap-4 max-lg:grid-cols-1">
-      <section class="grid min-h-44 content-between gap-6 rounded-lg bg-secondary p-[1.1rem]"
-        aria-labelledby="summary-title">
-        <div class="grid gap-4">
-          <div class="grid gap-1">
-            <h2 id="summary-title" class="m-0 text-xl font-semibold">Gasto variável</h2>
-            <p class="m-0 mt-1 text-sm text-muted-foreground">Quanto do limite variável já foi consumido.</p>
-          </div>
-
-          <div class="grid grid-cols-2 gap-3 max-lg:grid-cols-1">
-            <article class="grid min-h-[5.25rem] content-center gap-[0.45rem] rounded-lg bg-secondary px-4 py-3.5">
-              <span class="text-xs font-medium text-subtle">Gastos</span>
-              <strong class="text-2xl leading-none text-destructive">{{ money(state.summary.variableSpentCents)
-                }}</strong>
-            </article>
-
-            <article class="grid min-h-[5.25rem] content-center gap-[0.45rem] rounded-lg bg-secondary px-4 py-3.5">
-              <span class="text-xs font-medium text-subtle">Restante</span>
-              <strong class="text-2xl leading-none text-success"
-                [class.text-destructive]="state.summary.variableRemainingCents < 0">{{
-                money(state.summary.variableRemainingCents) }}</strong>
-            </article>
-          </div>
-        </div>
-
-        <div class="grid gap-2.5">
-          <div class="flex items-baseline justify-between gap-3">
-            @if (state.summary.variableLimitCents > 0) {
-            <span class="text-sm font-medium" [class.text-destructive]="state.summary.variableRemainingCents < 0">
-              {{ state.summary.variableRemainingCents < 0 ? "Limite excedido" : variableProgress() + "% do limite" }}
-            </span>
-            <span class="text-xs font-medium tabular-nums text-subtle">Limite {{ money(state.summary.variableLimitCents) }}</span>
-            } @else {
-            <span class="text-sm font-medium text-muted-foreground">Defina o limite variável para acompanhar o consumo.</span>
-            }
-          </div>
-          <div class="relative grid grid-cols-4 gap-1" role="progressbar" aria-label="Consumo do limite variável"
-            [attr.aria-valuenow]="variableProgress()" aria-valuemin="0" aria-valuemax="100"
-            [attr.aria-valuetext]="variableProgress() + '% do limite consumido'">
-            @for (band of variableBands; track band.fill; let i = $index) {
-            <div class="h-2.5 overflow-hidden rounded-full" [class]="band.track" aria-hidden="true">
-              <div class="h-full rounded-full"
-                [class]="band.fill" [style.width.%]="segmentFill(i)"></div>
-            </div>
-            }
-          @if (state.summary.variableLimitCents > 0) {
-            <span class="pointer-events-none absolute left-0 top-1/2 size-[1.125rem] -translate-x-1/2 -translate-y-1/2"
-              [style.left]="variableMarkerLeft()" aria-hidden="true">
-              <span class="absolute inset-0 animate-ping rounded-full [animation-duration:2.4s]" [class]="variableMarkerBand().halo"></span>
-              <span class="relative block size-full rounded-full bg-white shadow-md shadow-black/30 ring-[3px] transition-shadow"
-                [class]="variableMarkerBand().ring"></span>
-            </span>
-            }
-          </div>
-          <div class="grid grid-cols-4 text-xs font-medium tabular-nums text-subtle" aria-hidden="true">
-            <span>0%</span><span>25%</span><span>50%</span><span>75%</span>
-          </div>
-        </div>
-      </section>
-
-      <section class="grid content-end gap-4 rounded-lg bg-secondary p-4" aria-label="Valores do mês">
-        <label class="grid gap-2">
-          <span class="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground">
-            <span class="grid size-7 place-items-center rounded-md bg-secondary text-success">
-              <svg lucideBanknoteArrowUp class="size-4" aria-hidden="true"></svg>
-            </span>
-            Entrada
-          </span>
-          <input isumiInput inputmode="decimal" name="income" [ngModel]="income()" (ngModelChange)="setIncome($event)"
-            placeholder="0,00">
-        </label>
-
-        <label class="grid gap-2">
-          <span class="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground">
-            <span class="grid size-7 place-items-center rounded-md bg-secondary text-warning">
-              <svg lucideGoal class="size-4" aria-hidden="true"></svg>
-            </span>
-            Limite variável
-          </span>
-          <input isumiInput inputmode="decimal" name="variableLimit" [ngModel]="variableLimit()"
-            (ngModelChange)="setVariableLimit($event)" placeholder="0,00">
-        </label>
-
-        <isumi-button fullWidth [loading]="saving()" (click)="saveSettings()">
-          Salvar
-        </isumi-button>
-      </section>
-    </div>
-    } @else if (loading()) {
-    <div class="grid grid-cols-[minmax(0,1fr)_minmax(17rem,22rem)] items-stretch gap-4 max-lg:grid-cols-1"
-      aria-label="Carregando orçamento do mês">
-      <section class="grid min-h-44 content-between gap-6 rounded-lg bg-secondary p-[1.1rem]">
-        <div class="grid gap-4">
-          <div class="grid gap-2">
-            <div class="h-5 w-36 animate-pulse rounded-sm bg-muted"></div>
-            <div class="h-4 w-64 max-w-full animate-pulse rounded-sm bg-muted"></div>
-          </div>
-          <div class="grid grid-cols-2 gap-3 max-lg:grid-cols-1">
-            <div class="min-h-[5.25rem] animate-pulse rounded-lg bg-secondary"></div>
-            <div class="min-h-[5.25rem] animate-pulse rounded-lg bg-secondary"></div>
-          </div>
-        </div>
-        <div class="grid gap-2.5">
-          <div class="h-2 animate-pulse rounded-full bg-muted"></div>
-          <div class="h-4 animate-pulse rounded-sm bg-muted/70"></div>
-        </div>
-      </section>
-
-      <section class="grid content-end gap-4 rounded-lg bg-secondary p-4">
-        <div class="grid gap-2">
-          <div class="h-4 w-28 animate-pulse rounded-sm bg-muted"></div>
-          <div class="h-12 animate-pulse rounded-sm bg-muted"></div>
-        </div>
-        <div class="grid gap-2">
-          <div class="h-4 w-36 animate-pulse rounded-sm bg-muted"></div>
-          <div class="h-12 animate-pulse rounded-sm bg-muted"></div>
-        </div>
-        <div class="h-10 animate-pulse rounded-sm bg-muted"></div>
-      </section>
-    </div>
-    } @else {
-    <div class="flex items-center justify-between gap-4 rounded-lg bg-secondary/80 p-4 max-sm:grid">
-      <div class="flex min-w-0 items-start gap-3">
-        <span class="grid size-10 shrink-0 place-items-center rounded-md bg-primary/10 text-primary" aria-hidden="true">
-          <svg lucideCalendar class="size-5"></svg>
-        </span>
-        <div class="min-w-0">
-          <strong class="block text-base">Criar orçamento de {{ monthLabel() }}</strong>
-          <span class="block max-w-[64ch] text-sm leading-6 text-muted-foreground">Este mês ainda não tem entradas,
-            comece agora mesmo clicando no botão de Criar.</span>
-        </div>
-      </div>
-      <isumi-button mobileFull class="shrink-0 justify-self-end" [loading]="saving()" (click)="createSelectedMonth()">
-        <svg icon lucidePlus class="size-4" aria-hidden="true"></svg>
-        Criar
-      </isumi-button>
-    </div>
-    }
-  </header>
+    <isumi-button variant="secondary" size="sm" iconOnly ariaLabel="Próximo mês" (click)="shiftMonth(1)">
+      <svg icon lucideChevronRight class="size-5" aria-hidden="true"></svg>
+      Próximo mês
+    </isumi-button>
+  </div>
 
   @if (detail(); as state) {
-  <section class="grid gap-4" aria-label="Resumo financeiro">
-    <div class="grid grid-cols-4 gap-3 max-lg:grid-cols-2 max-sm:grid-cols-2 max-sm:gap-2">
-      <article class="grid min-h-[5.5rem] content-center gap-2 rounded-lg bg-card p-4 max-sm:min-h-[4.75rem] max-sm:gap-1.5 max-sm:p-3">
-        <span class="text-footnote font-medium text-muted-foreground max-sm:text-caption max-sm:leading-4">Gastos fixos</span>
-        <div class="flex min-w-0 items-center gap-3 max-sm:gap-2">
-          <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-secondary text-muted-foreground max-sm:size-8">
-            <svg lucideBrickWall class="size-5 stroke-[2.35] max-sm:size-4" aria-hidden="true"></svg>
-          </span>
-          <strong class="min-w-0 truncate text-xl leading-tight max-sm:text-sm">{{ money(state.summary.fixedTotalCents) }}</strong>
+  <div class="grid items-stretch gap-4 lg:grid-cols-2">
+    <!-- Orçamento: entra, sai e sobra, na ordem em que se lê -->
+    <div class="contents lg:grid lg:grid-rows-[auto_1fr] lg:gap-4">
+    <section class="order-1 grid content-start gap-3 rounded-xl bg-card p-5 max-sm:p-4 lg:order-none" aria-labelledby="budget-title">
+      <h2 id="budget-title" class="m-0 text-base font-semibold">Orçamento de {{ monthLabel() }}</h2>
+
+      <div class="grid gap-1">
+        <span class="text-footnote font-medium text-muted-foreground">Sobra do mês</span>
+        <strong class="text-3xl tabular-nums"
+          [class.text-success]="state.summary.unallocatedCents >= 0"
+          [class.text-destructive]="state.summary.unallocatedCents < 0">{{ money(state.summary.unallocatedCents) }}</strong>
+        @if (state.summary.unallocatedCents < 0) {
+        <span class="text-footnote text-destructive">Os gastos passaram da entrada.</span>
+        }
+      </div>
+
+      <dl class="m-0 grid grid-cols-2 gap-3">
+        <div class="grid gap-0.5 rounded-lg bg-success/10 px-4 py-2.5">
+          <dt class="inline-flex items-center gap-1.5 text-xs font-medium text-success">
+            <svg lucideTrendingUp class="size-3.5" aria-hidden="true"></svg>
+            Entrada
+          </dt>
+          <dd class="m-0 text-base font-semibold tabular-nums">{{ money(state.summary.incomeCents) }}</dd>
         </div>
-      </article>
-      <article class="grid min-h-[5.5rem] content-center gap-2 rounded-lg bg-card p-4 max-sm:min-h-[4.75rem] max-sm:gap-1.5 max-sm:p-3">
-        <span class="text-footnote font-medium text-muted-foreground max-sm:text-caption max-sm:leading-4">Gastos da reserva</span>
-        <div class="flex min-w-0 items-center gap-3 max-sm:gap-2">
-          <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-secondary text-muted-foreground max-sm:size-8">
-            <svg lucidePiggyBank class="size-5 stroke-[2.35] max-sm:size-4" aria-hidden="true"></svg>
-          </span>
-          <strong class="min-w-0 truncate text-xl leading-tight max-sm:text-sm">{{ money(state.summary.reserveTotalCents) }}</strong>
+        <div class="grid gap-0.5 rounded-lg bg-destructive/10 px-4 py-2.5">
+          <dt class="inline-flex items-center gap-1.5 text-xs font-medium text-destructive">
+            <svg lucideTrendingDown class="size-3.5" aria-hidden="true"></svg>
+            Gastos totais
+          </dt>
+          <dd class="m-0 text-base font-semibold tabular-nums">{{ money(state.summary.monthTotalCents) }}</dd>
         </div>
-      </article>
-      <article class="grid min-h-[5.5rem] content-center gap-2 rounded-lg bg-card p-4 max-sm:min-h-[4.75rem] max-sm:gap-1.5 max-sm:p-3">
-        <span class="text-footnote font-medium text-muted-foreground max-sm:text-caption max-sm:leading-4">Gastos totais</span>
-        <div class="flex min-w-0 items-center gap-3 max-sm:gap-2">
-          <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-secondary text-muted-foreground max-sm:size-8">
-            <svg lucideDollarSign class="size-5 stroke-[2.35] max-sm:size-4" aria-hidden="true"></svg>
+      </dl>
+    </section>
+
+      <section class="relative isolate order-4 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 overflow-hidden rounded-xl bg-card p-4 max-sm:p-3 lg:order-none" aria-label="Parcelas em andamento">
+        <svg lucideCalendars class="pointer-events-none absolute -bottom-4 -right-4 -z-10 size-20 text-[color-mix(in_oklab,var(--color-amber-500)_20%,var(--card))] max-sm:size-16" aria-hidden="true"></svg>
+        <div class="flex min-w-0 items-center gap-2">
+          <span class="truncate text-sm font-semibold">
+            Parcelas <span class="font-medium text-muted-foreground">· próximos 3 meses</span>
           </span>
-          <strong class="min-w-0 truncate text-xl leading-tight max-sm:text-sm">{{ money(state.summary.monthTotalCents) }}</strong>
         </div>
-      </article>
-      <article class="grid min-h-[5.5rem] content-center gap-2 rounded-lg bg-card p-4 max-sm:min-h-[4.75rem] max-sm:gap-1.5 max-sm:p-3">
-        <span class="text-footnote font-medium text-muted-foreground max-sm:text-caption max-sm:leading-4">Renda não alocada</span>
-        <div class="flex min-w-0 items-center gap-3 max-sm:gap-2">
-          <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-secondary text-muted-foreground max-sm:size-8">
-            <svg lucideCoins class="size-5 stroke-[2.35] max-sm:size-4" aria-hidden="true"></svg>
-          </span>
-          <strong class="min-w-0 truncate text-xl leading-tight max-sm:text-sm"
-            [class.text-destructive]="state.summary.unallocatedCents < 0">{{ money(state.summary.unallocatedCents)
-            }}</strong>
-        </div>
-      </article>
+        <strong class="text-xl tabular-nums" [class.text-warning]="installments().purchases > 0"
+          [class.text-muted-foreground]="installments().purchases === 0">{{ money(installments().upcomingCents) }}</strong>
+      </section>
     </div>
+
+    <!-- Limite variável: quanto do teto já foi usado -->
+    <div class="contents lg:grid lg:grid-rows-[auto_1fr] lg:gap-4">
+    <section class="order-2 grid content-start gap-4 rounded-xl bg-card p-5 max-sm:p-4 lg:order-none" aria-labelledby="summary-title">
+      <div class="min-w-0">
+        <h2 id="summary-title" class="m-0 text-base font-semibold">Limite variável</h2>
+        <p class="m-0 mt-1 text-footnote text-muted-foreground">Quanto dos gastos variáveis você já usou.</p>
+      </div>
+
+      @if (state.summary.variableLimitCents > 0) {
+      <div class="grid gap-2.5">
+        <div class="flex items-baseline justify-between gap-3">
+          <span class="text-sm font-semibold" [class]="variableStatus().text">
+            {{ state.summary.variableRemainingCents < 0 ? "Limite excedido" : variableProgress() + "% do limite" }}
+          </span>
+          <span class="text-xs font-medium tabular-nums text-subtle">Limite {{ money(state.summary.variableLimitCents) }}</span>
+        </div>
+
+        <div class="relative grid grid-cols-3 gap-1" role="progressbar" aria-label="Consumo do limite variável"
+          [attr.aria-valuenow]="variableProgress()" aria-valuemin="0" aria-valuemax="100"
+          [attr.aria-valuetext]="variableProgress() + '% do limite consumido'">
+          @for (band of variableBands; track $index; let i = $index) {
+          <div class="h-2.5 overflow-hidden rounded-full" [class]="band.track" aria-hidden="true">
+            <div class="h-full rounded-full" [class]="band.fill" [style.width.%]="segmentFill(i)"></div>
+          </div>
+          }
+          <span class="pointer-events-none absolute left-0 top-1/2 size-[1.125rem] -translate-x-1/2 -translate-y-1/2"
+            [style.left]="variableMarkerLeft()" aria-hidden="true">
+            <span class="absolute inset-0 animate-ping rounded-full [animation-duration:2.4s]" [class]="variableMarkerBand().halo"></span>
+            <span class="relative block size-full rounded-full bg-card shadow-md shadow-black/30 ring-[3px] transition-shadow"
+              [class]="variableMarkerBand().ring"></span>
+          </span>
+        </div>
+
+        <div class="grid grid-cols-3 text-xs font-medium tabular-nums text-subtle" aria-hidden="true">
+          <span>0%</span><span>33%</span><span>67%</span>
+        </div>
+      </div>
+      } @else {
+      <div class="grid gap-3">
+        <strong class="text-2xl tabular-nums">{{ money(state.summary.variableSpentCents) }}</strong>
+        <p class="m-0 text-sm text-muted-foreground">Defina o limite variável abaixo para acompanhar o consumo.</p>
+      </div>
+      }
+    </section>
+
+    <section class="order-3 grid content-center rounded-xl bg-card p-5 max-sm:p-4 lg:order-none" aria-label="Valores do mês">
+
+      <form class="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-center gap-2 max-sm:grid-cols-2" (ngSubmit)="saveSettings()">
+        <label class="grid gap-0.5 rounded-lg bg-secondary px-3.5 py-2.5 transition-shadow focus-within:ring-4 focus-within:ring-primary-text/20">
+          <span class="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+            <svg lucideBanknoteArrowUp class="size-3.5 text-success" aria-hidden="true"></svg>
+            Entrada
+          </span>
+          <span class="flex items-baseline gap-1.5">
+            <span class="text-sm font-medium text-muted-foreground" aria-hidden="true">R$</span>
+            <input class="min-w-0 flex-1 border-0 bg-transparent p-0 text-base font-semibold tabular-nums text-foreground outline-none placeholder:text-muted-foreground"
+              inputmode="decimal" name="income" [ngModel]="income()" (ngModelChange)="setIncome($event)" placeholder="0,00">
+          </span>
+        </label>
+
+        <label class="grid gap-0.5 rounded-lg bg-secondary px-3.5 py-2.5 transition-shadow focus-within:ring-4 focus-within:ring-primary-text/20">
+          <span class="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+            <svg lucideGoal class="size-3.5 text-warning" aria-hidden="true"></svg>
+            Limite variável
+          </span>
+          <span class="flex items-baseline gap-1.5">
+            <span class="text-sm font-medium text-muted-foreground" aria-hidden="true">R$</span>
+            <input class="min-w-0 flex-1 border-0 bg-transparent p-0 text-base font-semibold tabular-nums text-foreground outline-none placeholder:text-muted-foreground"
+              inputmode="decimal" name="variableLimit" [ngModel]="variableLimit()" (ngModelChange)="setVariableLimit($event)" placeholder="0,00">
+          </span>
+        </label>
+
+        <isumi-button class="max-sm:col-span-2" type="submit" iconOnly mobileFull ariaLabel="Salvar valores"
+          [disabled]="!valuesChanged()" [loading]="saving()">
+          <svg icon lucideSave class="size-5" aria-hidden="true"></svg>
+          Salvar valores
+        </isumi-button>
+      </form>
+    </section>
+    </div>
+  </div>
+
+  <section class="grid grid-cols-3 gap-3 max-sm:gap-2" aria-label="Composição dos gastos">
+    <article class="relative isolate grid gap-1 overflow-hidden rounded-xl bg-card p-4 max-sm:p-3">
+      <svg lucideBrickWall class="pointer-events-none absolute -bottom-5 -right-5 -z-10 size-24 text-[color-mix(in_oklab,var(--color-rose-500)_20%,var(--card))] max-sm:size-16" aria-hidden="true"></svg>
+      <span class="text-footnote font-medium text-muted-foreground">Fixos</span>
+      <strong class="truncate text-base tabular-nums max-sm:text-sm">{{ money(state.summary.fixedTotalCents) }}</strong>
+    </article>
+    <article class="relative isolate grid gap-1 overflow-hidden rounded-xl bg-card p-4 max-sm:p-3">
+      <svg lucidePiggyBank class="pointer-events-none absolute -bottom-5 -right-5 -z-10 size-24 text-[color-mix(in_oklab,var(--color-cyan-500)_20%,var(--card))] max-sm:size-16" aria-hidden="true"></svg>
+      <span class="text-footnote font-medium text-muted-foreground">Reserva</span>
+      <strong class="truncate text-base tabular-nums max-sm:text-sm">{{ money(state.summary.reserveTotalCents) }}</strong>
+    </article>
+    <article class="relative isolate grid gap-1 overflow-hidden rounded-xl bg-card p-4 max-sm:p-3">
+      <svg lucideGoal class="pointer-events-none absolute -bottom-5 -right-5 -z-10 size-24 text-[color-mix(in_oklab,var(--color-indigo-500)_20%,var(--card))] max-sm:size-16" aria-hidden="true"></svg>
+      <span class="text-footnote font-medium text-muted-foreground">Variáveis</span>
+      <strong class="truncate text-base tabular-nums max-sm:text-sm">{{ money(state.summary.variableSpentCents) }}</strong>
+    </article>
   </section>
 
   @if (visiblePendingItems().length > 0) {
-  <section class="relative isolate overflow-hidden rounded-lg bg-card p-4 sm:p-5"
-    aria-labelledby="pending-expenses-title">
-    <div class="pointer-events-none absolute inset-x-0 top-0 h-px"></div>
+  <section class="grid gap-4 rounded-xl bg-card p-5 max-sm:p-4" aria-labelledby="pending-expenses-title">
+    <div class="flex items-start justify-between gap-3">
+      <div class="min-w-0">
+        <h2 id="pending-expenses-title" class="m-0 text-xl font-semibold">Gastos pendentes</h2>
+        <p class="m-0 mt-1 text-sm text-muted-foreground">{{ visiblePendingItems().length }} compra(s) esperando sua aprovação.</p>
+      </div>
+      <isumi-tag class="shrink-0" tone="amber">Atalho do iPhone</isumi-tag>
+    </div>
 
-    <div class="grid gap-4">
-      <div class="flex items-start justify-between gap-3 max-lg:flex-col">
+    <div class="grid divide-y divide-border/60">
+      @for (pending of visiblePendingItems(); track pending.id) {
+      <article class="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 py-3 max-sm:grid-cols-[auto_minmax(0,1fr)]">
+        <span class="grid size-10 place-items-center rounded-full bg-warning/15 text-warning" aria-hidden="true">
+          <svg lucideDollarSign class="size-5"></svg>
+        </span>
+
         <div class="min-w-0">
-          <h2 id="pending-expenses-title" class="m-0 inline-flex items-center gap-2 text-xl font-semibold">
-            <svg lucideBlocks class="size-5" aria-hidden="true"></svg>
-            Gastos pendentes
-          </h2>
-          <p class="m-0 mt-1 text-sm text-muted-foreground">{{ visiblePendingItems().length }} compra(s) necessitando
-            validação.</p>
+          <div class="flex min-w-0 items-center gap-2">
+            <strong class="min-w-0 truncate text-sm">{{ pending.merchantName }}</strong>
+            <span class="rounded-full bg-warning/15 px-2 py-0.5 text-caption font-semibold text-warning">Novo</span>
+          </div>
+          <span class="text-xs text-muted-foreground">{{ transactionDateLabel(pending.transactionDate) }} · <span class="tabular-nums font-medium text-foreground">{{ money(pending.amount) }}</span></span>
         </div>
-        <isumi-tag tone="amber">Atalho do iPhone</isumi-tag>
-      </div>
 
-      <div class="grid gap-2">
-        @for (pending of visiblePendingItems(); track pending.id) {
-        <article
-          class="group grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-lg bg-secondary/75 px-3 py-3 ring-1 ring-border transition-[background,box-shadow,transform] duration-200 sm:px-4 max-sm:grid-cols-[auto_minmax(0,1fr)]">
-          <span class="grid size-10 place-items-center rounded-md bg-secondary text-warning">
-            <svg lucideDollarSign class="size-5" aria-hidden="true"></svg>
-          </span>
-
-          <div class="min-w-0">
-            <div class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-              <strong class="min-w-0 max-w-full truncate">{{ pending.merchantName }}</strong>
-              <span
-                class="rounded-full bg-warning/15 px-2 py-0.5 text-caption font-semibold text-warning">Novo</span>
-            </div>
-            <span class="mt-1 inline-flex items-center gap-1.5 text-sm text-muted-foreground">
-              <svg lucideCalendar class="size-3.5" aria-hidden="true"></svg>
-              {{ transactionDateLabel(pending.transactionDate) }}
-            </span>
-          </div>
-
-          <div
-            class="grid grid-cols-[auto_auto_auto] items-center justify-end gap-2 max-sm:col-span-2 max-sm:grid-cols-[auto_minmax(0,1fr)_auto] max-sm:justify-stretch">
-            <strong class="rounded-md bg-secondary px-3 py-2 text-sm ring-1 ring-border max-sm:text-center">{{
-              money(pending.amount)
-              }}</strong>
-            <isumi-button class="max-sm:w-full" variant="primary" size="sm" mobileFull
-              [disabled]="saving() || activeCategories().length === 0 || activePaymentMethods().length === 0"
-              (click)="openPendingApproval(pending)">
-              <svg icon lucideCheck class="size-4" aria-hidden="true"></svg>
-              Aprovar
-            </isumi-button>
-            <isumi-button variant="ghost-destructive" size="sm" iconOnly ariaLabel="Descartar compra pendente"
-              [loading]="saving()" (click)="dismissPendingItem(pending)">
-              <svg icon lucideTrash2 class="size-4" aria-hidden="true"></svg>
-              Descartar
-            </isumi-button>
-          </div>
-        </article>
-        }
-      </div>
+        <div class="flex items-center justify-end gap-2 max-sm:col-span-2">
+          <isumi-button variant="primary" size="sm" mobileFull
+            [disabled]="saving() || activeCategories().length === 0 || activePaymentMethods().length === 0"
+            (click)="openPendingApproval(pending)">
+            <svg icon lucideCheck class="size-4" aria-hidden="true"></svg>
+            Aprovar
+          </isumi-button>
+          <isumi-button variant="ghost-destructive" size="sm" iconOnly ariaLabel="Descartar compra pendente"
+            [loading]="saving()" (click)="dismissPendingItem(pending)">
+            <svg icon lucideTrash2 class="size-4" aria-hidden="true"></svg>
+            Descartar
+          </isumi-button>
+        </div>
+      </article>
+      }
     </div>
   </section>
   }
@@ -293,7 +227,7 @@
     <isumi-tab fullWidth [selected]="selectedView() === 'list'" (click)="setSelectedView('list')">
       <span class="inline-flex items-center gap-2">
         <svg lucideReceiptText class="size-4" aria-hidden="true"></svg>
-        Lista
+        Transações
       </span>
     </isumi-tab>
     <isumi-tab fullWidth [selected]="selectedView() === 'insights'" (click)="setSelectedView('insights')">
@@ -305,62 +239,55 @@
   </div>
 
   @if (selectedView() === 'list') {
-  <section class="grid gap-4 rounded-lg bg-card p-5 max-sm:gap-3 max-sm:p-4" aria-labelledby="expenses-list-title"
+  <section class="grid gap-4 rounded-xl bg-card p-5 max-sm:gap-3 max-sm:p-4" aria-labelledby="expenses-list-title"
     (pointerdown)="closeMobileExpenseAction()">
-    <div class="flex items-start justify-between gap-4 max-lg:flex-col max-sm:gap-3">
+    <div class="flex flex-wrap items-center justify-between gap-3">
       <div class="min-w-0">
-        <h2 id="expenses-list-title" class="m-0 inline-flex items-center gap-2 text-xl font-semibold">
-          <svg lucideReceiptText class="size-5" aria-hidden="true"></svg>
-          Gastos
-        </h2>
-        <p class="m-0 mt-1 text-sm text-muted-foreground max-sm:hidden">{{ filteredItems().length }} de {{ state.items.length }}
-          gasto(s)</p>
-        <p class="m-0 mt-1 hidden text-sm text-muted-foreground max-sm:block">{{ filteredItems().length }}/{{
-          state.items.length }}</p>
+        <h2 id="expenses-list-title" class="m-0 text-xl font-semibold">Transações</h2>
+        <p class="m-0 mt-1 text-sm text-muted-foreground">{{ filteredItems().length }} de {{ state.items.length }} gasto(s)</p>
       </div>
 
-      <div class="flex flex-wrap gap-2 max-sm:hidden">
-        <isumi-tooltip class="max-sm:hidden" label="Integração com atalhos">
-          <isumi-button variant="secondary" iconOnly ariaLabel="Integração com atalhos" (click)="openShortcutModal()">
-            <svg icon lucideBlocks class="size-4" aria-hidden="true"></svg>
-            Integração com atalhos
-          </isumi-button>
-        </isumi-tooltip>
-        <isumi-tooltip class="max-sm:hidden" label="Categorias e pagamentos">
+      <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Ferramentas do mês">
+        <isumi-tooltip label="Categorias e pagamentos">
           <isumi-button variant="secondary" iconOnly ariaLabel="Categorias e pagamentos" (click)="openCatalogModal()">
             <svg icon lucideSettings2 class="size-4" aria-hidden="true"></svg>
             Categorias e pagamentos
           </isumi-button>
         </isumi-tooltip>
-        <isumi-tooltip class="max-sm:hidden" label="Exportar CSV">
+        <isumi-tooltip label="Integração com atalhos">
+          <isumi-button variant="secondary" iconOnly ariaLabel="Integração com atalhos" (click)="openShortcutModal()">
+            <svg icon lucideBlocks class="size-4" aria-hidden="true"></svg>
+            Integração com atalhos
+          </isumi-button>
+        </isumi-tooltip>
+        <isumi-tooltip label="Exportar CSV">
           <isumi-button variant="secondary" iconOnly ariaLabel="Exportar CSV" (click)="exportCsv()">
             <svg icon lucideDownload class="size-4" aria-hidden="true"></svg>
             Exportar CSV
           </isumi-button>
         </isumi-tooltip>
-        <isumi-tooltip class="max-sm:hidden" label="Importar CSV">
-          <label
-            class="inline-flex size-11 cursor-pointer items-center justify-center rounded-md bg-secondary text-primary-text transition-[background-color,transform] duration-150 hover:bg-secondary/70 active:scale-[0.97] focus-within:outline-none focus-within:ring-2 focus-within:ring-ring/70 focus-within:ring-offset-2 focus-within:ring-offset-background"
-            aria-label="Importar CSV">
-            <svg lucideUpload class="size-4" aria-hidden="true"></svg>
-            <input class="sr-only" type="file" accept=".csv,text/csv" (change)="importCsv($event)">
-          </label>
+        <isumi-tooltip label="Importar CSV">
+          <isumi-button variant="secondary" iconOnly ariaLabel="Importar CSV" (click)="csvInput.click()">
+            <svg icon lucideUpload class="size-4" aria-hidden="true"></svg>
+            Importar CSV
+          </isumi-button>
         </isumi-tooltip>
-        <isumi-tooltip class="max-sm:hidden" label="Migrar fixos para o próximo mês">
+        <input #csvInput class="sr-only" type="file" accept=".csv,text/csv" tabindex="-1" (change)="importCsv($event)">
+        <isumi-tooltip label="Migrar fixos para o próximo mês">
           <isumi-button variant="secondary" iconOnly ariaLabel="Migrar gastos fixos para o próximo mês"
             [disabled]="!hasMigratableFixedExpenses()" [loading]="saving()" (click)="migrateFixedExpensesToNextMonth()">
             <svg icon lucideArrowBigRightDash class="size-4" aria-hidden="true"></svg>
             Migrar fixos
           </isumi-button>
         </isumi-tooltip>
-        <span class="inline-flex max-sm:hidden">
-          <isumi-tooltip class="max-sm:w-full">
-            <isumi-button mobileFull ariaLabel="Adicionar gasto. Atalho: Alt mais N"
+
+        <span class="max-sm:hidden">
+          <isumi-tooltip>
+            <isumi-button ariaLabel="Adicionar gasto. Atalho: Alt mais N"
               [disabled]="activeCategories().length === 0 || activePaymentMethods().length === 0"
               (click)="openExpenseModal()">
               <svg icon lucidePlus class="size-4" aria-hidden="true"></svg>
-              <span class="max-sm:hidden">Adicionar gasto</span>
-              <span class="hidden max-sm:inline">Novo</span>
+              Adicionar gasto
             </isumi-button>
             <span tooltip class="inline-flex items-center gap-1.5">
               <span>Atalho</span>
@@ -372,50 +299,6 @@
             </span>
           </isumi-tooltip>
         </span>
-      </div>
-    </div>
-
-    <div class="hidden max-sm:grid">
-      <button type="button"
-        class="flex min-h-10 items-center justify-between rounded-sm bg-secondary px-3.5 text-sm font-semibold text-secondary-foreground transition-colors hover:bg-ring/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-        aria-controls="monthly-expense-mobile-actions" [attr.aria-expanded]="mobileActionsOpen()"
-        (click)="toggleMobileActions()">
-        Mais ações
-        <svg lucideTableOfContents class="size-4 text-muted-foreground" aria-hidden="true"></svg>
-      </button>
-
-      <div id="monthly-expense-mobile-actions"
-        class="grid overflow-hidden transition-[grid-template-rows,opacity] duration-200 ease-out motion-reduce:transition-none"
-        [class.grid-rows-[1fr]]="mobileActionsOpen()" [class.opacity-100]="mobileActionsOpen()"
-        [class.grid-rows-[0fr]]="!mobileActionsOpen()" [class.opacity-0]="!mobileActionsOpen()"
-        [attr.aria-hidden]="!mobileActionsOpen()">
-        <div class="min-h-0 overflow-hidden">
-          <div class="grid grid-cols-2 gap-2.5 pt-3">
-            <isumi-button variant="secondary" size="sm" mobileFull (click)="openShortcutModal()">
-              <svg icon lucideBlocks class="size-4" aria-hidden="true"></svg>
-              Atalhos
-            </isumi-button>
-            <isumi-button variant="secondary" size="sm" mobileFull (click)="openCatalogModal()">
-              <svg icon lucideSettings2 class="size-4" aria-hidden="true"></svg>
-              Cadastros
-            </isumi-button>
-            <isumi-button variant="secondary" size="sm" mobileFull (click)="exportCsv()">
-              <svg icon lucideDownload class="size-4" aria-hidden="true"></svg>
-              Exportar
-            </isumi-button>
-            <label
-              class="inline-flex min-h-9 cursor-pointer items-center justify-center gap-2 rounded-md bg-secondary px-3.5 py-2 text-sm font-semibold text-primary-text transition-[background-color,transform] duration-150 hover:bg-secondary/70 active:scale-[0.97] focus-within:outline-none focus-within:ring-2 focus-within:ring-ring/70 focus-within:ring-offset-2 focus-within:ring-offset-background">
-              <svg lucideUpload class="size-4" aria-hidden="true"></svg>
-              Importar
-              <input class="sr-only" type="file" accept=".csv,text/csv" (change)="importCsv($event)">
-            </label>
-            <isumi-button class="col-span-2" variant="secondary" size="sm" mobileFull
-              [disabled]="!hasMigratableFixedExpenses()" [loading]="saving()" (click)="migrateFixedExpensesToNextMonth()">
-              <svg icon lucideArrowBigRightDash class="size-4" aria-hidden="true"></svg>
-              Migrar fixos
-            </isumi-button>
-          </div>
-        </div>
       </div>
     </div>
 
@@ -463,18 +346,10 @@
     </div>
 
     <div class="hidden gap-2.5 overflow-x-auto px-0.5 pb-1 pt-1 max-sm:flex" aria-label="Filtrar por tipo de gasto">
-      <isumi-filter-chip [selected]="typeFilter() === 'ALL'" (pressed)="setTypeFilter('ALL')">
-        Todos
-      </isumi-filter-chip>
-      <isumi-filter-chip [selected]="typeFilter() === 'FIXO'" (pressed)="setTypeFilter('FIXO')">
-        Fixo
-      </isumi-filter-chip>
-      <isumi-filter-chip [selected]="typeFilter() === 'VARIAVEL'" (pressed)="setTypeFilter('VARIAVEL')">
-        Variável
-      </isumi-filter-chip>
-      <isumi-filter-chip [selected]="typeFilter() === 'RESERVA'" (pressed)="setTypeFilter('RESERVA')">
-        Reserva
-      </isumi-filter-chip>
+      <isumi-filter-chip [selected]="typeFilter() === 'ALL'" (pressed)="setTypeFilter('ALL')">Todos</isumi-filter-chip>
+      <isumi-filter-chip [selected]="typeFilter() === 'FIXO'" (pressed)="setTypeFilter('FIXO')">Fixo</isumi-filter-chip>
+      <isumi-filter-chip [selected]="typeFilter() === 'VARIAVEL'" (pressed)="setTypeFilter('VARIAVEL')">Variável</isumi-filter-chip>
+      <isumi-filter-chip [selected]="typeFilter() === 'RESERVA'" (pressed)="setTypeFilter('RESERVA')">Reserva</isumi-filter-chip>
     </div>
 
     @if (state.items.length === 0) {
@@ -486,99 +361,87 @@
       <svg icon lucideSearch class="size-5" aria-hidden="true"></svg>
     </isumi-empty-state>
     } @else {
-    <div class="grid overflow-hidden rounded-lg bg-background/35 ring-1 ring-border/70 max-sm:hidden max-lg:overflow-x-auto"
-      role="table" aria-label="Gastos do mês">
-      <div
-        class="grid min-w-[760px] grid-cols-[minmax(220px,1.7fr)_minmax(240px,1.25fr)_90px_120px_84px] items-center gap-3 border-b border-border/70 bg-card/70 px-4 py-3 text-xs font-semibold text-subtle"
-        role="row">
-        <span>Gasto</span>
-        <span>Classificação</span>
-        <span>Parcela</span>
-        <span class="text-right">Valor</span>
-        <span class="text-right">Ações</span>
-      </div>
-
-      @for (item of filteredItems(); track item.id) {
-      <article
-        class="grid min-w-[760px] grid-cols-[minmax(220px,1.7fr)_minmax(240px,1.25fr)_90px_120px_84px] items-center gap-3 border-b border-border/60 bg-transparent px-4 py-2.5 transition-colors last:border-b-0 hover:bg-secondary/45"
-        role="row">
-        <div class="grid min-w-0 gap-1">
-          <strong class="truncate text-sm leading-5">{{ item.description | uppercase }}</strong>
-          <isumi-tag size="small" [tone]="typeTagTone(item.expenseType)">{{ typeLabel(item.expenseType) }}</isumi-tag>
-        </div>
-        <div class="flex min-w-0 flex-wrap items-center gap-1.5">
-          <isumi-tag class="min-w-0" size="small" [tone]="tagTone(item.categoryColor)">
-            <span class="truncate">{{ item.categoryName }}</span>
-          </isumi-tag>
-          <isumi-tag class="min-w-0" size="small" [tone]="tagTone(item.paymentMethodColor)">
-            <span class="truncate">{{ item.paymentMethodName }}</span>
-          </isumi-tag>
-        </div>
-        <span class="grid w-14 justify-items-center gap-1">
-          <span class="text-xs font-semibold tabular-nums text-foreground">{{ item.installmentNumber }}/{{
-            item.installmentTotal }}</span>
-          <span class="h-1.5 w-full overflow-hidden rounded-full bg-background/80" aria-hidden="true">
-            <span class="block h-full rounded-full bg-primary"
-              [style.width.%]="item.installmentTotal > 0 ? (item.installmentNumber / item.installmentTotal) * 100 : 0"></span>
+    <ng-template #rowBody let-item>
+      <span class="grid size-10 shrink-0 place-items-center rounded-full text-sm font-semibold text-foreground"
+        [style.background-color]="catalogColor(item.categoryColor) + '33'" aria-hidden="true">
+        {{ item.description.charAt(0).toLocaleUpperCase("pt-BR") }}
+      </span>
+      <div class="min-w-0">
+        <div class="flex min-w-0 items-center gap-2">
+          <strong class="truncate text-sm font-medium">{{ item.description }}</strong>
+          @if (item.installmentTotal > 1) {
+          <span class="inline-flex shrink-0 items-center gap-1 rounded-sm bg-warning/15 px-1.5 py-0.5 text-caption font-semibold leading-none tabular-nums text-warning"
+            [attr.aria-label]="'Parcela ' + item.installmentNumber + ' de ' + item.installmentTotal">
+            <svg lucideCalendars class="size-3" aria-hidden="true"></svg>
+            {{ item.installmentNumber }}/{{ item.installmentTotal }}
           </span>
-        </span>
-        <strong class="text-right text-sm tabular-nums">{{ money(item.amountCents) }}</strong>
-        <span class="flex justify-end gap-1">
-          <isumi-button variant="ghost" size="sm" iconOnly ariaLabel="Editar gasto" (click)="openExpenseModal(item)">
-            <svg icon lucidePencil class="size-4" aria-hidden="true"></svg>
-            Editar
-          </isumi-button>
-          <isumi-button variant="ghost-destructive" size="sm" iconOnly ariaLabel="Remover gasto" [loading]="saving()"
-            (click)="deleteExpenseItem(item)">
-            <svg icon lucideTrash2 class="size-4" aria-hidden="true"></svg>
-            Remover
-          </isumi-button>
-        </span>
-      </article>
-      }
-    </div>
-
-    <div class="hidden gap-1.5 max-sm:grid" aria-label="Gastos do mês">
-      @for (item of filteredItems(); track item.id) {
-      <article class="relative isolate overflow-hidden rounded-md bg-card ring-1 ring-border/70"
-        (pointerdown)="$event.stopPropagation(); startMobileExpenseSwipe($event, item.id)"
-        (pointermove)="moveMobileExpenseSwipe($event, item.id)"
-        (pointerup)="endMobileExpenseSwipe($event, item.id)"
-        (pointercancel)="cancelMobileExpenseSwipe($event, item.id)">
-        <div class="absolute inset-y-0 left-0 z-0 flex w-[88px] items-center justify-start bg-primary/95 px-3 opacity-0 transition-opacity duration-150 motion-reduce:transition-none"
-          [class.opacity-100]="mobileSwipeItemId() === item.id">
-          <isumi-button variant="primary" size="sm" iconOnly ariaLabel="Editar gasto"
-            (click)="openExpenseModal(item); closeMobileExpenseAction()">
-            <svg icon lucidePencil class="size-4" aria-hidden="true"></svg>
-            Editar
-          </isumi-button>
+          }
         </div>
-        <div class="absolute inset-y-0 right-0 z-0 flex w-[88px] items-center justify-end bg-destructive-fill text-white px-3 opacity-0 transition-opacity duration-150 motion-reduce:transition-none"
-          [class.opacity-100]="mobileSwipeItemId() === item.id">
-          <isumi-button variant="destructive" size="sm" iconOnly ariaLabel="Remover gasto" [loading]="saving()"
-            (click)="deleteExpenseItem(item); closeMobileExpenseAction()">
-            <svg icon lucideTrash2 class="size-4" aria-hidden="true"></svg>
-            Remover
-          </isumi-button>
-        </div>
+        <span class="block truncate text-xs text-muted-foreground">{{ item.categoryName }} · {{ item.paymentMethodName }}</span>
+      </div>
+      <div class="grid shrink-0 justify-items-end gap-1">
+        <strong class="text-sm tabular-nums">{{ money(item.amountCents) }}</strong>
+        <isumi-tag size="small" [tone]="typeTagTone(item.expenseType)">{{ typeLabel(item.expenseType) }}</isumi-tag>
+      </div>
+    </ng-template>
 
-        <div
-          class="relative z-10 grid touch-pan-y gap-2 bg-card px-2.5 py-2 transition-transform duration-200 ease-out motion-reduce:transition-none"
-          [class.transition-none]="isMobileExpenseSwiping(item.id)" [style.transform]="mobileExpenseTransform(item.id)">
-          <div class="flex min-w-0 items-center justify-between gap-2">
-            <div class="min-w-0">
-              <strong class="block truncate text-sm leading-5">{{ item.description | uppercase }}</strong>
-            </div>
-            <strong class="shrink-0 text-right text-sm tabular-nums">{{ money(item.amountCents) }}</strong>
-          </div>
+    <div class="grid gap-4" aria-label="Gastos do mês">
+      @for (group of groupedItems(); track group.key) {
+      <section class="grid gap-1" [attr.aria-label]="group.label">
+        <h3 class="m-0 px-1 text-footnote font-medium text-muted-foreground">{{ group.label }}</h3>
 
-          <div class="flex min-w-0 items-center text-xs font-medium text-subtle">
-            <span class="shrink-0">
-              <isumi-tag size="small" [tone]="typeTagTone(item.expenseType)">{{ typeLabel(item.expenseType) }}</isumi-tag>
+        <div class="grid gap-1.5 max-sm:hidden">
+          @for (item of group.items; track item.id) {
+          <article class="grid grid-cols-[auto_minmax(0,1fr)_auto_auto] items-center gap-3 rounded-lg bg-secondary px-3 py-2.5">
+            <ng-container [ngTemplateOutlet]="rowBody" [ngTemplateOutletContext]="{ $implicit: item }" />
+            <span class="flex gap-1">
+              <isumi-button variant="ghost" size="sm" iconOnly ariaLabel="Editar gasto" (click)="openExpenseModal(item)">
+                <svg icon lucidePencil class="size-4" aria-hidden="true"></svg>
+                Editar
+              </isumi-button>
+              <isumi-button variant="ghost-destructive" size="sm" iconOnly ariaLabel="Remover gasto" [loading]="saving()"
+                (click)="deleteExpenseItem(item)">
+                <svg icon lucideTrash2 class="size-4" aria-hidden="true"></svg>
+                Remover
+              </isumi-button>
             </span>
-          </div>
+          </article>
+          }
         </div>
-      </article>
+
+        <div class="hidden gap-1.5 max-sm:grid">
+          @for (item of group.items; track item.id) {
+          <article class="relative isolate overflow-hidden rounded-lg bg-secondary"
+            (pointerdown)="$event.stopPropagation(); startMobileExpenseSwipe($event, item.id)"
+            (pointermove)="moveMobileExpenseSwipe($event, item.id)"
+            (pointerup)="endMobileExpenseSwipe($event, item.id)"
+            (pointercancel)="cancelMobileExpenseSwipe($event, item.id)">
+            <div class="absolute inset-y-0 left-0 z-0 flex w-[88px] items-center justify-start bg-primary/95 px-3 opacity-0 transition-opacity duration-150 motion-reduce:transition-none"
+              [class.opacity-100]="mobileSwipeItemId() === item.id">
+              <isumi-button variant="primary" size="sm" iconOnly ariaLabel="Editar gasto"
+                (click)="openExpenseModal(item); closeMobileExpenseAction()">
+                <svg icon lucidePencil class="size-4" aria-hidden="true"></svg>
+                Editar
+              </isumi-button>
+            </div>
+            <div class="absolute inset-y-0 right-0 z-0 flex w-[88px] items-center justify-end bg-destructive-fill text-white px-3 opacity-0 transition-opacity duration-150 motion-reduce:transition-none"
+              [class.opacity-100]="mobileSwipeItemId() === item.id">
+              <isumi-button variant="destructive" size="sm" iconOnly ariaLabel="Remover gasto" [loading]="saving()"
+                (click)="deleteExpenseItem(item); closeMobileExpenseAction()">
+                <svg icon lucideTrash2 class="size-4" aria-hidden="true"></svg>
+                Remover
+              </isumi-button>
+            </div>
+
+            <div
+              class="relative z-10 grid touch-pan-y grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 bg-secondary px-3 py-2.5 transition-transform duration-200 ease-out motion-reduce:transition-none"
+              [class.transition-none]="isMobileExpenseSwiping(item.id)" [style.transform]="mobileExpenseTransform(item.id)">
+              <ng-container [ngTemplateOutlet]="rowBody" [ngTemplateOutletContext]="{ $implicit: item }" />
+            </div>
+          </article>
+          }
+        </div>
+      </section>
       }
     </div>
     }
@@ -703,108 +566,108 @@
   </button>
   }
   } @else if (loading()) {
-  <section class="grid gap-4" aria-label="Carregando resumo financeiro" aria-busy="true">
-    <div class="grid grid-cols-4 gap-3 max-lg:grid-cols-2 max-sm:grid-cols-2 max-sm:gap-2">
-      @for (card of [1, 2, 3, 4]; track card) {
-      <article class="grid min-h-[5.5rem] content-center gap-2 rounded-lg bg-card p-4 max-sm:min-h-[4.75rem] max-sm:gap-1.5 max-sm:p-3">
-        <span class="h-3 w-24 animate-pulse rounded-sm bg-secondary max-sm:h-2.5 max-sm:w-20"></span>
-        <div class="flex min-w-0 items-center gap-3 max-sm:gap-2">
-          <span class="size-9 shrink-0 animate-pulse rounded-lg bg-secondary max-sm:size-8"></span>
-          <span class="h-5 w-28 animate-pulse rounded-sm bg-secondary max-sm:h-4 max-sm:w-20"></span>
+  <div class="grid items-stretch gap-4 lg:grid-cols-2" aria-label="Carregando orçamento do mês" aria-busy="true">
+    <div class="contents lg:grid lg:grid-rows-[auto_1fr] lg:gap-4">
+      <section class="order-1 grid content-start gap-3 rounded-xl bg-card p-5 max-sm:p-4 lg:order-none">
+        <span class="h-5 w-44 animate-pulse rounded-sm bg-secondary"></span>
+        <div class="grid gap-2">
+          <span class="h-3.5 w-24 animate-pulse rounded-sm bg-secondary"></span>
+          <span class="h-9 w-48 animate-pulse rounded-sm bg-secondary"></span>
         </div>
-      </article>
-      }
+        <div class="grid grid-cols-2 gap-3">
+          <span class="h-[3.75rem] animate-pulse rounded-lg bg-secondary"></span>
+          <span class="h-[3.75rem] animate-pulse rounded-lg bg-secondary"></span>
+        </div>
+      </section>
+      <section class="order-4 flex items-center justify-between gap-3 rounded-xl bg-card p-4 max-sm:p-3 lg:order-none">
+        <span class="h-4 w-40 animate-pulse rounded-sm bg-secondary"></span>
+        <span class="h-6 w-28 animate-pulse rounded-sm bg-secondary"></span>
+      </section>
     </div>
-  </section>
-
-  <div class="grid grid-cols-2 items-center gap-0.5 rounded-md bg-secondary p-0.5"
-    aria-label="Carregando abas de gastos mensais">
-    <span class="h-10 animate-pulse rounded-sm bg-secondary"></span>
-    <span class="h-10 animate-pulse rounded-sm bg-secondary"></span>
+    <div class="contents lg:grid lg:grid-rows-[auto_1fr] lg:gap-4">
+      <section class="order-2 grid content-start gap-4 rounded-xl bg-card p-5 max-sm:p-4 lg:order-none">
+        <div class="grid gap-2">
+          <span class="h-5 w-32 animate-pulse rounded-sm bg-secondary"></span>
+          <span class="h-3.5 w-56 max-w-full animate-pulse rounded-sm bg-secondary"></span>
+        </div>
+        <div class="flex items-center justify-between gap-3">
+          <span class="h-4 w-24 animate-pulse rounded-sm bg-secondary"></span>
+          <span class="h-3.5 w-28 animate-pulse rounded-sm bg-secondary"></span>
+        </div>
+        <div class="grid grid-cols-3 gap-1">
+          @for (segment of [1, 2, 3]; track segment) {
+          <span class="h-2.5 animate-pulse rounded-full bg-secondary"></span>
+          }
+        </div>
+      </section>
+      <section class="order-3 grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-center gap-2 rounded-xl bg-card p-5 max-sm:grid-cols-2 max-sm:p-4 lg:order-none">
+        <span class="h-[3.75rem] animate-pulse rounded-lg bg-secondary"></span>
+        <span class="h-[3.75rem] animate-pulse rounded-lg bg-secondary"></span>
+        <span class="size-11 animate-pulse rounded-lg bg-secondary max-sm:col-span-2 max-sm:w-full"></span>
+      </section>
+    </div>
   </div>
 
-  <section class="grid gap-4 rounded-lg bg-card p-5 max-sm:gap-3 max-sm:p-4" aria-labelledby="expenses-list-loading-title">
-    <div class="flex items-start justify-between gap-4 max-lg:flex-col max-sm:gap-3">
-      <div class="grid gap-2">
-        <span id="expenses-list-loading-title" class="h-5 w-28 animate-pulse rounded-sm bg-secondary"></span>
-        <span class="h-4 w-36 animate-pulse rounded-sm bg-secondary max-sm:w-16"></span>
-      </div>
+  <div class="grid grid-cols-3 gap-2 max-sm:gap-1.5">
+    @for (card of [1, 2, 3]; track card) {
+    <span class="h-[4.25rem] animate-pulse rounded-xl bg-card max-sm:h-16"></span>
+    }
+  </div>
 
-      <div class="flex flex-wrap gap-2 max-sm:hidden">
-        <span class="size-10 animate-pulse rounded-sm bg-secondary"></span>
-        <span class="size-10 animate-pulse rounded-sm bg-secondary"></span>
-        <span class="size-10 animate-pulse rounded-sm bg-secondary"></span>
-        <span class="h-10 w-36 animate-pulse rounded-sm bg-secondary"></span>
-      </div>
+  <section class="grid gap-3 rounded-xl bg-card p-5 max-sm:p-4" aria-label="Carregando transações">
+    <div class="flex items-center justify-between gap-2">
+      <span class="h-5 w-32 animate-pulse rounded-sm bg-secondary"></span>
+      <span class="flex gap-1.5">
+        @for (action of [1, 2, 3, 4, 5]; track action) {
+        <span class="size-9 animate-pulse rounded-md bg-secondary max-sm:hidden"></span>
+        }
+        <span class="h-9 w-36 animate-pulse rounded-md bg-secondary max-sm:hidden"></span>
+      </span>
     </div>
-
-    <div class="hidden max-sm:grid">
-      <span class="h-10 animate-pulse rounded-sm bg-secondary"></span>
-    </div>
-
-    <div class="grid grid-cols-[minmax(180px,1fr)_150px_150px_150px] gap-2 max-lg:grid-cols-2 max-sm:grid-cols-1">
-      <span class="h-9 animate-pulse rounded-sm bg-secondary max-sm:h-10"></span>
-      <span class="h-9 animate-pulse rounded-sm bg-secondary max-sm:hidden"></span>
-      <span class="h-9 animate-pulse rounded-sm bg-secondary max-sm:hidden"></span>
-      <span class="h-9 animate-pulse rounded-sm bg-secondary max-sm:hidden"></span>
-    </div>
-
-    <div class="hidden gap-2.5 overflow-x-auto px-0.5 pb-1 pt-1 max-sm:flex" aria-label="Carregando filtros de gasto">
-      <span class="h-8 w-16 shrink-0 animate-pulse rounded-full bg-secondary"></span>
-      <span class="h-8 w-14 shrink-0 animate-pulse rounded-full bg-secondary"></span>
-      <span class="h-8 w-20 shrink-0 animate-pulse rounded-full bg-secondary"></span>
-      <span class="h-8 w-[4.5rem] shrink-0 animate-pulse rounded-full bg-secondary"></span>
-    </div>
-
-    <div class="grid overflow-hidden rounded-lg bg-background/35 ring-1 ring-border/70 max-sm:hidden max-lg:overflow-x-auto"
-      aria-label="Carregando tabela de gastos mensais" role="table">
-      <div
-        class="grid min-w-[760px] grid-cols-[minmax(220px,1.7fr)_minmax(240px,1.25fr)_90px_120px_84px] items-center gap-3 border-b border-border/70 bg-card/70 px-4 py-3"
-        role="row">
-        <span class="h-3 w-14 animate-pulse rounded-sm bg-secondary"></span>
-        <span class="h-3 w-24 animate-pulse rounded-sm bg-secondary"></span>
-        <span class="h-3 w-14 animate-pulse rounded-sm bg-secondary"></span>
-        <span class="h-3 w-12 justify-self-end animate-pulse rounded-sm bg-secondary"></span>
-        <span class="h-3 w-14 justify-self-end animate-pulse rounded-sm bg-secondary"></span>
-      </div>
-
-      @for (row of [1, 2, 3, 4]; track row) {
-      <article
-        class="grid min-w-[760px] grid-cols-[minmax(220px,1.7fr)_minmax(240px,1.25fr)_90px_120px_84px] items-center gap-3 border-b border-border/60 bg-transparent px-4 py-2.5"
-        role="row">
-        <span class="grid gap-2">
-          <span class="h-5 animate-pulse rounded-sm bg-secondary" [class.w-40]="row === 1" [class.w-56]="row === 2"
-            [class.w-32]="row === 3" [class.w-48]="row === 4"></span>
-          <span class="h-6 w-16 animate-pulse rounded-md bg-secondary"></span>
+    <span class="h-9 animate-pulse rounded-sm bg-secondary max-sm:h-10"></span>
+    @for (group of [1, 2]; track group) {
+    <div class="grid gap-1">
+      <span class="mb-1 h-3.5 w-20 animate-pulse rounded-sm bg-secondary"></span>
+      @for (row of [1, 2]; track row) {
+      <div class="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-lg bg-secondary px-3 py-2.5">
+        <span class="size-10 animate-pulse rounded-full bg-muted"></span>
+        <span class="grid gap-1.5">
+          <span class="flex items-center gap-2">
+            <span class="h-4 w-32 animate-pulse rounded-sm bg-muted"></span>
+            <span class="h-4 w-10 animate-pulse rounded-sm bg-muted"></span>
+          </span>
+          <span class="h-3 w-24 animate-pulse rounded-sm bg-muted"></span>
         </span>
-        <span class="flex gap-1.5">
-          <span class="h-6 w-24 animate-pulse rounded-md bg-secondary"></span>
-          <span class="h-6 w-20 animate-pulse rounded-md bg-secondary"></span>
+        <span class="grid justify-items-end gap-1.5">
+          <span class="h-4 w-20 animate-pulse rounded-sm bg-muted"></span>
+          <span class="h-4 w-14 animate-pulse rounded-sm bg-muted"></span>
         </span>
-        <span class="h-6 w-12 animate-pulse rounded-md bg-secondary"></span>
-        <span class="h-5 w-24 justify-self-end animate-pulse rounded-sm bg-secondary"></span>
-        <span class="h-8 w-16 justify-self-end animate-pulse rounded-sm bg-secondary"></span>
-      </article>
+      </div>
       }
     </div>
-
-    <div class="hidden gap-1.5 max-sm:grid" aria-label="Carregando gastos mensais">
-      @for (row of [1, 2, 3, 4]; track row) {
-      <article class="grid gap-2 rounded-md bg-card px-2.5 py-2 ring-1 ring-border/70">
-        <div class="flex min-w-0 items-center justify-between gap-2">
-          <span class="h-4 animate-pulse rounded-sm bg-secondary" [class.w-28]="row === 1" [class.w-32]="row === 2"
-            [class.w-24]="row === 3" [class.w-20]="row === 4"></span>
-          <span class="h-4 w-20 shrink-0 animate-pulse rounded-sm bg-secondary"></span>
-        </div>
-        <span class="h-6 w-16 animate-pulse rounded-md bg-secondary"></span>
-      </article>
-      }
-    </div>
+    }
   </section>
 
   <span
     class="fab-autohide fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] right-4 z-40 hidden size-12 animate-pulse rounded-full bg-secondary shadow-2xl shadow-black/15 max-sm:block"
     aria-hidden="true"></span>
+  } @else {
+  <div class="flex items-center justify-between gap-4 rounded-xl bg-card p-5 max-sm:grid max-sm:p-4">
+    <div class="flex min-w-0 items-start gap-3">
+      <span class="grid size-10 shrink-0 place-items-center rounded-full bg-primary/10 text-primary-text" aria-hidden="true">
+        <svg lucideCalendar class="size-5"></svg>
+      </span>
+      <div class="min-w-0">
+        <strong class="block text-base">Criar orçamento de {{ monthLabel() }}</strong>
+        <span class="block max-w-[64ch] text-sm leading-6 text-muted-foreground">Este mês ainda não tem entradas.
+          Crie o orçamento para começar a registrar gastos.</span>
+      </div>
+    </div>
+    <isumi-button mobileFull class="shrink-0 justify-self-end" [loading]="saving()" (click)="createSelectedMonth()">
+      <svg icon lucidePlus class="size-4" aria-hidden="true"></svg>
+      Criar orçamento
+    </isumi-button>
+  </div>
   }
 
   @if (showBackToTop()) {
