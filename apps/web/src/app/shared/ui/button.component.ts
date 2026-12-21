@@ -57,11 +57,11 @@ export class IsumiButtonComponent {
     const variantClasses: Record<IsumiButtonVariant, string> = {
       primary: "bg-primary text-primary-foreground enabled:hover:brightness-110",
       secondary: "bg-secondary text-primary-text enabled:hover:bg-secondary/70",
-      "secondary-destructive": "bg-secondary text-destructive enabled:hover:bg-destructive-fill enabled:hover:text-white",
+      "secondary-destructive": "bg-secondary text-destructive enabled:hover:bg-destructive-fill enabled:hover:text-destructive-foreground",
       ghost: "bg-transparent text-muted-foreground enabled:hover:bg-secondary enabled:hover:text-foreground",
       "ghost-primary": "bg-transparent text-primary-text enabled:hover:bg-secondary",
-      destructive: "bg-destructive-fill text-white enabled:hover:brightness-110",
-      "ghost-destructive": "bg-transparent text-muted-foreground enabled:hover:bg-destructive-fill enabled:hover:text-white"
+      destructive: "bg-destructive-fill text-destructive-foreground enabled:hover:brightness-110",
+      "ghost-destructive": "bg-transparent text-muted-foreground enabled:hover:bg-destructive-fill enabled:hover:text-destructive-foreground"
     };
     const sizeClasses: Record<IsumiButtonSize, string> = {
       sm: "min-h-9 px-3.5",

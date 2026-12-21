@@ -70,12 +70,12 @@ const PLACE_CATEGORY_VISUALS: Record<TripPlaceCategory, {
   icon: Type<unknown>;
   classes: string;
 }> = {
-  food: { label: "Comer e beber", icon: LucideUtensils, classes: "bg-warning/15 text-warning" },
-  culture: { label: "Cultura", icon: LucideLandmark, classes: "bg-violet-500/15 text-violet-700 dark:text-violet-300" },
-  nightlife: { label: "Vida noturna", icon: LucideMoonStar, classes: "bg-pink-500/15 text-pink-700 dark:text-pink-300" },
-  nature: { label: "Natureza", icon: LucideTrees, classes: "bg-success/15 text-success" },
-  shopping: { label: "Compras", icon: LucideShoppingBag, classes: "bg-blue-500/15 text-blue-700 dark:text-blue-300" },
-  other: { label: "Outro", icon: LucideMapPin, classes: "bg-cyan-500/15 text-cyan-700 dark:text-cyan-300" }
+  food: { label: "Comer e beber", icon: LucideUtensils, classes: "bg-warning/15 text-on-warning" },
+  culture: { label: "Cultura", icon: LucideLandmark, classes: "bg-violet-500/15 text-violet-100" },
+  nightlife: { label: "Vida noturna", icon: LucideMoonStar, classes: "bg-pink-500/15 text-pink-100" },
+  nature: { label: "Natureza", icon: LucideTrees, classes: "bg-success/15 text-on-success" },
+  shopping: { label: "Compras", icon: LucideShoppingBag, classes: "bg-blue-500/15 text-blue-100" },
+  other: { label: "Outro", icon: LucideMapPin, classes: "bg-cyan-500/15 text-cyan-100" }
 };
 
 function dateOnlyValue(date: string): Date {
@@ -341,7 +341,7 @@ function hasValidCoordinates<T extends { latitude: number | null; longitude: num
                     <div class="grid gap-3 md:grid-cols-[minmax(0,1fr)_10rem] lg:grid-cols-[minmax(0,1fr)_11rem]">
                       <article class="grid w-full rounded-lg bg-secondary/65 p-3 text-secondary-foreground">
                         <div class="flex min-w-0 items-start gap-3">
-                          <span class="grid size-8 shrink-0 place-items-center rounded-md bg-primary/15 text-primary">
+                          <span class="grid size-8 shrink-0 place-items-center rounded-md bg-primary/15 text-on-primary">
                             <svg lucideBedDouble class="size-4" aria-hidden="true"></svg>
                           </span>
                           <div class="min-w-0 flex-1">
@@ -511,7 +511,7 @@ function hasValidCoordinates<T extends { latitude: number | null; longitude: num
 
                     <article class="grid w-full rounded-lg bg-secondary/65 p-3 text-secondary-foreground">
                       <div class="flex min-w-0 items-start gap-3">
-                        <span class="grid size-8 shrink-0 place-items-center rounded-md bg-primary/15 text-primary">
+                        <span class="grid size-8 shrink-0 place-items-center rounded-md bg-primary/15 text-on-primary">
                           <svg lucideBedDouble class="size-4" aria-hidden="true"></svg>
                         </span>
                         <div class="min-w-0 flex-1">

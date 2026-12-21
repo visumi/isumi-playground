@@ -3,7 +3,7 @@
     class="sticky top-0 z-40 flex h-screen flex-col gap-7 overflow-y-auto border-r border-sidebar-border bg-sidebar/80 px-4 py-5 backdrop-blur-2xl max-md:h-16 max-md:min-h-0 max-md:flex-row max-md:items-center max-md:gap-3 max-md:overflow-visible max-md:border-r-0 max-md:border-b max-md:border-sidebar-border max-md:bg-[var(--glass-bg)] max-md:px-4 max-md:py-0 max-md:backdrop-blur-2xl" style="view-transition-name: shell-side">
     <div class="mb-4 inline-flex items-center gap-3 max-md:mb-0 max-md:min-w-0 max-md:pr-20">
       <span
-        class="relative left-0.5 grid h-10 w-10 place-items-center rounded-[0.6875rem] bg-primary font-slab text-2xl font-semibold text-white max-md:size-9 max-md:text-xl"
+        class="relative left-0.5 grid h-10 w-10 place-items-center rounded-[0.6875rem] bg-primary font-slab text-2xl font-semibold text-primary-foreground max-md:size-9 max-md:text-xl"
         aria-hidden="true">泉</span>
       <div class="flex flex-col">
         <strong class="font-slab text-base font-semibold text-foreground max-md:text-base">playground.</strong>
@@ -58,20 +58,7 @@
               || "Usuário" }}</strong>
             <span class="truncate text-xs text-subtle" [title]="auth.profile()?.email">{{ auth.profile()?.email }}</span>
           </div>
-        </div>
-        <div class="grid grid-cols-2 gap-2">
-          <isumi-button variant="secondary" size="sm" iconOnly class="block [&>button]:w-full"
-            [title]="themeService.theme() === 'dark' ? 'Modo claro' : 'Modo escuro'"
-            [ariaLabel]="themeService.theme() === 'dark' ? 'Mudar para o modo claro' : 'Mudar para o modo escuro'"
-            (click)="themeService.toggle()">
-            @if (themeService.theme() === "dark") {
-            <svg icon lucideSun class="size-4" aria-hidden="true"></svg>
-            } @else {
-            <svg icon lucideMoon class="size-4" aria-hidden="true"></svg>
-            }
-            Alternar tema
-          </isumi-button>
-          <isumi-button variant="ghost-destructive" size="sm" iconOnly class="block [&>button]:w-full" ariaLabel="Sair" title="Sair" (click)="logout()">
+          <isumi-button variant="ghost-destructive" size="sm" iconOnly class="shrink-0" ariaLabel="Sair" title="Sair" (click)="logout()">
             <svg icon lucideLogOut class="size-4" aria-hidden="true"></svg>
             Sair
           </isumi-button>
@@ -95,17 +82,6 @@
               || "Usuário" }}</strong>
             <span class="truncate text-xs text-subtle">{{ auth.profile()?.email }}</span>
           </div>
-
-          <isumi-button variant="secondary" size="sm" fullWidth
-            [ariaLabel]="themeService.theme() === 'dark' ? 'Mudar para o modo claro' : 'Mudar para o modo escuro'"
-            (click)="themeService.toggle()">
-            @if (themeService.theme() === "dark") {
-            <svg icon lucideSun class="size-4" aria-hidden="true"></svg>
-            } @else {
-            <svg icon lucideMoon class="size-4" aria-hidden="true"></svg>
-            }
-            {{ themeService.theme() === "dark" ? "Modo claro" : "Modo escuro" }}
-          </isumi-button>
 
           <isumi-button variant="destructive" size="sm" fullWidth ariaLabel="Sair da conta" (click)="logout()">
             <svg icon lucideLogOut class="size-4" aria-hidden="true"></svg>

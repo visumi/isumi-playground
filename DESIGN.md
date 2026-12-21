@@ -8,8 +8,8 @@ A referência visual é a Human Interface Guidelines (skill apple-design), adapt
 
 ## Visual Principles
 
-- A aparência começa pelo sistema (`prefers-color-scheme`) e o usuário pode trocar entre claro e escuro pelo botão no shell. A escolha fica em `localStorage` (`theme`) e vira `data-theme` no `<html>`; o `dark:` do Tailwind usa esse atributo.
-- O roxo da marca (systemPurple ajustado) é usado em ação primária, item ativo, foco e gráficos. Texto e ícone roxos usam `text-primary-text`; fundo roxo com texto branco usa `bg-primary`.
+- Só existe o tema escuro (`color-scheme: dark`). Não há tema claro nem `dark:` do Tailwind.
+- O roxo da marca (systemPurple ajustado) é usado em ação primária, item ativo, foco e gráficos. Texto e ícone roxos usam `text-primary-text`; fundo roxo com texto claro usa `bg-primary`.
 - Fundos: `bg-background` (agrupado) com `bg-card` por cima. Campos e controles usam preenchimento `bg-secondary`, sem borda.
 - Vidro (`--glass-bg` + blur) só em barras de navegação flutuantes. Nunca atrás de texto de conteúdo.
 - Raios: 10 / 14 / 18 / 22 px (`rounded-sm/md/lg/xl`). Alvos de toque de pelo menos 44 px.
@@ -19,11 +19,42 @@ A referência visual é a Human Interface Guidelines (skill apple-design), adapt
 
 ## Color Strategy
 
-Use sempre os tokens semânticos de `apps/web/src/styles.scss` (`bg-background`, `bg-card`, `bg-secondary`, `text-muted-foreground`, `bg-primary`, `text-primary-text`, `text-destructive`, `bg-destructive-fill`, `text-success`, `text-warning`). Eles trocam sozinhos entre claro e escuro.
+Use sempre os tokens semânticos de `apps/web/src/styles.scss` (`bg-background`, `bg-card`, `bg-secondary`, `text-muted-foreground`, `bg-primary`, `text-primary-text`, `text-destructive`, `bg-destructive-fill`, `text-success`, `text-warning`). 
 
-Não use classes cruas de paleta (`zinc-*`, `purple-*`, `red-*`) em superfícies. Exceções: cores de categoria e marcadores de mapa, que usam par claro/escuro (`text-violet-700 dark:text-violet-300`).
+Não use classes cruas de paleta (`zinc-*`, `purple-*`, `red-*`) em superfícies. Exceções: cores de categoria e marcadores de mapa, que usam o tom claro da própria cor (`text-violet-100`).
 
-Contraste mínimo de 4,5:1 para texto, nos dois temas. Fundo vermelho com texto branco usa `bg-destructive-fill`, não `bg-destructive`.
+Contraste mínimo de 4,5:1 para texto. Fundo vermelho com texto claro usa `bg-destructive-fill`, não `bg-destructive`.
+
+### Sem preto nem branco
+
+Nunca usar preto ou branco puros nem quase puros, inclusive em sombras, véus, vidro e brilhos (translúcidos usam as cores abaixo com alfa). Nada mais claro que `#f2f2f7` nem mais escuro que `#1c1c1e`: esses dois extremos da paleta do fundo substituem branco e preto. Exceções: logos de marcas, mapas e imagens de terceiros, e máscaras CSS (só o alfa importa).
+
+Sobre fundo colorido, texto e ícones usam o tom mais claro da paleta daquela cor, nunca branco, preto ou cinza neutro. Se o fundo for claro demais para dar 4,5:1, usam o tom mais escuro da mesma cor.
+
+Valores aplicados em `styles.scss`:
+
+| Token | Valor |
+|---|---|
+| `--background` | `#1c1c1e` |
+| `--card` | `#2c2c2e` |
+| `--foreground` | `#f2f2f7` |
+| `--label-2` | `#c0c0c6` |
+| `--subtle` | `#ababb1` |
+| `--primary-text` | `#d795f7` |
+| `--red` | `#ff8a83` |
+| `--green` | `#30d158` |
+| `--orange` | `#ff9f0a` |
+
+| Fundo colorido | Texto e ícones | Contraste (calculado) |
+|---|---|---|
+| roxo `#9a3fd0` | `#f7ebfd` | ~4,6:1 |
+| vermelho `#c4001a` | `#ffe5e3` | ~5,2:1 |
+
+Em fundos tingidos (`bg-success/10`, `bg-primary/15` etc.), texto e ícones usam `text-on-success`, `text-on-destructive`, `text-on-warning` ou `text-on-primary`: o tom mais claro da cor. Nos cards de resumo com valor em dinheiro, só o valor usa `text-on-*`; rótulo e ícone ficam em `text-success` e `text-destructive`.
+
+Os marcadores do mapa seguem a mesma regra: o texto é o tom claro ou escuro da cor do próprio marcador (`--trip-map-marker-fg`).
+
+Outras cores ganham o seu tom quando surgir um fundo com elas, pelo mesmo critério (nunca mais claro que `#f2f2f7` em luminosidade).
 
 ## Component Vocabulary
 
@@ -87,7 +118,7 @@ Fonte: SF Pro do sistema, com Inter como reserva. Só estes estilos existem; nã
 | Caption 2 | `text-caption` | 11 px | medium | tags pequenas, rótulo da tab bar |
 
 - Pesos permitidos: regular, `font-medium`, `font-semibold` e `font-bold` (só no large title). Valores em `<strong>` ficam semibold; use `tabular-nums` em dinheiro e contagens.
-- Três níveis de cor de texto, nos dois temas: `text-foreground` (principal), `text-muted-foreground` (secundário, descrições e rótulos) e `text-subtle` (terciário, só em `text-xs` e `text-caption`). Não há preto nem branco puro: o principal é `#1d1d1f` no claro e `#f5f5f7` no escuro.
+- Três níveis de cor de texto, `text-foreground` (principal), `text-muted-foreground` (secundário, descrições e rótulos) e `text-subtle` (terciário, só em `text-xs` e `text-caption`). Sem preto nem branco (ver Color Strategy): o principal é `#f2f2f7`.
 - Tracking apertado (-0,022em) só em `text-3xl` e `text-4xl`, definido no tema.
 - Sem caixa alta decorativa nem eyebrows repetidos.
 

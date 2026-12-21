@@ -11,7 +11,7 @@ const SIZE_CLASSES: Record<IsumiSelectSize, string> = {
   md: "min-h-11 px-3.5 py-2"
 };
 
-const PANEL_CLASSES = "m-0 overflow-y-auto overscroll-contain rounded-2xl border border-border bg-card p-1.5 text-sm text-foreground shadow-[0_16px_40px_-12px_rgb(0_0_0/0.5)]";
+const PANEL_CLASSES = "m-0 overflow-y-auto overscroll-contain rounded-2xl border border-border bg-card p-1.5 text-sm text-foreground shadow-[0_16px_40px_-12px_rgb(28_28_30/0.5)]";
 const ITEM_CLASSES = "flex cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2 data-[active=true]:bg-secondary aria-selected:font-medium aria-disabled:cursor-not-allowed aria-disabled:opacity-50";
 const CHECK_ICON = "<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true' class='shrink-0 text-primary-text'><path d='M20 6 9 17l-5-5'/></svg>";
 

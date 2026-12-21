@@ -32,7 +32,7 @@ const MAX_SPLIT_UNITS = 99;
       <header class="flex items-start justify-between gap-4">
         <div class="min-w-0">
           <h2 class="m-0 inline-flex items-center gap-2 text-xl font-semibold">
-            <span class="grid size-8 place-items-center rounded-md bg-primary/15 text-primary">
+            <span class="grid size-8 place-items-center rounded-md bg-primary/15 text-on-primary">
               <svg lucideReceiptText class="size-4" aria-hidden="true"></svg>
             </span>
             {{ data?.item ? "Editar item" : "Adicionar item" }}
@@ -263,7 +263,7 @@ export class ExpenseItemModalComponent {
     <div class="grid gap-5">
       <header class="flex items-start justify-between gap-4">
         <div>
-          <div class="mb-3 grid size-10 place-items-center rounded-sm bg-destructive/15 text-destructive">
+          <div class="mb-3 grid size-10 place-items-center rounded-sm bg-destructive/15 text-on-destructive">
             <svg icon lucideTrash2 class="size-5" aria-hidden="true"></svg>
           </div>
           <h2 class="m-0 text-xl font-semibold">Excluir sala</h2>

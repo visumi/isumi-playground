@@ -338,12 +338,12 @@ export const PLACE_CATEGORY_VISUALS: Record<TripPlaceCategory, {
   icon: Type<unknown>;
   classes: string;
 }> = {
-  food: { label: "Comer e beber", icon: LucideUtensils, classes: "bg-warning/15 text-warning" },
-  culture: { label: "Cultura", icon: LucideLandmark, classes: "bg-violet-500/15 text-violet-700 dark:text-violet-300" },
-  nightlife: { label: "Vida noturna", icon: LucideMoonStar, classes: "bg-pink-500/15 text-pink-700 dark:text-pink-300" },
-  nature: { label: "Natureza", icon: LucideTrees, classes: "bg-success/15 text-success" },
-  shopping: { label: "Compras", icon: LucideShoppingBag, classes: "bg-blue-500/15 text-blue-700 dark:text-blue-300" },
-  other: { label: "Outro", icon: LucideMapPin, classes: "bg-cyan-500/15 text-cyan-700 dark:text-cyan-300" }
+  food: { label: "Comer e beber", icon: LucideUtensils, classes: "bg-warning/15 text-on-warning" },
+  culture: { label: "Cultura", icon: LucideLandmark, classes: "bg-violet-500/15 text-violet-100" },
+  nightlife: { label: "Vida noturna", icon: LucideMoonStar, classes: "bg-pink-500/15 text-pink-100" },
+  nature: { label: "Natureza", icon: LucideTrees, classes: "bg-success/15 text-on-success" },
+  shopping: { label: "Compras", icon: LucideShoppingBag, classes: "bg-blue-500/15 text-blue-100" },
+  other: { label: "Outro", icon: LucideMapPin, classes: "bg-cyan-500/15 text-cyan-100" }
 };
 
 interface DeleteTripRoomModalData {
@@ -377,7 +377,7 @@ export class TripEditorModalComponent {
     <div class="grid gap-5">
       <header class="flex items-start justify-between gap-4">
         <div>
-          <div class="mb-3 grid size-10 place-items-center rounded-sm bg-destructive/15 text-destructive">
+          <div class="mb-3 grid size-10 place-items-center rounded-sm bg-destructive/15 text-on-destructive">
             <svg lucideTrash2 class="size-5" aria-hidden="true"></svg>
           </div>
           <h2 class="m-0 text-xl font-semibold">Excluir viagem</h2>
@@ -415,7 +415,7 @@ export class DeleteTripRoomModalComponent {
     <div class="grid gap-5">
       <header class="flex items-start justify-between gap-4">
         <div>
-          <div class="mb-3 grid size-10 place-items-center rounded-sm bg-destructive/15 text-destructive">
+          <div class="mb-3 grid size-10 place-items-center rounded-sm bg-destructive/15 text-on-destructive">
             <svg lucideTrash2 class="size-5" aria-hidden="true"></svg>
           </div>
           <h2 class="m-0 text-xl font-semibold">Excluir lugar</h2>

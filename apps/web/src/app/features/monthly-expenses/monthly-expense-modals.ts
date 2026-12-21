@@ -103,7 +103,7 @@ export const CATALOG_PALETTE: CatalogPaletteOption[] = [
       <header class="flex items-start justify-between gap-3">
         <div class="min-w-0">
           <h2 class="m-0 inline-flex items-center gap-2 text-xl font-semibold leading-6">
-            <span class="grid size-8 place-items-center rounded-md bg-primary/15 text-primary">
+            <span class="grid size-8 place-items-center rounded-md bg-primary/15 text-on-primary">
               <svg lucideBlocks class="size-4" aria-hidden="true"></svg>
             </span>
             Integração com atalhos
@@ -314,7 +314,7 @@ Body: {"merchant":"Mercado Exemplo","amount":"R$ 45,90"}`;
       <header class="flex items-start justify-between gap-4">
         <div class="min-w-0">
           <h2 class="m-0 inline-flex items-center gap-2 text-xl font-semibold">
-            <span class="grid size-8 place-items-center rounded-md bg-primary/15 text-primary">
+            <span class="grid size-8 place-items-center rounded-md bg-primary/15 text-on-primary">
               <svg lucideReceiptText class="size-4" aria-hidden="true"></svg>
             </span>
             {{ data?.item ? "Editar gasto" : "Adicionar gasto" }}
@@ -329,7 +329,7 @@ Body: {"merchant":"Mercado Exemplo","amount":"R$ 45,90"}`;
 
       <div class="grid min-h-0 flex-1 content-start gap-3 overflow-y-auto p-1.5">
         <label class="relative isolate grid gap-1 overflow-hidden rounded-xl bg-secondary px-4 py-3.5 transition-shadow focus-within:ring-4 focus-within:ring-primary-text/20">
-          <svg lucideCircleDollarSign class="pointer-events-none absolute -bottom-6 -right-6 -z-10 size-28 text-emerald-200 dark:text-emerald-900" aria-hidden="true"></svg>
+          <svg lucideCircleDollarSign class="pointer-events-none absolute -bottom-6 -right-6 -z-10 size-28 text-emerald-500" aria-hidden="true"></svg>
           <span class="text-xs font-medium text-muted-foreground">Valor total</span>
           <span class="flex items-baseline gap-2">
             <span class="text-lg font-medium text-muted-foreground" aria-hidden="true">R$</span>

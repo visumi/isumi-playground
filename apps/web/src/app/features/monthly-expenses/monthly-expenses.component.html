@@ -54,14 +54,14 @@
             <svg lucideTrendingUp class="size-3.5" aria-hidden="true"></svg>
             Entrada
           </dt>
-          <dd class="m-0 text-base font-semibold tabular-nums">{{ money(state.summary.incomeCents) }}</dd>
+          <dd class="m-0 text-base font-semibold tabular-nums text-on-success">{{ money(state.summary.incomeCents) }}</dd>
         </div>
         <div class="grid gap-0.5 rounded-lg bg-destructive/10 px-4 py-2.5">
           <dt class="inline-flex items-center gap-1.5 text-xs font-medium text-destructive">
             <svg lucideTrendingDown class="size-3.5" aria-hidden="true"></svg>
             Gastos totais
           </dt>
-          <dd class="m-0 text-base font-semibold tabular-nums">{{ money(state.summary.monthTotalCents) }}</dd>
+          <dd class="m-0 text-base font-semibold tabular-nums text-on-destructive">{{ money(state.summary.monthTotalCents) }}</dd>
         </div>
       </dl>
     </section>
@@ -191,14 +191,14 @@
     <div class="grid divide-y divide-border/60">
       @for (pending of visiblePendingItems(); track pending.id) {
       <article class="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 py-3 max-sm:grid-cols-[auto_minmax(0,1fr)]">
-        <span class="grid size-10 place-items-center rounded-full bg-warning/15 text-warning" aria-hidden="true">
+        <span class="grid size-10 place-items-center rounded-full bg-warning/15 text-on-warning" aria-hidden="true">
           <svg lucideDollarSign class="size-5"></svg>
         </span>
 
         <div class="min-w-0">
           <div class="flex min-w-0 items-center gap-2">
             <strong class="min-w-0 truncate text-sm">{{ pending.merchantName }}</strong>
-            <span class="rounded-full bg-warning/15 px-2 py-0.5 text-caption font-semibold text-warning">Novo</span>
+            <span class="rounded-full bg-warning/15 px-2 py-0.5 text-caption font-semibold text-on-warning">Novo</span>
           </div>
           <span class="text-xs text-muted-foreground">{{ transactionDateLabel(pending.transactionDate) }} · <span class="tabular-nums font-medium text-foreground">{{ money(pending.amount) }}</span></span>
         </div>
@@ -297,7 +297,7 @@
     </div>
 
     @if (csvErrors().length > 0) {
-    <div class="rounded-md bg-destructive/10 p-3 text-sm text-destructive">
+    <div class="rounded-md bg-destructive/10 p-3 text-sm text-on-destructive">
       <strong class="block">CSV não importado</strong>
       @for (error of csvErrors(); track error.line + error.message) {
       <span class="block">Linha {{ error.line }}: {{ error.message }}</span>
@@ -365,7 +365,7 @@
         <div class="flex min-w-0 items-center gap-2">
           <strong class="truncate text-sm font-medium">{{ item.description }}</strong>
           @if (item.installmentTotal > 1) {
-          <span class="inline-flex shrink-0 items-center gap-1 rounded-sm bg-warning/15 px-1.5 py-0.5 text-caption font-semibold leading-none tabular-nums text-warning"
+          <span class="inline-flex shrink-0 items-center gap-1 rounded-sm bg-warning/15 px-1.5 py-0.5 text-caption font-semibold leading-none tabular-nums text-on-warning"
             [attr.aria-label]="'Parcela ' + item.installmentNumber + ' de ' + item.installmentTotal">
             <svg lucideCalendars class="size-3" aria-hidden="true"></svg>
             {{ item.installmentNumber }}/{{ item.installmentTotal }}
@@ -423,7 +423,7 @@
                 Editar
               </isumi-button>
             </div>
-            <div class="absolute inset-y-0 right-0 z-0 flex w-[88px] items-center justify-end bg-destructive-fill text-white px-3 opacity-0 transition-opacity duration-150 motion-reduce:transition-none"
+            <div class="absolute inset-y-0 right-0 z-0 flex w-[88px] items-center justify-end bg-destructive-fill text-destructive-foreground px-3 opacity-0 transition-opacity duration-150 motion-reduce:transition-none"
               [class.opacity-100]="mobileSwipeItemId() === item.id && mobileSwipeOffset() < 0">
               <isumi-button variant="destructive" size="sm" iconOnly ariaLabel="Remover gasto" [loading]="saving()"
                 (click)="deleteExpenseItem(item); closeMobileExpenseAction()">
@@ -537,7 +537,7 @@
             } @else {
             <span class="grid justify-items-center gap-1">
               <span class="text-xs font-medium text-subtle">Total do mês</span>
-              <strong class="text-2xl leading-none tabular-nums">{{ money(state.summary.monthTotalCents) }}</strong>
+              <strong class="text-2xl leading-none tabular-nums text-on-destructive">{{ money(state.summary.monthTotalCents) }}</strong>
             </span>
             }
           </div>
@@ -675,7 +675,7 @@
   } @else {
   <div class="flex items-center justify-between gap-4 rounded-xl bg-card p-5 max-sm:grid max-sm:p-4">
     <div class="flex min-w-0 items-start gap-3">
-      <span class="grid size-10 shrink-0 place-items-center rounded-full bg-primary/10 text-primary-text" aria-hidden="true">
+      <span class="grid size-10 shrink-0 place-items-center rounded-full bg-primary/10 text-on-primary" aria-hidden="true">
         <svg lucideCalendar class="size-5"></svg>
       </span>
       <div class="min-w-0">

@@ -72,7 +72,7 @@ const MAP_CATEGORY_VISUALS: Record<TripPlaceCategory, {
       <header class="flex shrink-0 items-start justify-between gap-4">
         <div class="min-w-0">
           <h2 class="m-0 inline-flex items-center gap-2 text-xl font-semibold">
-            <span class="grid size-8 shrink-0 place-items-center rounded-md bg-primary/15 text-primary">
+            <span class="grid size-8 shrink-0 place-items-center rounded-md bg-primary/15 text-on-primary">
               <svg lucideMap class="size-4" aria-hidden="true"></svg>
             </span>
             Mapa geral da viagem
@@ -98,7 +98,7 @@ const MAP_CATEGORY_VISUALS: Record<TripPlaceCategory, {
           [ngClass]="readOnly() ? 'grid-rows-[auto_minmax(0,1fr)]' : 'grid-rows-[auto_auto_minmax(0,1fr)] max-sm:grid-rows-[auto_auto]'">
           <div class="border-b border-border/70 px-4 py-3">
             <strong class="inline-flex items-center gap-2 text-sm font-semibold">
-              <span class="grid size-8 shrink-0 place-items-center rounded-md bg-primary/15 text-primary">
+              <span class="grid size-8 shrink-0 place-items-center rounded-md bg-primary/15 text-on-primary">
                 <svg lucideMapPin class="size-4" aria-hidden="true"></svg>
               </span>
               Pontos no mapa
@@ -294,7 +294,7 @@ export class TripGeneralMapModalComponent {
   }
 
   badgeClasses(entry: TripMapPoint): string {
-    if (entry.kind === "lodging") return "bg-primary/15 text-primary";
+    if (entry.kind === "lodging") return "bg-primary/15 text-on-primary";
     if (entry.status === "unscheduled") return "bg-muted text-muted-foreground";
     return this.dayBadgeClasses(entry.dayNumber || 1);
   }
@@ -305,12 +305,12 @@ export class TripGeneralMapModalComponent {
 
   private dayBadgeClasses(dayNumber: number): string {
     const classes = [
-      "bg-success/15 text-success",
-      "bg-sky-500/15 text-sky-700 dark:text-sky-300",
-      "bg-violet-500/15 text-violet-700 dark:text-violet-300",
-      "bg-warning/15 text-warning",
-      "bg-pink-500/15 text-pink-700 dark:text-pink-300",
-      "bg-cyan-500/15 text-cyan-700 dark:text-cyan-300"
+      "bg-success/15 text-on-success",
+      "bg-sky-500/15 text-sky-100",
+      "bg-violet-500/15 text-violet-100",
+      "bg-warning/15 text-on-warning",
+      "bg-pink-500/15 text-pink-100",
+      "bg-cyan-500/15 text-cyan-100"
     ];
     return classes[(dayNumber - 1) % classes.length];
   }

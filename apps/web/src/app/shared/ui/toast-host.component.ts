@@ -180,8 +180,8 @@ export class IsumiToastHostComponent {
   iconClasses(type: IsumiToastType): string {
     const typeClasses: Record<IsumiToastType, string> = {
       blank: "bg-secondary text-muted-foreground",
-      success: "bg-success/15 text-success",
-      error: "bg-destructive/15 text-destructive",
+      success: "bg-success/15 text-on-success",
+      error: "bg-destructive/15 text-on-destructive",
       loading: "bg-secondary text-muted-foreground"
     };
 
