@@ -115,7 +115,7 @@ function dateOnlyValue(date: string): Date {
                     </span>
                     @if (isFocusedDay(timelineDay) || dayStopCount(timelineDay) > 0) {
                     <span class="max-w-full truncate rounded-full px-2 py-0.5 text-caption font-medium leading-4"
-                      [ngClass]="isFocusedDay(timelineDay) ? 'bg-primary/15 text-primary' : 'bg-secondary/70 text-muted-foreground'">
+                      [ngClass]="isFocusedDay(timelineDay) ? 'bg-primary/15 text-on-primary' : 'bg-secondary/70 text-muted-foreground'">
                       {{ dayStopLabel(timelineDay) }}
                     </span>
                     }

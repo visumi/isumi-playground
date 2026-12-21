@@ -35,7 +35,7 @@ import {
       <header class="flex items-start justify-between gap-4">
         <div class="min-w-0">
           <h2 class="m-0 inline-flex items-center gap-2 text-xl font-semibold">
-            <span class="grid size-8 place-items-center rounded-md bg-primary/15 text-primary">
+            <span class="grid size-8 place-items-center rounded-md bg-primary/15 text-on-primary">
               <svg lucideRoute class="size-4" aria-hidden="true"></svg>
             </span>
             Nova viagem

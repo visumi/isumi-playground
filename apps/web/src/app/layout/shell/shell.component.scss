@@ -13,7 +13,7 @@
     border: 0.5px solid var(--glass-border);
     border-radius: 999px;
     background: var(--glass-bg);
-    box-shadow: 0 12px 32px rgb(0 0 0 / 0.18), inset 0 1px 0 var(--glass-border);
+    box-shadow: 0 12px 32px rgb(28 28 30 / 0.18), inset 0 1px 0 var(--glass-border);
     backdrop-filter: blur(28px) saturate(180%);
     transition: transform 520ms var(--ease-spring), opacity 280ms var(--ease-out);
   }

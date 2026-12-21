@@ -110,7 +110,7 @@ describe("shared ui", () => {
 
     expect(button.classList).toContain("bg-transparent");
     expect(button.classList).toContain("enabled:hover:bg-destructive-fill");
-    expect(button.classList).toContain("enabled:hover:text-white");
+    expect(button.classList).toContain("enabled:hover:text-destructive-foreground");
   });
 
   it("supports filled destructive buttons with consistent foreground color", () => {
@@ -118,7 +118,7 @@ describe("shared ui", () => {
     const button = buttons[4].nativeElement as HTMLButtonElement;
 
     expect(button.classList).toContain("bg-destructive-fill");
-    expect(button.classList).toContain("text-white");
+    expect(button.classList).toContain("text-destructive-foreground");
     expect(button.classList).toContain("enabled:hover:brightness-110");
   });
 

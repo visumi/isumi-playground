@@ -46,7 +46,7 @@ let nextChoiceSelectId = 0;
       role="listbox"
       [id]="panelId"
       [attr.aria-label]="ariaLabel() || label()"
-      class="m-0 overflow-y-auto overscroll-contain rounded-2xl border border-border bg-card p-1.5 text-sm text-foreground shadow-[0_16px_40px_-12px_rgb(0_0_0/0.5)]">
+      class="m-0 overflow-y-auto overscroll-contain rounded-2xl border border-border bg-card p-1.5 text-sm text-foreground shadow-[0_16px_40px_-12px_rgb(28_28_30/0.5)]">
       @for (option of options(); track option.value; let index = $index) {
       <div
         role="option"
@@ -69,7 +69,7 @@ let nextChoiceSelectId = 0;
       <span
         class="grid size-7 shrink-0 place-items-center rounded-full bg-secondary"
         [style.background-color]="tint(option.color)"
-        [style.color]="option.color || null"
+        [style.color]="ink(option.color)"
         aria-hidden="true">
         @if (option.logo && !failedLogos().has(option.value)) {
         <img [src]="option.logo" alt="" class="size-4 object-contain" (error)="markLogoFailed(option.value)">
@@ -118,6 +118,10 @@ export class IsumiChoiceSelectComponent implements OnDestroy {
 
   tint(color?: string): string | null {
     return color ? `color-mix(in oklab, ${color} 20%, transparent)` : null;
+  }
+
+  ink(color?: string): string | null {
+    return color ? `color-mix(in oklab, ${color} 40%, var(--foreground))` : null;
   }
 
   markLogoFailed(id: string): void {

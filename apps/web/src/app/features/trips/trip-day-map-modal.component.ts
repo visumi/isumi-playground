@@ -21,12 +21,12 @@ export interface TripDayMapModalData {
 }
 
 const MAP_CATEGORY_CLASSES: Record<TripPlaceCategory, string> = {
-  food: "bg-warning/15 text-warning",
-  culture: "bg-violet-500/15 text-violet-700 dark:text-violet-300",
-  nightlife: "bg-pink-500/15 text-pink-700 dark:text-pink-300",
-  nature: "bg-success/15 text-success",
-  shopping: "bg-blue-500/15 text-blue-700 dark:text-blue-300",
-  other: "bg-cyan-500/15 text-cyan-700 dark:text-cyan-300"
+  food: "bg-warning/15 text-on-warning",
+  culture: "bg-violet-500/15 text-violet-100",
+  nightlife: "bg-pink-500/15 text-pink-100",
+  nature: "bg-success/15 text-on-success",
+  shopping: "bg-blue-500/15 text-blue-100",
+  other: "bg-cyan-500/15 text-cyan-100"
 };
 
 const MAP_CATEGORY_LABELS: Record<TripPlaceCategory, string> = {
@@ -56,7 +56,7 @@ const MAP_CATEGORY_LABELS: Record<TripPlaceCategory, string> = {
       <header class="flex shrink-0 items-start justify-between gap-4">
         <div class="min-w-0">
           <h2 class="m-0 inline-flex items-center gap-2 text-xl font-semibold">
-            <span class="grid size-8 shrink-0 place-items-center rounded-md bg-primary/15 text-primary">
+            <span class="grid size-8 shrink-0 place-items-center rounded-md bg-primary/15 text-on-primary">
               <svg lucideMap class="size-4" aria-hidden="true"></svg>
             </span>
             Mapa do dia {{ mapData.dayNumber }}
@@ -80,7 +80,7 @@ const MAP_CATEGORY_LABELS: Record<TripPlaceCategory, string> = {
         <aside class="grid min-h-0 grid-rows-[auto_minmax(0,1fr)] overflow-hidden rounded-lg bg-secondary/55 max-sm:mb-[calc(1.5rem+env(safe-area-inset-bottom))]">
           <div class="border-b border-border/70 px-4 py-3">
             <strong class="inline-flex items-center gap-2 text-sm font-semibold">
-              <span class="grid size-8 shrink-0 place-items-center rounded-md bg-primary/15 text-primary">
+              <span class="grid size-8 shrink-0 place-items-center rounded-md bg-primary/15 text-on-primary">
                 <svg lucideMap class="size-4" aria-hidden="true"></svg>
               </span>
               Roteiro no mapa
@@ -94,7 +94,7 @@ const MAP_CATEGORY_LABELS: Record<TripPlaceCategory, string> = {
               <li class="grid gap-3 rounded-md bg-background/70 px-3 py-2.5 transition-colors duration-150">
                 <div class="flex min-w-0 items-start gap-3">
                   <span class="mt-0.5 grid size-8 shrink-0 place-items-center rounded-sm text-xs font-medium"
-                    [class]="entry.kind === 'lodging' ? 'bg-primary/15 text-primary' : categoryVisual(entry.category).classes">
+                    [class]="entry.kind === 'lodging' ? 'bg-primary/15 text-on-primary' : categoryVisual(entry.category).classes">
                     @if (entry.kind === "lodging") {
                     <svg lucideBedDouble class="size-4" aria-hidden="true"></svg>
                     } @else {
@@ -105,7 +105,7 @@ const MAP_CATEGORY_LABELS: Record<TripPlaceCategory, string> = {
                     <div class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
                       <strong class="block break-words text-sm">{{ entry.name }}</strong>
                       @if (entry.kind === "lodging") {
-                      <span class="rounded-full bg-primary/15 px-1.5 py-0.5 text-caption font-semibold text-primary">
+                      <span class="rounded-full bg-primary/15 px-1.5 py-0.5 text-caption font-semibold text-on-primary">
                         Hospedagem
                       </span>
                       } @else {

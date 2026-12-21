@@ -32,7 +32,7 @@ let nextChoiceChipsId = 0;
           [checked]="option.value === value()"
           [disabled]="disabled()"
           (change)="value.set(option.value)">
-        <span class="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-secondary px-3 text-sm font-medium text-muted-foreground transition-[background-color,color,box-shadow] duration-150 hover:text-foreground peer-checked:bg-[color-mix(in_oklab,var(--chip,var(--color-primary))_20%,transparent)] peer-checked:font-semibold peer-checked:text-foreground peer-checked:shadow-[inset_0_0_0_2px_var(--chip,var(--color-primary))] peer-focus-visible:ring-2 peer-focus-visible:ring-ring/70 peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-background motion-reduce:transition-none">
+        <span class="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-secondary px-3 text-sm font-medium text-muted-foreground transition-[background-color,color,box-shadow] duration-150 hover:text-foreground peer-checked:bg-[color-mix(in_oklab,var(--chip,var(--color-primary))_20%,transparent)] peer-checked:font-semibold peer-checked:text-[color-mix(in_oklab,var(--chip,var(--color-primary))_40%,var(--foreground))] peer-checked:shadow-[inset_28_28_30_2px_var(--chip,var(--color-primary))] peer-focus-visible:ring-2 peer-focus-visible:ring-ring/70 peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-background motion-reduce:transition-none">
           @if (option.logo && !failedLogos().has(option.value)) {
           <img [src]="option.logo" alt="" class="size-4 shrink-0 object-contain" (error)="markLogoFailed(option.value)">
           } @else if (option.icon) {
