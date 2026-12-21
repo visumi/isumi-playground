@@ -828,6 +828,12 @@ export class MonthlyExpensesComponent implements OnInit {
     return /^#[0-9a-f]{6}$/i.test(color.trim()) ? color.trim() : CATALOG_PALETTE[0].color;
   }
 
+  // Fade suave da cor da categoria na borda esquerda do card; no mobile vai sobre o fundo opaco do card.
+  categoryFade(color: string, opaqueBase = false): string {
+    const fade = `linear-gradient(90deg, ${this.catalogColor(color)}2e, transparent 45%)`;
+    return opaqueBase ? `${fade}, linear-gradient(var(--fill), var(--fill))` : fade;
+  }
+
   tagTone(color: string): IsumiTagTone {
     const normalized = color.trim().toLowerCase();
     return CATALOG_PALETTE.find((option) => option.color === normalized)?.tone ?? "slate";

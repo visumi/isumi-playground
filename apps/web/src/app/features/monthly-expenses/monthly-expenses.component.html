@@ -395,7 +395,7 @@
 
         <div class="grid gap-1.5 max-sm:hidden">
           @for (item of group.items; track item.id) {
-          <article class="grid grid-cols-[auto_minmax(0,1fr)_auto_auto] items-center gap-3 rounded-lg bg-secondary px-3 py-2.5">
+          <article [style.background-image]="categoryFade(item.categoryColor)" class="grid grid-cols-[auto_minmax(0,1fr)_auto_auto] items-center gap-3 rounded-lg bg-secondary px-3 py-2.5">
             <ng-container [ngTemplateOutlet]="rowBody" [ngTemplateOutletContext]="{ $implicit: item }" />
             <span class="flex gap-1">
               <isumi-button variant="ghost" size="sm" iconOnly ariaLabel="Editar gasto" (click)="openExpenseModal(item)">
@@ -433,8 +433,8 @@
             </div>
 
             <div
-              class="relative z-10 grid touch-pan-y grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 bg-card bg-[linear-gradient(var(--fill),var(--fill))] px-3 py-2.5 transition-transform duration-200 ease-out motion-reduce:transition-none"
-              [class.transition-none]="isMobileExpenseSwiping(item.id)" [style.transform]="mobileExpenseTransform(item.id)"
+              class="relative z-10 grid touch-pan-y grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 bg-card px-3 py-2.5 transition-transform duration-200 ease-out motion-reduce:transition-none"
+              [style.background-image]="categoryFade(item.categoryColor, true)" [class.transition-none]="isMobileExpenseSwiping(item.id)" [style.transform]="mobileExpenseTransform(item.id)"
               (pointerdown)="$event.stopPropagation(); startMobileExpenseSwipe($event, item.id)"
               (pointermove)="moveMobileExpenseSwipe($event, item.id)"
               (pointerup)="endMobileExpenseSwipe($event, item.id)"
