@@ -222,11 +222,11 @@
   </section>
   }
 
-  <div class="grid grid-cols-2 items-center gap-0.5 rounded-md bg-secondary p-0.5" role="tablist"
+  <div class="grid grid-cols-2 items-center gap-1 rounded-md bg-secondary p-1" role="tablist"
     aria-label="Alternar visualização de gastos mensais">
     <isumi-tab fullWidth [selected]="selectedView() === 'list'" (click)="setSelectedView('list')">
       <span class="inline-flex items-center gap-2">
-        <svg lucideReceiptText class="size-4" aria-hidden="true"></svg>
+        <svg lucideLayers class="size-4" aria-hidden="true"></svg>
         Transações
       </span>
     </isumi-tab>
@@ -468,7 +468,7 @@
       <svg icon lucideBrushCleaning class="size-5" aria-hidden="true"></svg>
     </isumi-empty-state>
     } @else {
-    <div class="grid grid-cols-3 items-center gap-0.5 rounded-md bg-secondary p-0.5" role="tablist"
+    <div class="grid grid-cols-3 items-center gap-1 rounded-md bg-secondary p-1" role="tablist"
       aria-label="Agrupar gráfico de insights">
       <isumi-tab fullWidth [selected]="insightMode() === 'category'" (click)="setInsightMode('category')">Categorias</isumi-tab>
       <isumi-tab fullWidth [selected]="insightMode() === 'payment'" (click)="setInsightMode('payment')">Pagamentos</isumi-tab>

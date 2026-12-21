@@ -29,10 +29,10 @@ export class IsumiTabComponent {
 
   readonly tabClasses = computed(() => {
     const stateClasses = this.selected()
-      ? "bg-card text-foreground shadow-sm shadow-black/15 dark:bg-[#636366]"
+      ? "bg-primary text-primary-foreground shadow-md shadow-primary/30"
       : "bg-transparent text-muted-foreground hover:text-foreground";
     const widthClass = this.fullWidth() ? "w-full" : "";
 
-    return `relative inline-flex min-h-9 items-center justify-center rounded-[0.5625rem] px-3 text-sm font-semibold no-underline transition-[background-color,color,box-shadow] duration-200 active:scale-[0.97] hover:cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/70 focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-40 ${stateClasses} ${widthClass}`;
+    return `relative inline-flex min-h-9 items-center justify-center rounded-[0.625rem] px-3 text-sm font-semibold no-underline transition-[background-color,color,box-shadow] duration-200 active:scale-[0.97] hover:cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/70 focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-40 ${stateClasses} ${widthClass}`;
   });
 }
