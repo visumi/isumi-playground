@@ -8,7 +8,7 @@ import { IsumiModalEntry, IsumiModalService } from "./modal.service";
   imports: [NgComponentOutlet],
   template: `
     @for (entry of modal.entries(); track entry.id) {
-      <div class="fixed inset-0 z-50 flex items-center justify-center bg-background/80 p-4 backdrop-blur-sm max-sm:items-end max-sm:p-0" [style.z-index]="50 + $index">
+      <div class="fixed inset-0 z-50 flex items-center justify-center bg-[var(--scrim)] p-4 backdrop-blur-sm animate-enter-fade max-sm:items-end max-sm:p-0" [style.z-index]="50 + $index">
         <button
           type="button"
           class="absolute inset-0 cursor-default"
@@ -26,7 +26,7 @@ import { IsumiModalEntry, IsumiModalService } from "./modal.service";
         >
           <button
             type="button"
-            class="mx-auto mb-4 hidden h-5 w-42 touch-none cursor-grab place-items-center rounded-full active:cursor-grabbing max-sm:grid"
+            class="mx-auto mb-3 hidden h-5 w-42 touch-none cursor-grab place-items-center rounded-full active:cursor-grabbing max-sm:grid"
             aria-label="Fechar drawer"
             (click)="closeFromHandle(entry)"
             (pointerdown)="startDrawerDrag($event, entry)"
@@ -34,7 +34,7 @@ import { IsumiModalEntry, IsumiModalService } from "./modal.service";
             (pointerup)="finishDrawerDrag($event, entry)"
             (pointercancel)="cancelDrawerDrag($event, entry)"
           >
-            <span class="h-1 w-24 rounded-full bg-border/80" aria-hidden="true"></span>
+            <span class="h-[5px] w-9 rounded-full bg-foreground/25" aria-hidden="true"></span>
           </button>
           <ng-container *ngComponentOutlet="entry.component; injector: entry.injector" />
         </section>
@@ -134,9 +134,9 @@ export class IsumiModalHostComponent {
 
   panelClasses(entry: IsumiModalEntry): string {
     return [
-      "relative z-10 max-h-[min(720px,calc(100dvh_-_32px))] w-[min(100%,560px)] overscroll-contain overflow-hidden rounded-lg bg-popover p-5 text-popover-foreground shadow-2xl shadow-black/40 outline-none max-sm:max-h-[calc(100dvh_-_24px)] max-sm:w-full max-sm:rounded-b-none max-sm:rounded-t-lg max-sm:border-t max-sm:border-border max-sm:p-4 max-sm:pb-[max(1rem,env(safe-area-inset-bottom))]",
-      this.restoringEntryId === entry.id ? "transition-transform duration-200 ease-out" : "",
-      entry.closing ? "pointer-events-none opacity-0 transition-[opacity,transform] duration-200 ease-in" : "",
+      "relative z-10 max-h-[min(720px,calc(100dvh_-_32px))] w-[min(100%,560px)] overscroll-contain overflow-hidden rounded-xl bg-popover p-5 text-popover-foreground shadow-2xl shadow-black/15 outline-none animate-enter-sheet max-sm:max-h-[calc(100dvh_-_24px)] max-sm:w-full max-sm:rounded-b-none max-sm:rounded-t-xl max-sm:p-4 max-sm:pb-[max(1rem,env(safe-area-inset-bottom))]",
+      this.restoringEntryId === entry.id ? "transition-transform duration-300 ease-[var(--ease-spring)]" : "",
+      entry.closing ? "pointer-events-none opacity-0 transition-[opacity,transform] duration-300 ease-[var(--ease-spring)]" : "",
       entry.panelClass
     ].filter(Boolean).join(" ");
   }

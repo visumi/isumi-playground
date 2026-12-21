@@ -45,7 +45,7 @@ describe("IsumiCheckboxComponent", () => {
 
     const box = fixture.debugElement.query(By.css("label > span")).nativeElement as HTMLElement;
 
-    expect(box.className).toContain("bg-background");
+    expect(box.className).toContain("bg-card");
   });
 
   it("shows a loading indicator", () => {

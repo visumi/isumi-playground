@@ -6,27 +6,27 @@
   <div class="mx-auto grid min-h-screen w-[min(1180px,calc(100%_-_48px))] grid-cols-[minmax(0,1.08fr)_minmax(340px,430px)] items-center gap-12 py-16 max-lg:w-[min(760px,calc(100%_-_40px))] max-lg:grid-cols-1 max-lg:content-center max-lg:gap-8 max-lg:py-10 max-sm:min-h-dvh max-sm:w-[min(100%_-_32px,1120px)] max-sm:gap-6 max-sm:py-8">
     <section class="relative max-w-[700px] max-lg:mx-auto max-lg:text-center" aria-labelledby="login-title">
       <div class="mb-6 inline-flex items-center gap-3 max-sm:mb-4 max-sm:justify-center">
-        <span class="relative left-0.5 grid h-10 w-10 place-items-center rounded-sm bg-purple-700 font-slab text-2xl font-bold text-purple-100" aria-hidden="true">泉</span>
-        <strong class="font-extrabold font-slab text-2xl text-purple-200">playground.</strong>
+        <span class="relative left-0.5 grid h-10 w-10 place-items-center rounded-sm bg-primary font-slab text-2xl font-semibold text-primary-foreground" aria-hidden="true">泉</span>
+        <strong class="font-semibold font-slab text-2xl text-primary-foreground">playground.</strong>
       </div>
-      <h1 class="m-0 max-w-[680px] text-[3.4rem] font-black leading-[0.96] tracking-[-0.020em] text-balance max-lg:text-[2.8rem] max-sm:text-[2.25rem]" id="login-title">Seu painel particular de pequenos poderes</h1>
-      <p class="mt-6 max-w-[590px] text-[1.06rem] leading-7 text-zinc-300 text-pretty max-lg:mx-auto max-sm:mt-4">
+      <h1 class="m-0 max-w-[680px] text-[3.4rem] font-semibold leading-[0.96] text-balance max-lg:text-[2.8rem] max-sm:text-4xl" id="login-title">Seu painel particular de pequenos poderes</h1>
+      <p class="mt-6 max-w-[590px] text-base leading-7 text-foreground text-pretty max-lg:mx-auto max-sm:mt-4">
         Entre para acessar ferramentas pessoais, divisões compartilhadas e fluxos que ficam prontos quando você precisa.
       </p>
     </section>
 
     <section class="rounded-lg bg-card p-7 text-card-foreground max-lg:mx-auto max-lg:w-full max-lg:max-w-[410px]" aria-label="Entrar">
-      <h2 class="mb-2 text-[1.8rem] font-black tracking-[-0.02em]">Entrar</h2>
+      <h2 class="mb-2 text-3xl font-semibold">Entrar</h2>
       <p class="m-0 leading-6 text-muted-foreground">O acesso e os dados ficam vinculados a sua conta do Google.</p>
 
       <button
         type="button"
-        class="group relative mt-5 flex h-12 w-full items-center justify-center overflow-hidden rounded border border-zinc-300 bg-white px-3 text-sm font-medium text-zinc-800 transition-[background-color,box-shadow,opacity] hover:cursor-pointer hover:bg-zinc-100 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-55"
+        class="group relative mt-5 flex h-12 w-full items-center justify-center overflow-hidden rounded border border-border bg-card px-3 text-sm font-medium text-muted-foreground transition-[background-color,box-shadow,opacity] hover:cursor-pointer hover:bg-card hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-55"
         [disabled]="loading()"
         [attr.aria-busy]="loading() ? true : null"
         (click)="login()"
       >
-        <span class="pointer-events-none absolute inset-0 bg-zinc-950 opacity-0 transition-opacity group-hover:opacity-5"></span>
+        <span class="pointer-events-none absolute inset-0 bg-background opacity-0 transition-opacity group-hover:opacity-5"></span>
         <span class="relative flex items-center justify-center gap-3">
           <span class="grid size-5 place-items-center" aria-hidden="true">
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" class="size-5">

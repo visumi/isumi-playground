@@ -1,10 +1,10 @@
 <section class="grid gap-6" aria-labelledby="trips-title">
   <isumi-page-header eyebrow="Ferramenta" title="Planejar viagens" titleId="trips-title" />
 
-  <section class="grid gap-4 rounded-lg bg-card p-4 text-card-foreground shadow-2xl shadow-black/10" aria-labelledby="create-trip-title">
+  <section class="grid gap-4 rounded-lg bg-card p-4 text-card-foreground shadow-2xl shadow-black/15" aria-labelledby="create-trip-title">
     <div class="flex items-start justify-between gap-4 max-md:grid">
       <div class="grid gap-1">
-        <h2 id="create-trip-title" class="m-0 inline-flex items-center gap-2 text-[1.15rem] font-black">
+        <h2 id="create-trip-title" class="m-0 inline-flex items-center gap-2 text-xl font-semibold">
           <span class="grid size-8 place-items-center rounded-md bg-primary/15 text-primary" aria-hidden="true">
             <svg lucideRoute class="size-4"></svg>
           </span>
@@ -33,7 +33,7 @@
   <section class="grid gap-3" aria-labelledby="rooms-title">
     <div class="flex items-end justify-between gap-4 max-sm:flex-col max-sm:items-start">
       <div>
-        <h2 id="rooms-title" class="m-0 text-[1.15rem] font-black">Seus planos</h2>
+        <h2 id="rooms-title" class="m-0 text-xl font-semibold">Seus planos</h2>
         <p class="m-0 mt-1 text-sm leading-6 text-muted-foreground">
           Continue um roteiro aberto ou crie um novo acima.
         </p>
@@ -43,7 +43,7 @@
     <div class="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-4 max-sm:grid-cols-1" aria-live="polite">
       @if (loading()) {
         @for (placeholder of [1, 2, 3]; track placeholder) {
-          <div class="grid min-h-[16rem] gap-8 rounded-lg bg-card p-5 shadow-2xl shadow-black/10" aria-label="Carregando planos">
+          <div class="grid min-h-[16rem] gap-8 rounded-lg bg-card p-5 shadow-2xl shadow-black/15" aria-label="Carregando planos">
             <div class="grid h-full content-between gap-8">
               <div class="grid gap-5">
                 <div class="flex items-start justify-between gap-3">
@@ -76,7 +76,7 @@
       } @else {
         @for (room of rooms(); track room.id) {
           <a
-            class="group relative grid min-h-[16rem] overflow-hidden rounded-lg bg-card p-5 text-card-foreground no-underline shadow-2xl shadow-black/10 transition-[border-color,background] duration-200 hover:border-purple-400/45 hover:bg-secondary/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+            class="group relative grid min-h-[16rem] overflow-hidden rounded-lg bg-card p-5 text-card-foreground no-underline shadow-2xl shadow-black/15 transition-[border-color,background] duration-200 hover:border-primary-text/45 hover:bg-secondary/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             [routerLink]="['/tools/trips', room.id, 'room']"
           >
             <div class="relative z-10 grid h-full content-between gap-8">
@@ -92,7 +92,7 @@
                 </div>
 
                 <div class="grid min-w-0 gap-2">
-                  <h3 class="m-0 min-w-0 break-words text-[1.65rem] font-black leading-tight tracking-[-0.03em] text-balance">
+                  <h3 class="m-0 min-w-0 break-words text-3xl font-semibold leading-tight text-balance">
                     {{ room.title }}
                   </h3>
                   <p class="m-0 flex min-w-0 items-start gap-2 leading-6 text-muted-foreground">
@@ -109,7 +109,7 @@
                 </div>
               </div>
 
-              <strong class="inline-flex items-center gap-2 text-sm font-black text-foreground">
+              <strong class="inline-flex items-center gap-2 text-sm font-semibold text-foreground">
                 Abrir roteiro
                 <svg lucideArrowRight class="size-4" aria-hidden="true"></svg>
               </strong>

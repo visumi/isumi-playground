@@ -52,7 +52,6 @@ import {
   LucidePin,
   LucidePlus,
   LucideRoute,
-  LucideSave,
   LucideShare2,
   LucideShoppingBag,
   LucideShuffle,
@@ -339,12 +338,12 @@ export const PLACE_CATEGORY_VISUALS: Record<TripPlaceCategory, {
   icon: Type<unknown>;
   classes: string;
 }> = {
-  food: { label: "Comer e beber", icon: LucideUtensils, classes: "bg-amber-500/15 text-amber-400" },
-  culture: { label: "Cultura", icon: LucideLandmark, classes: "bg-violet-500/15 text-violet-400" },
-  nightlife: { label: "Vida noturna", icon: LucideMoonStar, classes: "bg-pink-500/15 text-pink-400" },
-  nature: { label: "Natureza", icon: LucideTrees, classes: "bg-emerald-500/15 text-emerald-400" },
-  shopping: { label: "Compras", icon: LucideShoppingBag, classes: "bg-blue-500/15 text-blue-400" },
-  other: { label: "Outro", icon: LucideMapPin, classes: "bg-cyan-500/15 text-cyan-300" }
+  food: { label: "Comer e beber", icon: LucideUtensils, classes: "bg-warning/15 text-warning" },
+  culture: { label: "Cultura", icon: LucideLandmark, classes: "bg-violet-500/15 text-violet-700 dark:text-violet-300" },
+  nightlife: { label: "Vida noturna", icon: LucideMoonStar, classes: "bg-pink-500/15 text-pink-700 dark:text-pink-300" },
+  nature: { label: "Natureza", icon: LucideTrees, classes: "bg-success/15 text-success" },
+  shopping: { label: "Compras", icon: LucideShoppingBag, classes: "bg-blue-500/15 text-blue-700 dark:text-blue-300" },
+  other: { label: "Outro", icon: LucideMapPin, classes: "bg-cyan-500/15 text-cyan-700 dark:text-cyan-300" }
 };
 
 interface DeleteTripRoomModalData {
@@ -381,7 +380,7 @@ export class TripEditorModalComponent {
           <div class="mb-3 grid size-10 place-items-center rounded-sm bg-destructive/15 text-destructive">
             <svg lucideTrash2 class="size-5" aria-hidden="true"></svg>
           </div>
-          <h2 class="m-0 text-[1.2rem] font-black">Excluir viagem</h2>
+          <h2 class="m-0 text-xl font-semibold">Excluir viagem</h2>
           <p class="m-0 mt-2 max-w-[52ch] text-sm leading-6 text-muted-foreground">
             Isto remove "{{ data?.roomTitle || "esta viagem" }}", incluindo roteiro, lugares e hospedagens. Esta ação não pode ser desfeita.
           </p>
@@ -419,7 +418,7 @@ export class DeleteTripRoomModalComponent {
           <div class="mb-3 grid size-10 place-items-center rounded-sm bg-destructive/15 text-destructive">
             <svg lucideTrash2 class="size-5" aria-hidden="true"></svg>
           </div>
-          <h2 class="m-0 text-[1.2rem] font-black">Excluir lugar</h2>
+          <h2 class="m-0 text-xl font-semibold">Excluir lugar</h2>
           <p class="m-0 mt-2 max-w-[52ch] text-sm leading-6 text-muted-foreground">
             "{{ data?.placeName || "Este lugar" }}" será removido da biblioteca.
             Esta ação não pode ser desfeita.
@@ -494,7 +493,6 @@ export class DeleteTripPlaceModalComponent {
     LucidePin,
     LucidePlus,
     LucideRoute,
-    LucideSave,
     LucideShare2,
     LucideShuffle,
     LucideTrash2,

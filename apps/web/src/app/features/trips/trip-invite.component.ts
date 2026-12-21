@@ -12,8 +12,8 @@ import { IsumiButtonComponent, IsumiToastService } from "../../shared/ui";
     <section class="grid min-h-screen place-items-center bg-background px-4 py-8 text-foreground" aria-labelledby="invite-title">
       <div class="grid w-full max-w-140 gap-6">
         <div class="inline-flex items-center justify-center gap-3">
-          <span class="relative left-0.5 grid h-10 w-10 place-items-center rounded-sm bg-purple-700 font-slab text-2xl font-bold text-purple-100" aria-hidden="true">泉</span>
-          <strong class="font-extrabold font-slab text-2xl text-purple-200">playground.</strong>
+          <span class="relative left-0.5 grid h-10 w-10 place-items-center rounded-sm bg-primary font-slab text-2xl font-semibold text-primary-foreground" aria-hidden="true">泉</span>
+          <strong class="font-semibold font-slab text-2xl text-primary-foreground">playground.</strong>
         </div>
 
         <section class="overflow-hidden rounded-lg bg-card p-7 text-card-foreground">
@@ -24,8 +24,8 @@ import { IsumiButtonComponent, IsumiToastService } from "../../shared/ui";
               </span>
 
               <div class="grid gap-3">
-                <p class="m-0 text-sm font-extrabold text-primary">Convite para planejar viagem</p>
-                <h1 id="invite-title" class="m-0 text-[2.15rem] font-black leading-tight tracking-[-0.03em] text-balance max-sm:text-[1.9rem]">
+                <p class="m-0 text-sm font-medium text-primary">Convite para planejar viagem</p>
+                <h1 id="invite-title" class="m-0 text-4xl font-semibold leading-tight text-balance max-sm:text-3xl">
                   Entrar nesta sala?
                 </h1>
                 <p class="m-0 max-w-[46ch] leading-6 text-muted-foreground text-pretty">
@@ -36,12 +36,12 @@ import { IsumiButtonComponent, IsumiToastService } from "../../shared/ui";
 
             <div class="grid gap-3 rounded-md bg-secondary px-4 py-3">
               <div class="flex items-center justify-between gap-4 max-sm:grid max-sm:gap-2">
-                <span class="text-sm font-extrabold text-muted-foreground">Nome da sala</span>
-                <span class="min-w-0 truncate text-right font-bold text-foreground max-sm:text-left">{{ roomTitle() || "Carregando..." }}</span>
+                <span class="text-sm font-medium text-muted-foreground">Nome da sala</span>
+                <span class="min-w-0 truncate text-right font-medium text-foreground max-sm:text-left">{{ roomTitle() || "Carregando..." }}</span>
               </div>
               <div class="flex items-center justify-between gap-4 border-t border-border pt-3 max-sm:grid max-sm:gap-2">
-              <span class="text-sm font-extrabold text-muted-foreground">ID da sala</span>
-              <code class="min-w-0 truncate rounded-sm bg-background px-2.5 py-1.5 font-mono text-sm font-bold text-foreground">
+              <span class="text-sm font-medium text-muted-foreground">ID da sala</span>
+              <code class="min-w-0 truncate rounded-sm bg-background px-2.5 py-1.5 font-mono text-sm font-semibold text-foreground">
                 {{ shortRoomId() }}
               </code>
               </div>
@@ -53,7 +53,7 @@ import { IsumiButtonComponent, IsumiToastService } from "../../shared/ui";
                 Aceitar convite
               </isumi-button>
 
-              <div class="flex items-center justify-center gap-2 text-xs font-bold text-muted-foreground">
+              <div class="flex items-center justify-center gap-2 text-xs font-medium text-subtle">
                 <svg lucideShieldCheck class="size-4 text-primary" aria-hidden="true"></svg>
                 Login necessário para aceitar
               </div>

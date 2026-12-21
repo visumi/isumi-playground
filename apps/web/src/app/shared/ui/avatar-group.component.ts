@@ -22,7 +22,7 @@ export interface IsumiAvatarGroupItem {
     <div class="flex -space-x-2" role="list" [attr.aria-label]="resolvedAriaLabel()">
       @for (item of visibleItems(); track itemKey(item, $index); let itemIndex = $index) {
         <isumi-avatar
-          class="relative"
+          class="relative [&>span]:ring-2 [&>span]:ring-card"
           role="listitem"
           [size]="size()"
           [src]="imageSrc(item)"
@@ -65,12 +65,12 @@ export class IsumiAvatarGroupComponent {
   });
   readonly overflowClasses = computed(() => {
     const sizes: Record<IsumiAvatarSize, string> = {
-      sm: "size-7 text-[0.7rem]",
+      sm: "size-7 text-caption",
       md: "size-8 text-xs",
       lg: "size-10 text-sm"
     };
 
-    return `relative grid place-items-center rounded-full bg-secondary font-extrabold text-secondary-foreground ring-1 ring-border ${sizes[this.size()]}`;
+    return `relative grid place-items-center rounded-full bg-card bg-[image:linear-gradient(var(--fill),var(--fill))] font-semibold text-secondary-foreground ring-2 ring-card ${sizes[this.size()]}`;
   });
   readonly overflowAriaLabel = computed(() => {
     const count = this.overflowCount();

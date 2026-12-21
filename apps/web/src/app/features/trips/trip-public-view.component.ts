@@ -70,12 +70,12 @@ const PLACE_CATEGORY_VISUALS: Record<TripPlaceCategory, {
   icon: Type<unknown>;
   classes: string;
 }> = {
-  food: { label: "Comer e beber", icon: LucideUtensils, classes: "bg-amber-500/15 text-amber-400" },
-  culture: { label: "Cultura", icon: LucideLandmark, classes: "bg-violet-500/15 text-violet-400" },
-  nightlife: { label: "Vida noturna", icon: LucideMoonStar, classes: "bg-pink-500/15 text-pink-400" },
-  nature: { label: "Natureza", icon: LucideTrees, classes: "bg-emerald-500/15 text-emerald-400" },
-  shopping: { label: "Compras", icon: LucideShoppingBag, classes: "bg-blue-500/15 text-blue-400" },
-  other: { label: "Outro", icon: LucideMapPin, classes: "bg-cyan-500/15 text-cyan-300" }
+  food: { label: "Comer e beber", icon: LucideUtensils, classes: "bg-warning/15 text-warning" },
+  culture: { label: "Cultura", icon: LucideLandmark, classes: "bg-violet-500/15 text-violet-700 dark:text-violet-300" },
+  nightlife: { label: "Vida noturna", icon: LucideMoonStar, classes: "bg-pink-500/15 text-pink-700 dark:text-pink-300" },
+  nature: { label: "Natureza", icon: LucideTrees, classes: "bg-success/15 text-success" },
+  shopping: { label: "Compras", icon: LucideShoppingBag, classes: "bg-blue-500/15 text-blue-700 dark:text-blue-300" },
+  other: { label: "Outro", icon: LucideMapPin, classes: "bg-cyan-500/15 text-cyan-700 dark:text-cyan-300" }
 };
 
 function dateOnlyValue(date: string): Date {
@@ -125,8 +125,8 @@ function hasValidCoordinates<T extends { latitude: number | null; longitude: num
       <div class="relative z-10 mx-auto grid w-full max-w-7xl gap-6">
         <header class="flex flex-wrap items-center justify-between gap-4">
           <a class="inline-flex items-center gap-3 text-foreground no-underline" href="/" aria-label="Ir para o Playground">
-            <span class="grid h-10 w-10 place-items-center rounded-sm bg-purple-700 font-slab text-2xl font-bold text-purple-100" aria-hidden="true">泉</span>
-            <strong class="font-slab text-2xl font-extrabold text-purple-200">playground.</strong>
+            <span class="grid h-10 w-10 place-items-center rounded-sm bg-primary font-slab text-2xl font-semibold text-primary-foreground" aria-hidden="true">泉</span>
+            <strong class="font-slab text-2xl font-semibold text-primary-foreground">playground.</strong>
           </a>
 
         </header>
@@ -230,7 +230,7 @@ function hasValidCoordinates<T extends { latitude: number | null; longitude: num
             <div class="grid gap-5 p-5 sm:p-6">
               <div class="flex flex-wrap items-start justify-between gap-5">
                 <div class="min-w-0">
-                  <h1 class="m-0 max-w-4xl text-3xl font-black leading-tight text-balance sm:text-4xl">
+                  <h1 class="m-0 max-w-4xl text-3xl font-semibold leading-tight text-balance sm:text-4xl">
                     {{ trip.room.title }}
                   </h1>
                   <p class="m-0 mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
@@ -272,8 +272,8 @@ function hasValidCoordinates<T extends { latitude: number | null; longitude: num
           @if (pendingPlaces().length > 0) {
           <section class="min-w-0 max-w-full rounded-lg bg-card p-5 sm:p-6" aria-label="Lugares pendentes fora dos dias">
             <div>
-              <strong class="block text-sm font-black leading-5">Lugares pendentes</strong>
-              <span class="text-xs font-semibold leading-5 text-muted-foreground">
+              <strong class="block text-sm font-semibold leading-5">Lugares pendentes</strong>
+              <span class="text-xs font-medium leading-5 text-subtle">
                 {{ pendingPlaces().length }} {{ pendingPlaces().length === 1 ? "item fora dos dias" : "itens fora dos dias" }}
               </span>
             </div>
@@ -286,11 +286,11 @@ function hasValidCoordinates<T extends { latitude: number | null; longitude: num
                     <ng-container *ngComponentOutlet="categoryVisual(place.category).icon" />
                   </span>
                   <div class="min-w-0 flex-1">
-                    <strong class="block truncate text-[0.8125rem] font-extrabold leading-5 text-foreground/90">
+                    <strong class="block truncate text-footnote font-semibold leading-5 text-muted-foreground">
                       {{ place.name }}
                     </strong>
                     @if (place.address) {
-                    <span class="block truncate text-[0.6875rem] font-bold leading-4 text-muted-foreground">
+                    <span class="block truncate text-caption font-medium leading-4 text-subtle">
                       {{ place.address }}
                     </span>
                     }
@@ -320,12 +320,12 @@ function hasValidCoordinates<T extends { latitude: number | null; longitude: num
                 @let mapPoints = mapPointsForDay(day);
                 <header class="flex flex-wrap items-start justify-between gap-4 border-b border-dashed border-border px-4 py-4">
                   <div class="flex min-w-0 items-start gap-3.5">
-                    <span class="grid size-10 shrink-0 place-items-center rounded-md bg-primary text-base font-black text-primary-foreground">
+                    <span class="grid size-10 shrink-0 place-items-center rounded-md bg-primary text-base font-semibold text-primary-foreground">
                       {{ day.position + 1 }}
                     </span>
                     <div class="grid min-w-0 gap-0.5">
                       <div class="grid min-w-0 gap-0.5">
-                        <h2 [id]="'public-day-' + day.id" class="m-0 text-xl font-black leading-none tracking-normal">
+                        <h2 [id]="'public-day-' + day.id" class="m-0 text-xl font-semibold leading-none tracking-normal">
                           Dia {{ day.position + 1 }}
                         </h2>
                         <p class="m-0 text-sm leading-5 text-muted-foreground">{{ formatDateLong(day.date) }}</p>
@@ -345,10 +345,10 @@ function hasValidCoordinates<T extends { latitude: number | null; longitude: num
                             <svg lucideBedDouble class="size-4" aria-hidden="true"></svg>
                           </span>
                           <div class="min-w-0 flex-1">
-                            <strong class="block break-words text-[0.9375rem] font-extrabold leading-5 text-foreground/85">
+                            <strong class="block break-words text-sm font-semibold leading-5 text-muted-foreground">
                               {{ lodging.name }}
                             </strong>
-                            <span class="mt-0.5 block text-xs font-semibold leading-5 text-muted-foreground">
+                            <span class="mt-0.5 block text-xs font-medium leading-5 text-subtle">
                               {{ formatDateOnly(lodging.checkInDate) }} → {{ formatDateOnly(lodging.checkOutDate) }}
                             </span>
                           </div>
@@ -364,18 +364,18 @@ function hasValidCoordinates<T extends { latitude: number | null; longitude: num
                         </div>
 
                         @if (lodging.address) {
-                        <p class="m-0 mt-1.5 flex min-w-0 items-start gap-1.5 text-xs leading-5 text-muted-foreground">
-                          <svg lucideMapPin class="mt-0.5 size-3.5 shrink-0 text-foreground/45" aria-hidden="true"></svg>
+                        <p class="m-0 mt-1.5 flex min-w-0 items-start gap-1.5 text-xs leading-5 text-subtle">
+                          <svg lucideMapPin class="mt-0.5 size-3.5 shrink-0 text-subtle" aria-hidden="true"></svg>
                           <span class="min-w-0 break-words">{{ lodging.address }}</span>
                         </p>
                         }
                         @if (lodging.notes) {
-                        <p class="m-0 mt-1.5 flex min-w-0 items-start gap-2 rounded-md bg-background/45 px-2.5 py-2 text-xs leading-5 text-foreground/80">
+                        <p class="m-0 mt-1.5 flex min-w-0 items-start gap-2 rounded-md bg-background/45 px-2.5 py-2 text-xs leading-5 text-subtle">
                           <svg lucideAsterisk class="mt-0.5 size-3.5 shrink-0 text-primary" aria-hidden="true"></svg>
                           <span class="min-w-0 break-words text-pretty">
                             @for (segment of observationTextSegments(lodging.notes); track $index) {
                             @if (segment.href) {
-                            <a class="font-bold text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60" [href]="segment.href" target="_blank" rel="noopener noreferrer">{{ segment.text }}</a>
+                            <a class="font-medium text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60" [href]="segment.href" target="_blank" rel="noopener noreferrer">{{ segment.text }}</a>
                             } @else {
                             <span>{{ segment.text }}</span>
                             }
@@ -398,7 +398,7 @@ function hasValidCoordinates<T extends { latitude: number | null; longitude: num
 
                     @if (itemsForDay(day.id)[0]) {
                     @let lodgingRoute = routeBeforeItem(day, 0);
-                    <div class="relative mx-4 mt-3 flex min-h-11 items-center gap-2.5 rounded-md px-3 pl-10 text-left text-xs font-bold text-muted-foreground">
+                    <div class="relative mx-4 mt-3 flex min-h-11 items-center gap-2.5 rounded-md px-3 pl-10 text-left text-xs font-medium text-subtle">
                       <span class="pointer-events-none absolute -bottom-5 -top-3 left-[1.375rem] w-px -translate-x-1/2 bg-border" aria-hidden="true"></span>
                       @switch (lodgingRoute?.transportMode) {
                       @case ("walk") { <svg lucideFootprints class="absolute left-2.5 z-10 box-content size-4 rounded-full bg-card p-1 text-muted-foreground" aria-hidden="true"></svg> }
@@ -417,7 +417,7 @@ function hasValidCoordinates<T extends { latitude: number | null; longitude: num
                     @for (item of itemsForDay(day.id); track item.id; let itemIndex = $index) {
                     @if (itemIndex > 0) {
                     @let route = routeBeforeItem(day, itemIndex);
-                    <div class="relative mx-2 flex min-h-10 items-center gap-2.5 rounded-md px-3 pl-10 text-left text-xs font-bold text-muted-foreground">
+                    <div class="relative mx-2 flex min-h-10 items-center gap-2.5 rounded-md px-3 pl-10 text-left text-xs font-medium text-subtle">
                       <span class="pointer-events-none absolute -bottom-2 -top-2 left-[1.375rem] w-px -translate-x-1/2 bg-border" aria-hidden="true"></span>
                       @switch (route?.transportMode) {
                       @case ("walk") { <svg lucideFootprints class="absolute left-2.5 z-10 box-content size-4 rounded-full bg-background p-1 text-muted-foreground" aria-hidden="true"></svg> }
@@ -440,10 +440,10 @@ function hasValidCoordinates<T extends { latitude: number | null; longitude: num
 
                           <div class="min-w-0 flex-1">
                             <div class="grid min-w-0 gap-1">
-                              <strong class="min-w-0 truncate text-[0.9375rem] font-extrabold leading-5">
+                              <strong class="min-w-0 truncate text-sm font-semibold leading-5">
                                 {{ place.name }}
                               </strong>
-                              <span class="inline-flex w-fit shrink-0 items-center justify-self-start rounded-full px-2 py-0.5 text-[0.625rem] font-extrabold leading-4" [class]="categoryVisual(place.category).classes">
+                              <span class="inline-flex w-fit shrink-0 items-center justify-self-start rounded-full px-2 py-0.5 text-caption font-medium leading-4" [class]="categoryVisual(place.category).classes">
                                 {{ categoryLabel(place.category) }}
                               </span>
                             </div>
@@ -461,19 +461,19 @@ function hasValidCoordinates<T extends { latitude: number | null; longitude: num
                         </div>
 
                         @if (place.address) {
-                        <span class="flex min-w-0 items-start gap-1.5 text-xs leading-5 text-muted-foreground">
-                          <svg lucideMapPin class="mt-0.5 size-3.5 shrink-0 text-foreground/55" aria-hidden="true"></svg>
+                        <span class="flex min-w-0 items-start gap-1.5 text-xs leading-5 text-subtle">
+                          <svg lucideMapPin class="mt-0.5 size-3.5 shrink-0 text-subtle" aria-hidden="true"></svg>
                           <span class="min-w-0 break-words">{{ place.address }}</span>
                         </span>
                         }
 
                         @if (place.notes) {
-                        <p class="m-0 flex items-start gap-2 rounded-md bg-background/45 px-3 py-2 text-xs leading-5 text-foreground/80">
+                        <p class="m-0 flex items-start gap-2 rounded-md bg-background/45 px-3 py-2 text-xs leading-5 text-subtle">
                           <svg lucideAsterisk class="mt-0.5 size-3.5 shrink-0 text-primary" aria-hidden="true"></svg>
                           <span class="min-w-0 break-words text-pretty">
                             @for (segment of observationTextSegments(place.notes); track $index) {
                             @if (segment.href) {
-                            <a class="font-bold text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60" [href]="segment.href" target="_blank" rel="noopener noreferrer">{{ segment.text }}</a>
+                            <a class="font-medium text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60" [href]="segment.href" target="_blank" rel="noopener noreferrer">{{ segment.text }}</a>
                             } @else {
                             <span>{{ segment.text }}</span>
                             }
@@ -497,7 +497,7 @@ function hasValidCoordinates<T extends { latitude: number | null; longitude: num
                   @if (arrivalLodgingForDay(day); as lodging) {
                   <section class="grid gap-0" aria-label="Hospedagem de chegada">
                     @let route = routeToArrivalLodging(day, lodging);
-                    <div class="relative mx-4 mb-3 mt-3 flex min-h-11 items-center gap-2.5 rounded-md px-3 pl-10 text-left text-xs font-bold text-muted-foreground">
+                    <div class="relative mx-4 mb-3 mt-3 flex min-h-11 items-center gap-2.5 rounded-md px-3 pl-10 text-left text-xs font-medium text-subtle">
                       <span class="pointer-events-none absolute -bottom-3 -top-8 left-[1.375rem] w-px -translate-x-1/2 bg-border" aria-hidden="true"></span>
                       @switch (route?.transportMode) {
                       @case ("walk") { <svg lucideFootprints class="absolute left-2.5 z-10 box-content size-4 rounded-full bg-card p-1 text-muted-foreground" aria-hidden="true"></svg> }
@@ -515,10 +515,10 @@ function hasValidCoordinates<T extends { latitude: number | null; longitude: num
                           <svg lucideBedDouble class="size-4" aria-hidden="true"></svg>
                         </span>
                         <div class="min-w-0 flex-1">
-                          <strong class="block break-words text-[0.9375rem] font-extrabold leading-5 text-foreground/85">
+                          <strong class="block break-words text-sm font-semibold leading-5 text-muted-foreground">
                             {{ lodging.name }}
                           </strong>
-                          <span class="mt-0.5 block text-xs font-semibold leading-5 text-muted-foreground">
+                          <span class="mt-0.5 block text-xs font-medium leading-5 text-subtle">
                             {{ formatDateOnly(lodging.checkInDate) }} → {{ formatDateOnly(lodging.checkOutDate) }}
                           </span>
                         </div>
@@ -534,18 +534,18 @@ function hasValidCoordinates<T extends { latitude: number | null; longitude: num
                       </div>
 
                         @if (lodging.address) {
-                        <p class="m-0 mt-1.5 flex min-w-0 items-start gap-1.5 text-xs leading-5 text-muted-foreground">
-                          <svg lucideMapPin class="mt-0.5 size-3.5 shrink-0 text-foreground/45" aria-hidden="true"></svg>
+                        <p class="m-0 mt-1.5 flex min-w-0 items-start gap-1.5 text-xs leading-5 text-subtle">
+                          <svg lucideMapPin class="mt-0.5 size-3.5 shrink-0 text-subtle" aria-hidden="true"></svg>
                           <span class="min-w-0 break-words">{{ lodging.address }}</span>
                         </p>
                         }
                         @if (lodging.notes) {
-                        <p class="m-0 mt-1.5 flex min-w-0 items-start gap-2 rounded-md bg-background/45 px-2.5 py-2 text-xs leading-5 text-foreground/80">
+                        <p class="m-0 mt-1.5 flex min-w-0 items-start gap-2 rounded-md bg-background/45 px-2.5 py-2 text-xs leading-5 text-subtle">
                           <svg lucideAsterisk class="mt-0.5 size-3.5 shrink-0 text-primary" aria-hidden="true"></svg>
                           <span class="min-w-0 break-words text-pretty">
                             @for (segment of observationTextSegments(lodging.notes); track $index) {
                             @if (segment.href) {
-                            <a class="font-bold text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60" [href]="segment.href" target="_blank" rel="noopener noreferrer">{{ segment.text }}</a>
+                            <a class="font-medium text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60" [href]="segment.href" target="_blank" rel="noopener noreferrer">{{ segment.text }}</a>
                             } @else {
                             <span>{{ segment.text }}</span>
                             }

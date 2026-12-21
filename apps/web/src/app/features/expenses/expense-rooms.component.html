@@ -1,10 +1,10 @@
 <section class="grid gap-6" aria-labelledby="expenses-title">
   <isumi-page-header eyebrow="Ferramenta" title="Dividir gastos" titleId="expenses-title" />
 
-  <form class="grid gap-4 rounded-lg bg-card p-4 text-card-foreground shadow-2xl shadow-black/10" aria-labelledby="create-room-title" (ngSubmit)="createRoom()">
+  <form class="grid gap-4 rounded-lg bg-card p-4 text-card-foreground shadow-2xl shadow-black/15" aria-labelledby="create-room-title" (ngSubmit)="createRoom()">
     <div class="flex items-start justify-between gap-4 max-md:grid">
       <div class="grid gap-1">
-        <h2 id="create-room-title" class="m-0 inline-flex items-center gap-2 text-[1.15rem] font-black">
+        <h2 id="create-room-title" class="m-0 inline-flex items-center gap-2 text-xl font-semibold">
           <span class="grid size-8 place-items-center rounded-md bg-primary/15 text-primary" aria-hidden="true">
             <svg lucideWalletCards class="size-4"></svg>
           </span>
@@ -44,7 +44,7 @@
   <section class="grid gap-3" aria-labelledby="rooms-title">
     <div class="flex items-end justify-between gap-4 max-sm:flex-col max-sm:items-start">
       <div>
-        <h2 id="rooms-title" class="m-0 text-[1.15rem] font-black">Suas salas</h2>
+        <h2 id="rooms-title" class="m-0 text-xl font-semibold">Suas salas</h2>
         <p class="m-0 mt-1 text-sm leading-6 text-muted-foreground">Continue uma divisão aberta ou crie uma nova acima.</p>
       </div>
     </div>
@@ -52,7 +52,7 @@
     <div class="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-4 max-sm:grid-cols-1" aria-live="polite">
       @if (loading()) {
         @for (placeholder of [1, 2, 3]; track placeholder) {
-          <div class="grid min-h-[16rem] gap-8 rounded-lg bg-card p-5 shadow-2xl shadow-black/10" aria-label="Carregando salas">
+          <div class="grid min-h-[16rem] gap-8 rounded-lg bg-card p-5 shadow-2xl shadow-black/15" aria-label="Carregando salas">
             <div class="grid h-full content-between gap-8">
               <div class="grid gap-5">
                 <div class="flex items-start justify-between gap-3">
@@ -80,7 +80,7 @@
         </isumi-empty-state>
       } @else {
         @for (room of rooms(); track room.id) {
-          <a class="group relative grid min-h-[16rem] overflow-hidden rounded-lg bg-card p-5 text-card-foreground no-underline shadow-2xl shadow-black/10 transition-[border-color,background] duration-200 hover:border-purple-400/45 hover:bg-secondary/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background" [routerLink]="['/tools/expenses', room.id, 'room']">
+          <a class="group relative grid min-h-[16rem] overflow-hidden rounded-lg bg-card p-5 text-card-foreground no-underline shadow-2xl shadow-black/15 transition-[border-color,background] duration-200 hover:border-primary-text/45 hover:bg-secondary/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background" [routerLink]="['/tools/expenses', room.id, 'room']">
             <div class="relative z-10 grid h-full content-between gap-8">
               <div class="grid gap-5">
                 <div class="flex items-start justify-between gap-3">
@@ -94,7 +94,7 @@
                 </div>
 
                 <div class="grid min-w-0 gap-2">
-                  <h3 class="m-0 min-w-0 break-words text-[1.65rem] font-black leading-tight tracking-[-0.03em] text-balance">{{ room.name }}</h3>
+                  <h3 class="m-0 min-w-0 break-words text-3xl font-semibold leading-tight text-balance">{{ room.name }}</h3>
                   <time class="inline-flex items-center gap-2 leading-6 text-muted-foreground" [dateTime]="room.updatedAt">
                     <svg lucideCalendar class="size-4 shrink-0" aria-hidden="true"></svg>
                     Atualizada {{ room.updatedAt | date: "dd/MM/yyyy HH:mm" }}
@@ -109,7 +109,7 @@
                 </div>
               </div>
 
-              <strong class="inline-flex items-center gap-2 text-sm font-black text-foreground">
+              <strong class="inline-flex items-center gap-2 text-sm font-semibold text-foreground">
                 Abrir sala
                 <svg lucideArrowRight class="size-4" aria-hidden="true"></svg>
               </strong>

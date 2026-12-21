@@ -15,7 +15,6 @@ import {
   LucidePlus,
   LucideReceiptText,
   LucideRefreshCw,
-  LucideSave,
   LucideSettings2,
   LucideTags,
   LucideTrash2,
@@ -86,7 +85,7 @@ export interface CatalogPaletteOption {
 }
 
 export const CATALOG_PALETTE: CatalogPaletteOption[] = [
-  { tone: "slate", label: "Ardósia", color: "#64748b", swatchClass: "bg-slate-500" },
+  { tone: "slate", label: "Ardósia", color: "#64748b", swatchClass: "bg-muted-foreground" },
   { tone: "red", label: "Vermelho", color: "#ef4444", swatchClass: "bg-red-500" },
   { tone: "rose", label: "Rosa fechado", color: "#f43f5e", swatchClass: "bg-rose-500" },
   { tone: "amber", label: "Âmbar", color: "#f59e0b", swatchClass: "bg-amber-500" },
@@ -119,7 +118,7 @@ export const CATALOG_PALETTE: CatalogPaletteOption[] = [
     <div class="flex max-h-[calc(min(720px,calc(100dvh-32px))-40px)] min-h-0 flex-col gap-6 overflow-hidden max-sm:max-h-[calc(100dvh-112px)] max-sm:gap-5">
       <header class="flex items-start justify-between gap-4">
         <div class="min-w-0">
-          <h2 class="m-0 inline-flex items-center gap-2 text-[1.3rem] font-black tracking-[-0.02em]">
+          <h2 class="m-0 inline-flex items-center gap-2 text-xl font-semibold">
             <span class="grid size-8 place-items-center rounded-md bg-primary/15 text-primary">
               <svg lucideSettings2 class="size-4" aria-hidden="true"></svg>
             </span>
@@ -136,8 +135,8 @@ export const CATALOG_PALETTE: CatalogPaletteOption[] = [
       <form class="grid gap-4 rounded-lg border border-border/70 bg-background/45 p-4 max-sm:p-3.5" (ngSubmit)="saveCatalogItem()">
         <div class="grid gap-3">
           <div class="grid gap-1.5" role="group" aria-labelledby="catalog-kind-label">
-            <span id="catalog-kind-label" class="min-h-5 text-xs font-extrabold leading-5 text-muted-foreground">Tipo do cadastro</span>
-            <div class="grid grid-cols-2 items-center gap-3 rounded-lg bg-card p-1.5 max-sm:gap-2" role="tablist" aria-label="Tipo de cadastro">
+            <span id="catalog-kind-label" class="min-h-5 text-xs font-medium leading-5 text-subtle">Tipo do cadastro</span>
+            <div class="grid grid-cols-2 items-center gap-0.5 rounded-md bg-secondary p-0.5" role="tablist" aria-label="Tipo de cadastro">
               <isumi-tab fullWidth [selected]="catalogKind() === 'category'" (click)="setCatalogKind('category')">
                 <span class="inline-flex items-center gap-2">
                   <svg icon lucideTags class="size-4" aria-hidden="true"></svg>
@@ -156,11 +155,11 @@ export const CATALOG_PALETTE: CatalogPaletteOption[] = [
 
         <div class="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-x-3 gap-y-3 max-sm:grid-cols-1">
           <label class="grid gap-1.5">
-            <span class="text-xs font-extrabold text-muted-foreground">Nome</span>
+            <span class="text-xs font-medium text-subtle">Nome</span>
             <input isumiInput name="catalogName" [ngModel]="catalogName()" (ngModelChange)="catalogName.set($event.slice(0, 80))" maxlength="80" required [placeholder]="catalogKind() === 'category' ? 'Mercado, casa, lazer...' : 'Banco, dinheiro, VR...'">
           </label>
           <div class="grid gap-1.5" role="radiogroup" aria-label="Escolher cor">
-            <span class="inline-flex items-center gap-1.5 text-xs font-extrabold text-muted-foreground">
+            <span class="inline-flex items-center gap-1.5 text-xs font-medium text-subtle">
               <svg lucidePalette class="size-3.5" aria-hidden="true"></svg>
               Cor
             </span>
@@ -189,7 +188,7 @@ export const CATALOG_PALETTE: CatalogPaletteOption[] = [
         @if (catalogKind() === 'category') {
         <section class="grid min-h-0 grid-rows-[auto_minmax(0,1fr)] gap-2.5 rounded-lg bg-secondary/45 p-3">
           <div class="flex items-center justify-between gap-3 px-1">
-            <h3 class="m-0 text-[0.95rem] font-black">Categorias</h3>
+            <h3 class="m-0 text-sm font-medium">Categorias</h3>
             <isumi-tag tone="secondary">{{ (data?.activeCategories() || []).length }} ativas</isumi-tag>
           </div>
 
@@ -217,7 +216,7 @@ export const CATALOG_PALETTE: CatalogPaletteOption[] = [
         } @else {
         <section class="grid min-h-0 grid-rows-[auto_minmax(0,1fr)] gap-2.5 rounded-lg bg-secondary/45 p-3">
           <div class="flex items-center justify-between gap-3 px-1">
-            <h3 class="m-0 text-[0.95rem] font-black">Pagamentos</h3>
+            <h3 class="m-0 text-sm font-medium">Pagamentos</h3>
             <isumi-tag tone="secondary">{{ (data?.activePaymentMethods() || []).length }} ativos</isumi-tag>
           </div>
           <div class="grid min-h-0 content-start divide-y divide-border/60 overflow-y-auto overscroll-contain rounded-md bg-background/30 px-3">
@@ -272,7 +271,7 @@ export class MonthlyExpenseCatalogModalComponent {
   paletteOptionClasses(option: CatalogPaletteOption): string {
     const selected = this.catalogColor() === option.color
       ? "ring-2 ring-primary ring-offset-2 ring-offset-background"
-      : "ring-1 ring-white/10 hover:ring-white/40";
+      : "ring-1 ring-border hover:ring-border";
 
     return `size-7 cursor-pointer justify-self-center rounded-full ${option.swatchClass} ${selected} transition-shadow duration-150 focus-visible:outline-none`;
   }
@@ -326,7 +325,7 @@ export class MonthlyExpenseCatalogModalComponent {
     <div class="flex max-h-[calc(min(720px,calc(100dvh-32px))-40px)] min-h-0 flex-col gap-3 overflow-hidden max-sm:max-h-[calc(100dvh-112px)]">
       <header class="flex items-start justify-between gap-3">
         <div class="min-w-0">
-          <h2 class="m-0 inline-flex items-center gap-2 text-[1.15rem] font-black leading-6">
+          <h2 class="m-0 inline-flex items-center gap-2 text-xl font-semibold leading-6">
             <span class="grid size-8 place-items-center rounded-md bg-primary/15 text-primary">
               <svg lucideBlocks class="size-4" aria-hidden="true"></svg>
             </span>
@@ -350,7 +349,7 @@ export class MonthlyExpenseCatalogModalComponent {
             @if (loadingStatus()) {
               <span class="h-3 w-40 max-w-full animate-pulse rounded-sm bg-muted"></span>
             } @else {
-              <span class="text-xs leading-5 text-muted-foreground">{{ tokenStatusText() }}</span>
+              <span class="text-xs leading-5 text-subtle">{{ tokenStatusText() }}</span>
             }
           </div>
           @if (loadingStatus()) {
@@ -361,10 +360,10 @@ export class MonthlyExpenseCatalogModalComponent {
         </div>
 
         @if (!loadingStatus() && generatedToken()) {
-          <label class="grid gap-1.5 rounded-md bg-zinc-950/35 p-2">
-            <span class="flex flex-wrap items-center justify-between gap-2 text-xs font-bold leading-4 text-muted-foreground">
+          <label class="grid gap-1.5 rounded-md bg-secondary p-2">
+            <span class="flex flex-wrap items-center justify-between gap-2 text-xs font-medium leading-4 text-subtle">
               <span>Token gerado agora</span>
-              <span class="text-amber-200">Copie agora. Ele não será exibido novamente.</span>
+              <span class="text-warning">Copie agora. Ele não será exibido novamente.</span>
             </span>
             <div class="grid grid-cols-[minmax(0,1fr)_auto] gap-1.5 items-center">
               <input isumiInput readonly [value]="generatedToken()" aria-label="Token gerado para o Atalho">
@@ -393,7 +392,7 @@ export class MonthlyExpenseCatalogModalComponent {
             <svg lucideLink class="size-4 text-primary" aria-hidden="true"></svg>
             Configuração do Atalho
           </strong>
-          <span class="text-xs font-bold text-muted-foreground">URL do endpoint</span>
+          <span class="text-xs font-medium text-subtle">URL do endpoint</span>
           <div class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-1.5">
             <input isumiInput readonly [value]="data?.endpointUrl || ''" aria-label="URL do endpoint do Atalho">
             <isumi-button type="button" iconOnly variant="secondary" [disabled]="actionsBlocked()" (click)="copyText(data?.endpointUrl || '', 'URL copiada.', 'shortcut-url-copy')">
@@ -403,13 +402,13 @@ export class MonthlyExpenseCatalogModalComponent {
         </div>
 
         <div class="grid gap-2 min-[720px]:grid-cols-[0.9fr_1.1fr]">
-          <ol class="m-0 grid content-start gap-1 rounded-md bg-zinc-950/60 p-2 text-xs leading-4 text-muted-foreground">
+          <ol class="m-0 grid content-start gap-1 rounded-md bg-secondary p-2 text-xs leading-4 text-muted-foreground">
             <li>1. Use Obter conteúdo de URL no app Atalhos.</li>
             <li>2. Método POST com Authorization: Bearer + token.</li>
             <li>3. Body somente com merchant e amount. A API preenche a data.</li>
           </ol>
 
-          <pre class="m-0 overflow-x-auto whitespace-pre rounded-md bg-zinc-950/70 p-2 text-[0.7rem] leading-4 text-zinc-100"><code>{{ examplePayload }}</code></pre>
+          <pre class="m-0 overflow-x-auto whitespace-pre rounded-md bg-secondary p-2 text-caption leading-4 text-foreground"><code>{{ examplePayload }}</code></pre>
         </div>
       </section>
     </div>
@@ -532,7 +531,6 @@ Body: {"merchant":"Mercado Exemplo","amount":"R$ 45,90"}`;
     LucideDollarSign,
     LucideFlag,
     LucideReceiptText,
-    LucideSave,
     LucideTags,
     LucideX
   ],
@@ -540,7 +538,7 @@ Body: {"merchant":"Mercado Exemplo","amount":"R$ 45,90"}`;
     <form class="flex max-h-[calc(min(720px,calc(100dvh-32px))-40px)] min-h-0 flex-col gap-5 overflow-hidden max-sm:max-h-[calc(100dvh-112px)]" (ngSubmit)="submit()">
       <header class="flex items-start justify-between gap-4">
         <div class="min-w-0">
-          <h2 class="m-0 inline-flex items-center gap-2 text-[1.2rem] font-black">
+          <h2 class="m-0 inline-flex items-center gap-2 text-xl font-semibold">
             <span class="grid size-8 place-items-center rounded-md bg-primary/15 text-primary">
               <svg lucideReceiptText class="size-4" aria-hidden="true"></svg>
             </span>
@@ -556,7 +554,7 @@ Body: {"merchant":"Mercado Exemplo","amount":"R$ 45,90"}`;
 
       <div class="grid gap-4 rounded-lg bg-secondary/55 p-3.5">
         <label class="grid gap-2">
-          <span class="inline-flex items-center gap-2 text-sm font-extrabold text-muted-foreground">
+          <span class="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground">
             <svg lucideReceiptText class="size-4" aria-hidden="true"></svg>
             Descrição
           </span>
@@ -565,7 +563,7 @@ Body: {"merchant":"Mercado Exemplo","amount":"R$ 45,90"}`;
 
         <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-3 max-sm:grid-cols-1">
           <label class="grid gap-2">
-            <span class="inline-flex items-center gap-2 text-sm font-extrabold text-muted-foreground">
+            <span class="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground">
               <svg lucideTags class="size-4" aria-hidden="true"></svg>
               Categoria
             </span>
@@ -577,7 +575,7 @@ Body: {"merchant":"Mercado Exemplo","amount":"R$ 45,90"}`;
           </label>
 
           <label class="grid gap-2">
-            <span class="inline-flex items-center gap-2 text-sm font-extrabold text-muted-foreground">
+            <span class="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground">
               <svg lucideCreditCard class="size-4" aria-hidden="true"></svg>
               Pagamento
             </span>
@@ -592,7 +590,7 @@ Body: {"merchant":"Mercado Exemplo","amount":"R$ 45,90"}`;
         <div class="grid gap-3">
           <div class="grid grid-cols-[minmax(0,1fr)_7rem] gap-3 sm:grid-cols-[minmax(0,1fr)_120px]">
             <label class="grid gap-2">
-              <span class="inline-flex items-center gap-2 text-sm font-extrabold text-muted-foreground">
+              <span class="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground">
                 <svg lucideDollarSign class="size-4" aria-hidden="true"></svg>
                 Valor total
               </span>
@@ -600,7 +598,7 @@ Body: {"merchant":"Mercado Exemplo","amount":"R$ 45,90"}`;
             </label>
 
             <label class="grid gap-2">
-              <span class="inline-flex items-center gap-2 text-sm font-extrabold text-muted-foreground">
+              <span class="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground">
                 <svg lucideCalendars class="size-4" aria-hidden="true"></svg>
                 Parcelas
               </span>
@@ -609,7 +607,7 @@ Body: {"merchant":"Mercado Exemplo","amount":"R$ 45,90"}`;
           </div>
 
           <label class="grid gap-2">
-            <span class="inline-flex items-center gap-2 text-sm font-extrabold text-muted-foreground">
+            <span class="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground">
               <svg lucideFlag class="size-4" aria-hidden="true"></svg>
               Tipo
             </span>
@@ -625,7 +623,6 @@ Body: {"merchant":"Mercado Exemplo","amount":"R$ 45,90"}`;
       <footer class="flex justify-end gap-2 max-sm:grid max-sm:grid-cols-1">
         <isumi-button mobileFull variant="secondary" type="button" [disabled]="modalRef.processing()" (click)="modalRef.close()">Cancelar</isumi-button>
         <isumi-button mobileFull type="submit" [loading]="modalRef.processing()">
-          <svg icon lucideSave class="size-4" aria-hidden="true"></svg>
           Salvar gasto
         </isumi-button>
       </footer>

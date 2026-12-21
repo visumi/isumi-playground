@@ -36,7 +36,7 @@ const POSITIONS: IsumiToastPosition[] = ["top-center", "top-right", "bottom-cent
                 }
               </span>
 
-              <span class="min-w-0 flex-1 text-wrap text-sm font-bold leading-5 break-words">{{ toast.message }}</span>
+              <span class="min-w-0 flex-1 text-wrap text-sm font-medium leading-5 break-words">{{ toast.message }}</span>
 
               @if (toast.type !== "loading") {
                 <button
@@ -173,15 +173,15 @@ export class IsumiToastHostComponent {
       "isumi-toast",
       placementClass,
       visibilityClass,
-      "flex min-h-12 items-center gap-3 rounded-lg bg-secondary px-3 py-2.5 text-popover-foreground shadow-2xl shadow-black/35 backdrop-blur-md"
+      "flex min-h-12 items-center gap-3 rounded-xl bg-card px-3.5 py-3 text-popover-foreground shadow-2xl shadow-black/20 ring-1 ring-border"
     ].filter(Boolean).join(" ");
   }
 
   iconClasses(type: IsumiToastType): string {
     const typeClasses: Record<IsumiToastType, string> = {
       blank: "bg-secondary text-muted-foreground",
-      success: "bg-emerald-500/15 text-emerald-300",
-      error: "bg-destructive/15 text-red-200",
+      success: "bg-success/15 text-success",
+      error: "bg-destructive/15 text-destructive",
       loading: "bg-secondary text-muted-foreground"
     };
 

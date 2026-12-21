@@ -55,27 +55,27 @@ export class IsumiButtonComponent {
 
   readonly buttonClasses = computed(() => {
     const variantClasses: Record<IsumiButtonVariant, string> = {
-      primary: "bg-primary text-primary-foreground enabled:hover:bg-chart-5 enabled:hover:text-primary-foreground",
-      secondary: "bg-secondary text-secondary-foreground enabled:hover:bg-ring/45 enabled:hover:text-foreground",
-      "secondary-destructive": "bg-secondary text-secondary-foreground enabled:hover:bg-red-700 enabled:hover:text-white",
-      ghost: "bg-transparent text-muted-foreground enabled:hover:bg-ring/30 enabled:hover:text-foreground",
-      "ghost-primary": "bg-transparent text-muted-foreground enabled:hover:bg-primary enabled:hover:text-primary-foreground",
-      destructive: "bg-destructive text-white enabled:hover:bg-red-700 enabled:hover:text-white",
-      "ghost-destructive": "bg-transparent text-muted-foreground enabled:hover:bg-red-700 enabled:hover:text-white"
+      primary: "bg-primary text-primary-foreground enabled:hover:brightness-110",
+      secondary: "bg-secondary text-primary-text enabled:hover:bg-secondary/70",
+      "secondary-destructive": "bg-secondary text-destructive enabled:hover:bg-destructive-fill enabled:hover:text-white",
+      ghost: "bg-transparent text-muted-foreground enabled:hover:bg-secondary enabled:hover:text-foreground",
+      "ghost-primary": "bg-transparent text-primary-text enabled:hover:bg-secondary",
+      destructive: "bg-destructive-fill text-white enabled:hover:brightness-110",
+      "ghost-destructive": "bg-transparent text-muted-foreground enabled:hover:bg-destructive-fill enabled:hover:text-white"
     };
     const sizeClasses: Record<IsumiButtonSize, string> = {
-      sm: "min-h-9 px-3",
-      md: "min-h-10 px-3.5",
-      lg: "min-h-12 px-4"
+      sm: "min-h-9 px-3.5",
+      md: "min-h-11 px-4",
+      lg: "min-h-12 px-5"
     };
     const iconSizeClasses: Record<IsumiButtonSize, string> = {
       sm: "size-9",
-      md: "size-10",
+      md: "size-11",
       lg: "size-12"
     };
     const widthClass = this.fullWidth() ? "w-full" : this.mobileFull() ? "max-sm:w-full" : "";
     const shapeClass = this.iconOnly() ? iconSizeClasses[this.size()] : sizeClasses[this.size()];
 
-    return `inline-flex items-center justify-center gap-2 rounded-sm text-sm font-extrabold no-underline transition-colors enabled:hover:cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-40 disabled:saturate-50 ${variantClasses[this.variant()]} ${shapeClass} ${widthClass}`;
+    return `inline-flex items-center justify-center gap-2 rounded-md text-sm font-semibold no-underline transition-[color,background-color,filter,opacity,transform] duration-150 enabled:active:scale-[0.97] enabled:active:opacity-80 enabled:hover:cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/70 focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-40 ${variantClasses[this.variant()]} ${shapeClass} ${widthClass}`;
   });
 }

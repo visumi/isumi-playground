@@ -44,7 +44,7 @@ describe("IsumiAvatarComponent", () => {
     const avatar = fixture.debugElement.query(By.css("isumi-avatar:nth-of-type(3) > span")).nativeElement as HTMLElement;
 
     expect(avatar.textContent?.trim()).toBe("I");
-    expect(avatar.className).toContain("bg-primary/10");
+    expect(avatar.className).toContain("bg-card");
     expect(avatar.className).toContain("text-primary");
   });
 });

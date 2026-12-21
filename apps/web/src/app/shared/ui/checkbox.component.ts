@@ -7,7 +7,7 @@ export type IsumiCheckboxVariant = "primary" | "secondary";
   standalone: true,
   template: `
     <label [class]="labelClasses()">
-      <span class="relative grid size-5 shrink-0 place-items-center rounded-sm border transition-colors" [class]="boxClasses()">
+      <span class="relative grid size-5 shrink-0 place-items-center rounded-full border transition-colors" [class]="boxClasses()">
         <input
           class="peer absolute inset-0 m-0 cursor-pointer opacity-0 disabled:cursor-not-allowed"
           type="checkbox"
@@ -40,23 +40,23 @@ export class IsumiCheckboxComponent {
   readonly checkedChange = output<boolean>();
 
   readonly labelClasses = computed(() =>
-    `inline-flex min-w-0 items-center gap-2 text-sm font-bold ${this.disabled() || this.loading() ? "cursor-not-allowed opacity-50" : "cursor-pointer"}`
+    `inline-flex min-w-0 items-center gap-2 text-sm font-medium ${this.disabled() || this.loading() ? "cursor-not-allowed opacity-50" : "cursor-pointer"}`
   );
 
   readonly boxClasses = computed(() => {
     const checkedClasses: Record<IsumiCheckboxVariant, string> = {
       primary: "border-primary bg-primary",
-      secondary: "border-input bg-background"
+      secondary: "border-border bg-card"
     };
 
     if (this.disabled() || this.loading()) {
       return this.checked()
         ? checkedClasses[this.variant()]
-        : "border-input bg-background";
+        : "border-border bg-card";
     }
 
     return this.checked()
-      ? `${checkedClasses[this.variant()]} focus-within:ring-2 focus-within:ring-ring/60`
-      : "border-input bg-background hover:border-ring/70 focus-within:ring-2 focus-within:ring-ring/60";
+      ? `${checkedClasses[this.variant()]} focus-within:ring-4 focus-within:ring-primary-text/20`
+      : "border-border bg-card hover:border-primary-text/70 focus-within:ring-4 focus-within:ring-primary-text/20";
   });
 }

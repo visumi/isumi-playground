@@ -1,10 +1,10 @@
 <section class="grid gap-6" aria-labelledby="access-admin-title">
   <isumi-page-header eyebrow="Administração" title="Acessos" titleId="access-admin-title" />
 
-  <section class="grid gap-4 rounded-lg bg-card p-4 text-card-foreground shadow-2xl shadow-black/10" aria-labelledby="access-form-title">
+  <section class="grid gap-4 rounded-lg bg-card p-4 text-card-foreground shadow-2xl shadow-black/15" aria-labelledby="access-form-title">
     <div class="flex items-start justify-between gap-4 max-md:grid">
       <div class="grid gap-1">
-        <h2 id="access-form-title" class="m-0 inline-flex items-center gap-2 text-[1.15rem] font-black">
+        <h2 id="access-form-title" class="m-0 inline-flex items-center gap-2 text-xl font-semibold">
           <span class="grid size-8 place-items-center rounded-md bg-primary/15 text-primary">
             <svg lucideUserPlus class="size-4" aria-hidden="true"></svg>
           </span>
@@ -35,7 +35,7 @@
 
   <section class="grid gap-3" aria-label="Usuários com acesso configurado">
     <div class="flex items-center justify-between gap-3">
-      <h2 class="m-0 text-[1.15rem] font-black">Usuários</h2>
+      <h2 class="m-0 text-xl font-semibold">Usuários</h2>
       <isumi-button variant="secondary" size="sm" type="button" [loading]="loading()" (click)="loadUsers()">
         <svg icon lucideRefreshCw class="size-4" aria-hidden="true"></svg>
         Atualizar
@@ -45,7 +45,7 @@
     @if (loading() && users().length === 0) {
       <div class="grid gap-2" aria-label="Carregando acessos">
         @for (_ of [1, 2, 3]; track _) {
-          <div class="grid grid-cols-[minmax(0,1fr)_6rem] items-center gap-3 rounded-lg bg-card p-3 shadow-xl shadow-black/5 max-md:grid-cols-1">
+          <div class="grid grid-cols-[minmax(0,1fr)_6rem] items-center gap-3 rounded-lg bg-card p-3 shadow-xl shadow-black/15 max-md:grid-cols-1">
             <div class="flex min-w-0 items-center gap-3">
               <span class="size-10 shrink-0 animate-pulse rounded-full bg-secondary" aria-hidden="true"></span>
               <div class="grid min-w-0 flex-1 gap-2">
@@ -64,12 +64,12 @@
     } @else {
       <div class="grid gap-2">
         @for (user of users(); track user.email) {
-          <article class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-lg bg-card p-3 text-card-foreground shadow-xl shadow-black/5">
+          <article class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-lg bg-card p-3 text-card-foreground shadow-xl shadow-black/15">
             <div class="flex min-w-0 items-center gap-3">
               <isumi-avatar size="md" [src]="user.user?.picture" [name]="user.user?.name || user.email" />
               <div class="grid min-w-0 gap-1">
                 <div class="flex min-w-0 flex-wrap items-center gap-2">
-                  <strong class="truncate text-sm font-extrabold">{{ user.user?.name || user.email }}</strong>
+                  <strong class="truncate text-sm font-semibold">{{ user.user?.name || user.email }}</strong>
                   @if (user.active && user.role !== "owner") {
                     <isumi-tag tone="emerald" size="small">
                       <svg icon lucideCheck aria-hidden="true"></svg>
@@ -82,9 +82,9 @@
                     </isumi-tag>
                   }
                 </div>
-                <span class="truncate text-xs font-semibold text-muted-foreground">{{ user.email }}</span>
+                <span class="truncate text-xs font-medium text-subtle">{{ user.email }}</span>
                 @if (user.user?.lastLoginAt) {
-                  <span class="text-xs text-muted-foreground">Último login: {{ user.user?.lastLoginAt | date:"dd/MM/yyyy 'às' HH:mm" }}</span>
+                  <span class="text-xs text-subtle">Último login: {{ user.user?.lastLoginAt | date:"dd/MM/yyyy 'às' HH:mm" }}</span>
                 }
               </div>
             </div>

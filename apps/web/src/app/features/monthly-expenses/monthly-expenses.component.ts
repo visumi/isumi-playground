@@ -1,6 +1,6 @@
 import { UpperCasePipe } from "@angular/common";
 import { HttpErrorResponse } from "@angular/common/http";
-import { ChangeDetectionStrategy, Component, HostListener, OnInit, computed, inject, signal } from "@angular/core";
+import { ChangeDetectionStrategy, Component, DestroyRef, HostListener, OnInit, computed, effect, inject, signal, untracked } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import {
   LucideArrowBigRightDash,
@@ -19,7 +19,6 @@ import {
   LucidePiggyBank,
   LucidePlus,
   LucideReceiptText,
-  LucideSave,
   LucideSearch,
   LucideSettings2,
   LucideTableOfContents,
@@ -110,7 +109,6 @@ interface MonthlyExpenseInsight {
     LucideReceiptText,
     LucideBrickWall,
     LucideDollarSign,
-    LucideSave,
     LucideSearch,
     LucideSettings2,
     LucideTableOfContents,
@@ -122,6 +120,7 @@ interface MonthlyExpenseInsight {
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class MonthlyExpensesComponent implements OnInit {
+  private readonly destroyRef = inject(DestroyRef);
   private readonly api = inject(MonthlyExpensesService);
   private readonly modal = inject(IsumiModalService);
   private readonly toast = inject(IsumiToastService);
@@ -179,6 +178,54 @@ export class MonthlyExpensesComponent implements OnInit {
 
     return Math.min(100, Math.round((summary.variableSpentCents / summary.variableLimitCents) * 100));
   });
+  // Um único valor animado move preenchimento, marcador e cor da faixa juntos.
+  readonly shownProgress = signal(0);
+  private progressFrame = 0;
+  private readonly progressTween = effect(() => {
+    const target = this.variableProgress();
+    untracked(() => this.tweenProgress(target));
+  });
+  private readonly stopProgressTween = this.destroyRef.onDestroy(() => cancelAnimationFrame(this.progressFrame));
+
+  private tweenProgress(target: number): void {
+    cancelAnimationFrame(this.progressFrame);
+    const from = this.shownProgress();
+    if (from === target || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      this.shownProgress.set(target);
+      return;
+    }
+
+    const duration = 450 + Math.abs(target - from) * 6;
+    const start = performance.now();
+    const step = (now: number) => {
+      const t = Math.min(1, (now - start) / duration);
+      this.shownProgress.set(from + (target - from) * (1 - Math.pow(1 - t, 4)));
+      if (t < 1) {
+        this.progressFrame = requestAnimationFrame(step);
+      }
+    };
+    this.progressFrame = requestAnimationFrame(step);
+  }
+
+  readonly variableBands = [
+    { track: "bg-green-500/20", fill: "bg-green-500", ring: "ring-green-500", halo: "bg-green-500/40" },
+    { track: "bg-yellow-500/20", fill: "bg-yellow-500", ring: "ring-yellow-500", halo: "bg-yellow-500/40" },
+    { track: "bg-orange-500/20", fill: "bg-orange-500", ring: "ring-orange-500", halo: "bg-orange-500/40" },
+    { track: "bg-red-500/20", fill: "bg-red-500", ring: "ring-red-500", halo: "bg-red-500/40" }
+  ];
+  readonly variableMarkerBand = computed(() => this.variableBands[Math.min(3, Math.floor(this.shownProgress() / 25))]);
+  // Os 4 segmentos têm vão de 4px: a posição soma segmentos inteiros (25% + 1px) e a fração do atual (25% - 3px).
+  readonly variableMarkerLeft = computed(() => {
+    const progress = this.shownProgress();
+    const index = Math.min(3, Math.floor(progress / 25));
+    const within = (progress - index * 25) / 25;
+
+    return `calc(${index} * (25% + 1px) + ${within} * (25% - 3px))`;
+  });
+
+  segmentFill(index: number): number {
+    return Math.min(100, Math.max(0, (this.shownProgress() - index * 25) * 4));
+  }
   readonly filteredItems = computed(() => {
     const search = this.query().trim().toLocaleLowerCase("pt-BR");
 

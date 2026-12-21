@@ -1,45 +1,45 @@
 <div class="grid min-h-screen grid-cols-[248px_minmax(0,1fr)] bg-background text-foreground max-md:grid-cols-1 max-md:grid-rows-[64px_minmax(0,1fr)]">
   <aside
-    class="sticky top-0 z-40 flex h-screen flex-col gap-7 overflow-y-auto border-r border-sidebar-border bg-sidebar px-5 py-5 max-md:h-16 max-md:min-h-0 max-md:flex-row max-md:items-center max-md:gap-3 max-md:overflow-visible max-md:border-r-0 max-md:border-b max-md:border-white/10 max-md:bg-sidebar/80 max-md:px-4 max-md:py-0 max-md:shadow-lg max-md:shadow-black/25 max-md:backdrop-blur-xl">
+    class="sticky top-0 z-40 flex h-screen flex-col gap-7 overflow-y-auto border-r border-sidebar-border bg-sidebar/80 px-4 py-5 backdrop-blur-2xl max-md:h-16 max-md:min-h-0 max-md:flex-row max-md:items-center max-md:gap-3 max-md:overflow-visible max-md:border-r-0 max-md:border-b max-md:border-sidebar-border max-md:bg-[var(--glass-bg)] max-md:px-4 max-md:py-0 max-md:backdrop-blur-2xl" style="view-transition-name: shell-side">
     <div class="mb-4 inline-flex items-center gap-3 max-md:mb-0 max-md:min-w-0 max-md:pr-20">
       <span
-        class="relative left-0.5 grid h-10 w-10 place-items-center rounded-sm bg-purple-700 font-slab text-2xl font-bold text-purple-100 max-md:size-9 max-md:text-xl"
+        class="relative left-0.5 grid h-10 w-10 place-items-center rounded-[0.6875rem] bg-primary font-slab text-2xl font-semibold text-white max-md:size-9 max-md:text-xl"
         aria-hidden="true">泉</span>
       <div class="flex flex-col">
-        <strong class="font-extrabold font-slab text-lg text-purple-200 max-md:text-base">playground.</strong>
-        <span class="text-xs font-bold text-muted-foreground">v{{ appVersion }}</span>
+        <strong class="font-slab text-base font-semibold text-foreground max-md:text-base">playground.</strong>
+        <span class="text-xs font-medium text-subtle">v{{ appVersion }}</span>
       </div>
     </div>
 
-    <nav class="grid gap-1.5 max-md:hidden" aria-label="Ferramentas">
+    <nav class="grid gap-0.5 max-md:hidden" aria-label="Ferramentas">
       <a isumiNavItem routerLink="/dashboard"
-        routerLinkActive="bg-sidebar-accent text-sidebar-accent-foreground ring-1 ring-sidebar-ring/25"
+        routerLinkActive="bg-secondary !text-primary-text"
         [routerLinkActiveOptions]="{ exact: true }" (click)="closeAccountMenu()">
         <svg lucideLayoutDashboard class="size-4" aria-hidden="true"></svg>
         <span class="block max-md:hidden">Dashboard</span>
       </a>
       @if (auth.isOwner()) {
       <a isumiNavItem routerLink="/admin/access"
-        routerLinkActive="bg-sidebar-accent text-sidebar-accent-foreground ring-1 ring-sidebar-ring/25"
+        routerLinkActive="bg-secondary !text-primary-text"
         (click)="closeAccountMenu()">
         <svg lucideShieldCheck class="size-4" aria-hidden="true"></svg>
         <span class="block max-md:hidden">Acessos</span>
       </a>
       }
       <a isumiNavItem routerLink="/tools/expenses"
-        routerLinkActive="bg-sidebar-accent text-sidebar-accent-foreground ring-1 ring-sidebar-ring/25"
+        routerLinkActive="bg-secondary !text-primary-text"
         (click)="closeAccountMenu()">
         <svg lucideScale class="size-4" aria-hidden="true"></svg>
         <span class="block max-md:hidden">Dividir gastos</span>
       </a>
       <a isumiNavItem routerLink="/tools/monthly-expenses"
-        routerLinkActive="bg-sidebar-accent text-sidebar-accent-foreground ring-1 ring-sidebar-ring/25"
+        routerLinkActive="bg-secondary !text-primary-text"
         (click)="closeAccountMenu()">
         <svg lucideSheet class="size-4" aria-hidden="true"></svg>
         <span class="block max-md:hidden">Gastos mensais</span>
       </a>
       <a isumiNavItem routerLink="/tools/trips"
-        routerLinkActive="bg-sidebar-accent text-sidebar-accent-foreground ring-1 ring-sidebar-ring/25"
+        routerLinkActive="bg-secondary !text-primary-text"
         (click)="closeAccountMenu()">
         <svg lucideRoute class="size-4" aria-hidden="true"></svg>
         <span class="block max-md:hidden">Planejar viagem</span>
@@ -48,21 +48,34 @@
 
     <section
       class="mt-auto border-t border-sidebar-border pt-5 max-md:absolute max-md:right-4 max-md:top-1/2 max-md:mt-0 max-md:-translate-y-1/2 max-md:border-t-0 max-md:pt-0"
-      aria-label="Usuario logado">
-      <div class="flex min-w-0 items-center gap-3 rounded-sm px-1 py-1 text-muted-foreground max-md:hidden">
-        <isumi-avatar size="md" [src]="auth.profile()?.picture"
-          [name]="auth.profile()?.name || auth.profile()?.email || 'Usuario'" />
-        <div class="grid min-w-0 gap-0.5">
-          <strong class="truncate text-sm font-bold text-foreground/85">{{ auth.profile()?.name || auth.profile()?.email
-            || "Usuario" }}</strong>
-          <span class="truncate text-xs">{{ auth.profile()?.email }}</span>
+      aria-label="Usuário logado">
+      <div class="grid min-w-0 gap-3 text-muted-foreground max-md:hidden">
+        <div class="flex min-w-0 items-center gap-3 px-1">
+          <isumi-avatar size="md" [src]="auth.profile()?.picture"
+            [name]="auth.profile()?.name || auth.profile()?.email || 'Usuario'" />
+          <div class="grid min-w-0 flex-1 gap-0.5">
+            <strong class="truncate text-sm font-medium text-foreground">{{ auth.profile()?.name || auth.profile()?.email
+              || "Usuário" }}</strong>
+            <span class="truncate text-xs text-subtle" [title]="auth.profile()?.email">{{ auth.profile()?.email }}</span>
+          </div>
         </div>
-
-        <isumi-button class="ml-auto shrink-0" variant="ghost-destructive" size="sm" iconOnly ariaLabel="Sair" title="Sair"
-          (click)="logout()">
-          <svg icon lucideLogOut class="size-4" aria-hidden="true"></svg>
-          Sair
-        </isumi-button>
+        <div class="grid grid-cols-2 gap-2">
+          <isumi-button variant="secondary" size="sm" iconOnly class="block [&>button]:w-full"
+            [title]="themeService.theme() === 'dark' ? 'Modo claro' : 'Modo escuro'"
+            [ariaLabel]="themeService.theme() === 'dark' ? 'Mudar para o modo claro' : 'Mudar para o modo escuro'"
+            (click)="themeService.toggle()">
+            @if (themeService.theme() === "dark") {
+            <svg icon lucideSun class="size-4" aria-hidden="true"></svg>
+            } @else {
+            <svg icon lucideMoon class="size-4" aria-hidden="true"></svg>
+            }
+            Alternar tema
+          </isumi-button>
+          <isumi-button variant="ghost-destructive" size="sm" iconOnly class="block [&>button]:w-full" ariaLabel="Sair" title="Sair" (click)="logout()">
+            <svg icon lucideLogOut class="size-4" aria-hidden="true"></svg>
+            Sair
+          </isumi-button>
+        </div>
       </div>
 
       <div class="relative hidden max-md:block" (click)="$event.stopPropagation()">
@@ -75,13 +88,24 @@
 
         @if (accountMenuOpen()) {
         <div
-          class="absolute right-0 top-10 z-50 grid w-64 gap-3 rounded-lg bg-secondary p-3 text-popover-foreground shadow-2xl shadow-black"
+          class="absolute right-0 top-10 z-50 grid w-64 gap-3 rounded-xl bg-card p-3 text-popover-foreground shadow-2xl shadow-black/15 ring-1 ring-border animate-enter-sheet"
           role="menu" aria-label="Menu da conta">
           <div class="grid min-w-0 gap-0.5 border-b border-border pb-3">
-            <strong class="truncate text-sm font-bold text-foreground">{{ auth.profile()?.name || auth.profile()?.email
-              || "Usuario" }}</strong>
-            <span class="truncate text-xs text-muted-foreground">{{ auth.profile()?.email }}</span>
+            <strong class="truncate text-sm font-semibold text-foreground">{{ auth.profile()?.name || auth.profile()?.email
+              || "Usuário" }}</strong>
+            <span class="truncate text-xs text-subtle">{{ auth.profile()?.email }}</span>
           </div>
+
+          <isumi-button variant="secondary" size="sm" fullWidth
+            [ariaLabel]="themeService.theme() === 'dark' ? 'Mudar para o modo claro' : 'Mudar para o modo escuro'"
+            (click)="themeService.toggle()">
+            @if (themeService.theme() === "dark") {
+            <svg icon lucideSun class="size-4" aria-hidden="true"></svg>
+            } @else {
+            <svg icon lucideMoon class="size-4" aria-hidden="true"></svg>
+            }
+            {{ themeService.theme() === "dark" ? "Modo claro" : "Modo escuro" }}
+          </isumi-button>
 
           <isumi-button variant="destructive" size="sm" fullWidth ariaLabel="Sair da conta" (click)="logout()">
             <svg icon lucideLogOut class="size-4" aria-hidden="true"></svg>
@@ -93,44 +117,44 @@
     </section>
   </aside>
 
-  <nav class="shell-mobile-nav hidden" aria-label="Ferramentas">
+  <nav class="shell-mobile-nav hidden" aria-label="Ferramentas" style="view-transition-name: shell-tabbar">
     <a isumiNavItem routerLink="/dashboard"
-      routerLinkActive="bg-sidebar-accent text-sidebar-accent-foreground ring-1 ring-sidebar-ring/25"
+      routerLinkActive="bg-secondary !text-primary-text"
       [routerLinkActiveOptions]="{ exact: true }" (click)="closeAccountMenu()">
-      <svg lucideLayoutDashboard class="size-4" aria-hidden="true"></svg>
-      <span class="block max-md:hidden">Dashboard</span>
+      <svg lucideLayoutDashboard class="size-5" aria-hidden="true"></svg>
+      <span class="block">Início</span>
     </a>
     @if (auth.isOwner()) {
     <a isumiNavItem routerLink="/admin/access"
-      routerLinkActive="bg-sidebar-accent text-sidebar-accent-foreground ring-1 ring-sidebar-ring/25"
+      routerLinkActive="bg-secondary !text-primary-text"
       (click)="closeAccountMenu()">
-      <svg lucideShieldCheck class="size-4" aria-hidden="true"></svg>
-      <span class="block max-md:hidden">Acessos</span>
+      <svg lucideShieldCheck class="size-5" aria-hidden="true"></svg>
+      <span class="block">Acessos</span>
     </a>
     }
     <a isumiNavItem routerLink="/tools/expenses"
-      routerLinkActive="bg-sidebar-accent text-sidebar-accent-foreground ring-1 ring-sidebar-ring/25"
+      routerLinkActive="bg-secondary !text-primary-text"
       (click)="closeAccountMenu()">
-      <svg lucideScale class="size-4" aria-hidden="true"></svg>
-      <span class="block max-md:hidden">Dividir gastos</span>
+      <svg lucideScale class="size-5" aria-hidden="true"></svg>
+      <span class="block">Dividir</span>
     </a>
     <a isumiNavItem routerLink="/tools/monthly-expenses"
-      routerLinkActive="bg-sidebar-accent text-sidebar-accent-foreground ring-1 ring-sidebar-ring/25"
+      routerLinkActive="bg-secondary !text-primary-text"
       (click)="closeAccountMenu()">
-      <svg lucideSheet class="size-4" aria-hidden="true"></svg>
-      <span class="block max-md:hidden">Gastos mensais</span>
+      <svg lucideSheet class="size-5" aria-hidden="true"></svg>
+      <span class="block">Mensal</span>
     </a>
     <a isumiNavItem routerLink="/tools/trips"
-      routerLinkActive="bg-sidebar-accent text-sidebar-accent-foreground ring-1 ring-sidebar-ring/25"
+      routerLinkActive="bg-secondary !text-primary-text"
       (click)="closeAccountMenu()">
-      <svg lucideRoute class="size-4" aria-hidden="true"></svg>
-      <span class="block max-md:hidden">Planejar viagem</span>
+      <svg lucideRoute class="size-5" aria-hidden="true"></svg>
+      <span class="block">Viagens</span>
     </a>
   </nav>
 
   <div class="min-w-0 max-md:min-h-0">
     <main
-      class="mx-auto w-[min(1120px,calc(100%_-_48px))] py-8 pb-14 max-md:w-[min(100%_-_32px,1120px)] max-md:pt-3 max-md:pb-28">
+      class="mx-auto w-[min(1120px,calc(100%_-_48px))] py-8 pb-14 max-md:w-[min(100%_-_32px,1120px)] max-md:pt-3 max-md:pb-32">
       <router-outlet />
     </main>
   </div>

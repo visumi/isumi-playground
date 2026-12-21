@@ -30,7 +30,7 @@ export interface IsumiStepItem<T extends string = string> {
         @let locked = state === "locked" || disabled();
         <li class="relative min-w-0">
           <button
-            class="group relative z-10 grid w-full min-w-0 cursor-pointer justify-items-center gap-1.5 px-1 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 disabled:cursor-not-allowed"
+            class="group relative z-10 grid w-full min-w-0 cursor-pointer justify-items-center gap-1.5 px-1 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/70 disabled:cursor-not-allowed"
             type="button"
             [disabled]="locked"
             [attr.aria-current]="state === 'active' ? 'step' : null"
@@ -45,8 +45,8 @@ export interface IsumiStepItem<T extends string = string> {
               [class.group-hover:ring-ring/45]="state === 'pending'"
               [class.bg-primary]="state === 'active'"
               [class.text-primary-foreground]="state === 'active'"
-              [class.bg-purple-500]="state === 'complete'"
-              [class.text-white]="state === 'complete'"
+              [class.bg-primary/15]="state === 'complete'"
+              [class.text-primary-text]="state === 'complete'"
               [class.bg-secondary]="locked">
               @if (state === "complete") {
               <svg lucideCheck class="size-4 stroke-3" aria-hidden="true"></svg>
@@ -55,19 +55,19 @@ export interface IsumiStepItem<T extends string = string> {
               } @else if (step.icon) {
               <ng-container *ngComponentOutlet="step.icon" />
               } @else {
-              <span class="text-xs font-black tabular-nums">{{ index + 1 }}</span>
+              <span class="text-xs font-semibold tabular-nums">{{ index + 1 }}</span>
               }
             </span>
             <span
-              class="block w-full truncate text-[0.7rem] font-black leading-4 text-muted-foreground transition-colors max-sm:text-[0.66rem]"
+              class="block w-full truncate text-caption font-medium leading-4 text-subtle transition-colors max-sm:text-caption"
               [class.text-foreground]="state === 'active'"
-              [class.text-primary]="state === 'complete'">
+              [class.text-primary-text]="state === 'complete'">
               {{ step.label }}
             </span>
             @if (step.description) {
             <span
-              class="hidden max-w-[8rem] truncate text-[0.68rem] font-semibold leading-4 text-muted-foreground/90 sm:block"
-              [class.text-foreground/80]="state === 'active'">
+              class="hidden max-w-[8rem] truncate text-caption font-medium leading-4 text-subtle sm:block"
+              [class.text-muted-foreground]="state === 'active'">
               {{ locked ? "Bloqueado" : step.description }}
             </span>
             }
