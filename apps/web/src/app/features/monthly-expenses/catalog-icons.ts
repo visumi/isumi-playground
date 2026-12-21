@@ -1,5 +1,7 @@
 import {
+  LucideBrickWall,
   LucideCar,
+  LucideGoal,
   LucideEllipsis,
   LucideGraduationCap,
   LucideHeartPulse,
@@ -61,6 +63,17 @@ export const PAYMENT_TONES: Record<string, IsumiTagTone> = {
 
 export function paymentTone(id: string): IsumiTagTone {
   return PAYMENT_TONES[id] ?? "slate";
+}
+
+// Mesmos ícones dos cards de composição (Fixos, Reserva, Variáveis).
+export const TYPE_ICONS = {
+  FIXO: LucideBrickWall,
+  RESERVA: LucidePiggyBank,
+  VARIAVEL: LucideGoal
+} as const;
+
+export function typeIcon(type: string) {
+  return TYPE_ICONS[type as keyof typeof TYPE_ICONS] ?? LucideEllipsis;
 }
 
 export function categoryIcon(id: string) {
