@@ -450,16 +450,11 @@
     }
   </section>
   } @else {
-  <section class="grid gap-4 rounded-lg bg-card p-5 max-sm:p-4" aria-labelledby="expense-insights-title">
+  <section class="grid gap-4 rounded-xl bg-card p-5 max-sm:p-4" aria-labelledby="expense-insights-title">
     <div class="flex items-start justify-between gap-4">
       <div class="min-w-0">
-        <h2 id="expense-insights-title" class="m-0 inline-flex items-center gap-2 text-xl font-semibold">
-          <span class="grid size-8 place-items-center rounded-md bg-primary/10 text-primary" aria-hidden="true">
-            <svg lucideBlocks class="size-4"></svg>
-          </span>
-          Insights
-        </h2>
-        <p class="m-0 mt-1 text-sm text-muted-foreground">Veja como os gastos do mês se distribuem por categoria.</p>
+        <h2 id="expense-insights-title" class="m-0 text-xl font-semibold">Insights</h2>
+        <p class="m-0 mt-1 text-sm text-muted-foreground">Veja como os gastos do mês se distribuem.</p>
       </div>
 
       <isumi-tag class="shrink-0" tone="primary">
@@ -473,15 +468,43 @@
       <svg icon lucideBrushCleaning class="size-5" aria-hidden="true"></svg>
     </isumi-empty-state>
     } @else {
+    <div class="grid grid-cols-3 items-center gap-0.5 rounded-md bg-secondary p-0.5" role="tablist"
+      aria-label="Agrupar gráfico de insights">
+      <isumi-tab fullWidth [selected]="insightMode() === 'category'" (click)="setInsightMode('category')">Categorias</isumi-tab>
+      <isumi-tab fullWidth [selected]="insightMode() === 'payment'" (click)="setInsightMode('payment')">Pagamentos</isumi-tab>
+      <isumi-tab fullWidth [selected]="insightMode() === 'type'" (click)="setInsightMode('type')">Tipos</isumi-tab>
+    </div>
+
+    <ng-template #insightBadge let-insight let-sizeClass="sizeClass">
+      <span class="grid shrink-0 place-items-center rounded-full" [class]="sizeClass"
+        [style.background-color]="insight.color + '33'" [style.color]="insight.color" aria-hidden="true">
+        @switch (insightMode()) {
+        @case ('category') {
+        <svg [lucideIcon]="categoryIcon(insight.id === 'other' ? 'outros' : insight.id)" class="size-1/2"></svg>
+        }
+        @case ('payment') {
+        @if (paymentLogos[insight.id] && !failedLogos().has(insight.id)) {
+        <img [src]="paymentLogos[insight.id]" alt="" class="size-1/2 object-contain" (error)="markLogoFailed(insight.id)">
+        } @else {
+        <svg [lucideIcon]="paymentIcon(insight.id === 'other' ? 'outros' : insight.id)" class="size-1/2"></svg>
+        }
+        }
+        @default {
+        <svg [lucideIcon]="typeIcon(insight.id)" class="size-1/2"></svg>
+        }
+        }
+      </span>
+    </ng-template>
+
     <section
-      class="grid grid-cols-[minmax(15rem,0.9fr)_minmax(0,1.1fr)] gap-5 rounded-lg bg-background/35 p-5 max-lg:grid-cols-1 max-sm:p-4"
-      [attr.aria-label]="insightMode() === 'category' ? 'Gastos por categoria' : 'Gastos por tipo de gasto'">
+      class="grid grid-cols-[minmax(15rem,0.9fr)_minmax(0,1.1fr)] gap-5 max-lg:grid-cols-1"
+      [attr.aria-label]="insightLabels().title">
       <div class="grid place-items-center gap-4">
         <div class="group/chart relative grid aspect-square w-full max-w-[18rem] place-items-center">
           <svg class="size-full overflow-visible" viewBox="0 0 100 100" role="img"
             aria-labelledby="monthly-expense-chart-title monthly-expense-chart-description">
-            <title id="monthly-expense-chart-title">{{ insightMode() === 'category' ? 'Gastos por categoria' : 'Gastos por tipo de gasto' }}</title>
-            <desc id="monthly-expense-chart-description">Distribuição do total do mês entre {{ insightMode() === 'category' ? 'as principais categorias' : 'os tipos de gasto' }}.</desc>
+            <title id="monthly-expense-chart-title">{{ insightLabels().title }}</title>
+            <desc id="monthly-expense-chart-description">Distribuição do total do mês por {{ insightLabels().unit }}.</desc>
             @for (insight of insights(); track insight.id) {
             <circle cx="50" cy="50" [attr.r]="chartRadius" fill="none" [attr.stroke]="insight.color"
               stroke-width="9" stroke-linecap="round"
@@ -504,7 +527,7 @@
             class="monthly-expense-chart-center pointer-events-none absolute inset-[21%] grid place-items-center rounded-full bg-card/95 text-center transition-[transform,background-color] duration-200 ease-out group-hover/chart:bg-card motion-reduce:transition-none">
             @if (activeInsight(); as active) {
             <span class="grid max-w-[9rem] justify-items-center gap-1.5 px-3">
-              <span class="size-2.5 rounded-sm" [style.background]="active.color" aria-hidden="true"></span>
+              <ng-container [ngTemplateOutlet]="insightBadge" [ngTemplateOutletContext]="{ $implicit: active, sizeClass: 'size-8' }" />
               <span class="max-w-full truncate text-xs font-medium text-subtle">{{ active.name }}</span>
               <strong class="grid max-w-full justify-items-center gap-1 text-base leading-none tabular-nums">
                 <span class="max-w-full truncate">{{ money(active.amountCents) }}</span>
@@ -522,34 +545,29 @@
       </div>
 
       <div class="grid content-center gap-3">
-        <div class="flex items-end justify-between gap-3 max-sm:items-start max-sm:flex-col">
-          <div>
-            <h3 class="m-0 text-base font-semibold">{{ insightMode() === 'category' ? 'Gastos por categoria' : 'Gastos por tipo de gasto' }}</h3>
-            <p class="m-0 mt-1 text-sm text-muted-foreground">{{ insights().length }} {{ insightMode() === 'category' ? 'categoria(s)' : 'tipo(s)' }}</p>
-          </div>
-
-          <div class="grid grid-cols-2 gap-1 rounded-md bg-card p-1" role="tablist" aria-label="Agrupar gráfico de insights">
-            <isumi-tab fullWidth [selected]="insightMode() === 'category'" (click)="setInsightMode('category')">Categorias</isumi-tab>
-            <isumi-tab fullWidth [selected]="insightMode() === 'type'" (click)="setInsightMode('type')">Tipos de gasto</isumi-tab>
-          </div>
+        <div>
+          <h3 class="m-0 text-base font-semibold">{{ insightLabels().title }}</h3>
+          <p class="m-0 mt-1 text-sm text-muted-foreground">{{ insights().length }} {{ insightLabels().unit }}</p>
         </div>
 
-        <div class="grid gap-2">
+        <div class="grid gap-1.5">
           @for (insight of insights(); track insight.id) {
           <article
-            class="grid grid-cols-[auto_minmax(0,1fr)_8.5rem] items-center gap-3 rounded-md px-3 py-2.5 transition-[background,opacity] duration-200 max-sm:grid-cols-[auto_minmax(0,1fr)] motion-reduce:transition-none"
+            class="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-lg bg-secondary px-3 py-2.5 transition-opacity duration-200 motion-reduce:transition-none"
             [class.opacity-45]="activeInsightId() !== null && activeInsightId() !== insight.id"
-            [style.background]="insightRowBackground(insight.color)"
             (mouseenter)="setActiveInsight(insight.id)"
             (mouseleave)="setActiveInsight(null)">
-            <span class="grid size-6 place-items-center rounded-md bg-background/55" aria-hidden="true">
-              <span class="size-3 rounded-sm" [style.background]="insight.color"></span>
-            </span>
-            <strong class="min-w-0 truncate">{{ insight.name }}</strong>
-            <strong class="grid justify-items-end gap-0.5 text-right tabular-nums max-sm:col-span-2 max-sm:justify-items-start max-sm:text-left">
-              <span>{{ money(insight.amountCents) }}</span>
-              <span class="text-sm font-medium text-muted-foreground">{{ insight.percent }}%</span>
-            </strong>
+            <ng-container [ngTemplateOutlet]="insightBadge" [ngTemplateOutletContext]="{ $implicit: insight, sizeClass: 'size-10' }" />
+            <div class="grid min-w-0 gap-1.5">
+              <strong class="truncate text-sm font-medium">{{ insight.name }}</strong>
+              <span class="h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden="true">
+                <span class="block h-full rounded-full" [style.width.%]="insight.percent" [style.background]="insight.color"></span>
+              </span>
+            </div>
+            <div class="grid shrink-0 justify-items-end gap-0.5">
+              <strong class="text-sm tabular-nums">{{ money(insight.amountCents) }}</strong>
+              <span class="text-footnote tabular-nums text-muted-foreground">{{ insight.percent }}%</span>
+            </div>
           </article>
           }
         </div>

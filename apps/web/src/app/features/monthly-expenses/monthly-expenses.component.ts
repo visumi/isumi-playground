@@ -39,7 +39,7 @@ import { formatBrl, formatMoneyInput, normalizeDecimalInput, parseMoneyCents } f
 import { environment } from "../../../environments/environment";
 import { finalize, firstValueFrom } from "rxjs";
 
-import { categoryIcon, paymentIcon, paymentTone, PAYMENT_LOGOS } from "./catalog-icons";
+import { categoryIcon, paymentIcon, paymentTone, typeIcon, PAYMENT_LOGOS } from "./catalog-icons";
 import { groupByDay } from "./group-by-day";
 import { installmentsInProgress } from "./installments-in-progress";
 import {
@@ -65,7 +65,13 @@ const CATEGORY_CHART_RADIUS = 42;
 const CATEGORY_CHART_CIRCUMFERENCE = 2 * Math.PI * CATEGORY_CHART_RADIUS;
 
 type MonthlyExpenseView = "list" | "insights";
-type MonthlyExpenseInsightMode = "category" | "type";
+type MonthlyExpenseInsightMode = "category" | "payment" | "type";
+
+const INSIGHT_LABELS: Record<MonthlyExpenseInsightMode, { title: string; unit: string }> = {
+  category: { title: "Gastos por categoria", unit: "categoria(s)" },
+  payment: { title: "Gastos por forma de pagamento", unit: "forma(s) de pagamento" },
+  type: { title: "Gastos por tipo de gasto", unit: "tipo(s)" }
+};
 
 interface MonthlyExpenseInsight {
   id: string;
@@ -143,6 +149,7 @@ export class MonthlyExpensesComponent implements OnInit {
   readonly saving = signal(false);
   readonly categoryIcon = categoryIcon;
   readonly paymentIcon = paymentIcon;
+  readonly typeIcon = typeIcon;
   readonly paymentTone = paymentTone;
   readonly paymentLogos = PAYMENT_LOGOS;
   readonly failedLogos = signal<ReadonlySet<string>>(new Set());
@@ -267,14 +274,16 @@ export class MonthlyExpensesComponent implements OnInit {
       return [];
     }
 
+    const mode = this.insightMode();
     const insightMap = new Map<string, { name: string; color: string; amountCents: number }>();
     for (const item of detail.items) {
-      const id = this.insightMode() === "category" ? item.categoryId : item.expenseType;
-      const current = insightMap.get(id) || {
-        name: this.insightMode() === "category" ? item.categoryName || "Categoria" : this.typeLabel(item.expenseType),
-        color: this.insightMode() === "category" ? this.catalogColor(item.categoryColor) : this.typeChartColor(item.expenseType),
-        amountCents: 0
-      };
+      const group = mode === "category"
+        ? { id: item.categoryId, name: item.categoryName || "Categoria", color: this.catalogColor(item.categoryColor) }
+        : mode === "payment"
+          ? { id: item.paymentMethodId, name: item.paymentMethodName, color: this.catalogColor(item.paymentMethodColor) }
+          : { id: item.expenseType, name: this.typeLabel(item.expenseType), color: this.typeChartColor(item.expenseType) };
+      const id = group.id;
+      const current = insightMap.get(id) || { name: group.name, color: group.color, amountCents: 0 };
 
       current.amountCents += item.amountCents;
       insightMap.set(id, current);
@@ -290,7 +299,7 @@ export class MonthlyExpensesComponent implements OnInit {
           ...sorted.slice(0, CATEGORY_INSIGHT_LIMIT - 1),
           {
             id: "other",
-            name: "OUTROS",
+            name: "Outros",
             color: CATEGORY_OTHER_COLOR,
             amountCents: sorted.slice(CATEGORY_INSIGHT_LIMIT - 1).reduce((total, item) => total + item.amountCents, 0)
           }
@@ -315,6 +324,7 @@ export class MonthlyExpensesComponent implements OnInit {
       };
     });
   });
+  readonly insightLabels = computed(() => INSIGHT_LABELS[this.insightMode()]);
   readonly activeInsight = computed(() =>
     this.insights().find((item) => item.id === this.activeInsightId()) || null
   );
@@ -628,10 +638,6 @@ export class MonthlyExpensesComponent implements OnInit {
 
   setActiveInsight(id: string | null): void {
     this.activeInsightId.set(id);
-  }
-
-  insightRowBackground(color: string): string {
-    return `linear-gradient(90deg, color-mix(in srgb, ${color} 18%, transparent), rgb(255 255 255 / 0.03) 42%, rgb(255 255 255 / 0.015))`;
   }
 
   startMobileExpenseSwipe(event: PointerEvent, itemId: string): void {
