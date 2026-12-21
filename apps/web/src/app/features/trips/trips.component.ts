@@ -2,7 +2,7 @@ import { DatePipe } from "@angular/common";
 import { afterNextRender, ChangeDetectionStrategy, Component, ElementRef, OnInit, inject, signal, viewChild } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { Router, RouterLink } from "@angular/router";
-import { LucideArrowRight, LucideCalendarDays, LucideMapPin, LucidePlus, LucideRoute, LucideSave, LucideX } from "@lucide/angular";
+import { LucideArrowRight, LucideCalendarDays, LucideMapPin, LucidePlus, LucideRoute, LucideX } from "@lucide/angular";
 import { firstValueFrom } from "rxjs";
 import { CreateTripRequest, TripRoomSummary } from "../../core/api/api.types";
 import { TripsService } from "../../core/api/trips.service";
@@ -28,14 +28,13 @@ import {
     LucideCalendarDays,
     LucideMapPin,
     LucideRoute,
-    LucideSave,
     LucideX
   ],
   template: `
     <form class="flex flex-col gap-5" (ngSubmit)="submit()">
       <header class="flex items-start justify-between gap-4">
         <div class="min-w-0">
-          <h2 class="m-0 inline-flex items-center gap-2 text-[1.2rem] font-black">
+          <h2 class="m-0 inline-flex items-center gap-2 text-xl font-semibold">
             <span class="grid size-8 place-items-center rounded-md bg-primary/15 text-primary">
               <svg lucideRoute class="size-4" aria-hidden="true"></svg>
             </span>
@@ -53,7 +52,7 @@ import {
 
       <div class="grid gap-4 rounded-lg bg-secondary/55 p-3.5">
         <label class="grid gap-2">
-          <span class="inline-flex items-center gap-2 text-sm font-extrabold text-muted-foreground">
+          <span class="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground">
             <svg lucideRoute class="size-4" aria-hidden="true"></svg>
             Nome da viagem
           </span>
@@ -71,7 +70,7 @@ import {
         </label>
 
         <label class="grid gap-2">
-          <span class="inline-flex items-center gap-2 text-sm font-extrabold text-muted-foreground">
+          <span class="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground">
             <svg lucideMapPin class="size-4" aria-hidden="true"></svg>
             Destino
           </span>
@@ -89,7 +88,7 @@ import {
 
         <div class="grid grid-cols-2 gap-3 max-sm:grid-cols-1">
           <label class="grid gap-2">
-            <span class="inline-flex items-center gap-2 text-sm font-extrabold text-muted-foreground">
+            <span class="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground">
               <svg lucideCalendarDays class="size-4" aria-hidden="true"></svg>
               Primeiro dia
             </span>
@@ -97,7 +96,7 @@ import {
           </label>
 
           <label class="grid gap-2">
-            <span class="inline-flex items-center gap-2 text-sm font-extrabold text-muted-foreground">
+            <span class="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground">
               <svg lucideCalendarDays class="size-4" aria-hidden="true"></svg>
               Último dia
             </span>
@@ -109,7 +108,6 @@ import {
       <footer class="flex justify-end gap-2 max-sm:grid max-sm:grid-cols-1">
         <isumi-button mobileFull variant="secondary" type="button" [disabled]="modalRef.processing()" (click)="modalRef.close()">Cancelar</isumi-button>
         <isumi-button mobileFull type="submit" [loading]="modalRef.processing()">
-          <svg icon lucideSave class="size-4" aria-hidden="true"></svg>
           Criar viagem
         </isumi-button>
       </footer>

@@ -2,106 +2,28 @@
 
 ## Direction
 
-Isumi Playground is a dark, personal utility workspace. It should feel like a compact toolbox for trusted tools: calm, capable, slightly playful, and private. The interface serves tasks first. It is not a landing page, a SaaS admin dashboard, or a decorative portfolio surface.
+Isumi Playground é uma caixa de ferramentas pessoal que deve parecer um app nativo da Apple: calma, precisa e premium. Interface a serviço da tarefa, sem landing page, sem painel SaaS genérico.
 
-The visual reference is the shadcn/ui create preset `b2BVmR1GK`, adapted to Angular and Tailwind v4: dark zinc-like canvas, muted neutral surfaces, restrained purple primary, crisp borders, Lucide icons, familiar controls, and compact surfaces that make tools easy to scan.
-
-Physical scene: the owner is using the app late at night or between tasks, likely on a laptop, under low ambient light, wanting a private tool that feels calm and ready rather than bright, public, or corporate.
+A referência visual é a Human Interface Guidelines (skill apple-design), adaptada a Angular e Tailwind v4: superfícies agrupadas, cantos arredondados, preenchimentos translúcidos, fonte do sistema, ícones Lucide e movimento com curvas de mola.
 
 ## Visual Principles
 
-- Dark-first by default. Light mode is not the baseline visual identity.
-- Primary purple is deep, grounded, and functional. Use it for selected navigation, primary actions, focus accents, charts, and the product mark.
-- Surfaces are layered by luminance, not by heavy shadows. Prefer borders, subtle contrast, and small elevation shifts.
-- Components should feel shadcn-like in discipline: Tailwind semantic tokens, consistent radii, predictable states, and restrained styling.
-- Bento grouping is allowed when it clarifies tool choices or related work. Avoid identical decorative card grids.
-- Motion should be short and stateful: focus, save, loading, open/close. No page-load choreography.
-- Hover states on buttons, links, cards, and panels should not animate position or scale by default. Prefer color, border, ring, underline, or subtle background changes. Avoid `hover:-translate-*`, `hover:scale-*`, and card lift effects unless a specific interaction truly benefits from physical movement.
-- Typography is Inter, system fallback. Use weight and spacing before display-scale type.
+- A aparência começa pelo sistema (`prefers-color-scheme`) e o usuário pode trocar entre claro e escuro pelo botão no shell. A escolha fica em `localStorage` (`theme`) e vira `data-theme` no `<html>`; o `dark:` do Tailwind usa esse atributo.
+- O roxo da marca (systemPurple ajustado) é usado em ação primária, item ativo, foco e gráficos. Texto e ícone roxos usam `text-primary-text`; fundo roxo com texto branco usa `bg-primary`.
+- Fundos: `bg-background` (agrupado) com `bg-card` por cima. Campos e controles usam preenchimento `bg-secondary`, sem borda.
+- Vidro (`--glass-bg` + blur) só em barras de navegação flutuantes. Nunca atrás de texto de conteúdo.
+- Raios: 10 / 14 / 18 / 22 px (`rounded-sm/md/lg/xl`). Alvos de toque de pelo menos 44 px.
+- Movimento: curvas `--ease-spring` e `--ease-out`, durações 150 / 300 / 420 ms. Troca de rota com View Transitions, sheets sobem de baixo no celular, skeletons com brilho deslizante. Tudo respeita `prefers-reduced-motion`; blur respeita `prefers-reduced-transparency`.
+- Hover não move nem escala. O estado pressionado (`active:scale-[0.97]`) é a única exceção, como nos apps da Apple.
+- Tipografia: pilha `-apple-system, "SF Pro Text", "SF Pro Display", Inter`. A SF Pro vem do sistema da Apple; não hospedamos os arquivos (licença). Em Windows e Android cai no Inter.
 
 ## Color Strategy
 
-Use the shadcn preset values as semantic Tailwind colors. Do not hand-author a parallel color palette in component classes. The implementation should translate the preset into Tailwind v4 with `@theme inline`, then use utilities like `bg-background`, `text-foreground`, `bg-card`, `border-border`, `text-muted-foreground`, `bg-primary`, `text-primary-foreground`, and `ring-ring`.
+Use sempre os tokens semânticos de `apps/web/src/styles.scss` (`bg-background`, `bg-card`, `bg-secondary`, `text-muted-foreground`, `bg-primary`, `text-primary-text`, `text-destructive`, `bg-destructive-fill`, `text-success`, `text-warning`). Eles trocam sozinhos entre claro e escuro.
 
-Tailwind v4 theme mapping:
+Não use classes cruas de paleta (`zinc-*`, `purple-*`, `red-*`) em superfícies. Exceções: cores de categoria e marcadores de mapa, que usam par claro/escuro (`text-violet-700 dark:text-violet-300`).
 
-```css
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-destructive: var(--destructive);
-  --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
-  --color-chart-1: var(--chart-1);
-  --color-chart-2: var(--chart-2);
-  --color-chart-3: var(--chart-3);
-  --color-chart-4: var(--chart-4);
-  --color-chart-5: var(--chart-5);
-  --color-sidebar: var(--sidebar);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-ring: var(--sidebar-ring);
-}
-```
-
-Preset values:
-
-```css
-.dark {
-  --background: oklch(0.141 0.005 285.823);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.21 0.006 285.885);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.21 0.006 285.885);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.432 0.095 166.913);
-  --primary-foreground: oklch(0.979 0.021 166.113);
-  --secondary: oklch(0.274 0.006 286.033);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.274 0.006 286.033);
-  --muted-foreground: oklch(0.705 0.015 286.067);
-  --accent: oklch(0.274 0.006 286.033);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.552 0.016 285.938);
-  --chart-1: oklch(0.845 0.143 164.978);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.596 0.145 163.225);
-  --chart-4: oklch(0.508 0.118 165.612);
-  --chart-5: oklch(0.432 0.095 166.913);
-  --sidebar: oklch(0.21 0.006 285.885);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.696 0.17 162.48);
-  --sidebar-primary-foreground: oklch(0.262 0.051 172.552);
-  --sidebar-accent: oklch(0.274 0.006 286.033);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.552 0.016 285.938);
-}
-```
-
-Do not return to cream, sand, beige, or warm off-white app backgrounds. Warmth should come from copy, spacing, and small accent moments, not from a paper-like body color.
-
-Do not replace the semantic utilities with raw Tailwind palette classes for product surfaces. Prefer `bg-background`, `bg-card`, `bg-secondary`, `bg-muted`, `text-muted-foreground`, `border-border`, `border-input`, `ring-ring`, and chart tokens. Use raw Tailwind palette utilities only for temporary one-off debugging or when a token truly does not exist.
+Contraste mínimo de 4,5:1 para texto, nos dois temas. Fundo vermelho com texto branco usa `bg-destructive-fill`, não `bg-destructive`.
 
 ## Component Vocabulary
 
@@ -125,7 +47,7 @@ Navigation:
 Cards and panels:
 
 - Use `bg-card`, `text-card-foreground`, and `border-border`; shadows should be minimal on dark surfaces.
-- Radius should follow Tailwind/shadcn defaults (`rounded-md`, `rounded-lg` for larger panels). Avoid oversized rounded cards.
+- Radius: `rounded-xl` (22 px) em cards e painéis, `rounded-md` em controles.
 - No nested cards. Use section dividers, rows, or grouped fields instead.
 - Card hover should not lift, jump, or scale by default. Use border, background, or foreground emphasis for clickable cards.
 
@@ -150,11 +72,24 @@ States:
 
 ## Typography
 
-- Font: Inter from Google Fonts.
-- UI labels and buttons: 0.875rem to 0.95rem, 600-800 weight.
-- Page h1: 2rem to 2.75rem, compact line height, balanced wrapping.
-- Body copy: 0.95rem to 1rem, 1.5 line height.
-- No all-caps section scaffolding. Short labels can be sentence case or compact title case.
+Fonte: SF Pro do sistema, com Inter como reserva. Só estes estilos existem; não use tamanhos arbitrários (`text-[1.15rem]`).
+
+| Papel | Classe | Tamanho | Peso | Uso |
+|---|---|---|---|---|
+| Large title | `text-4xl` | 34 px (28 no celular) | bold | h1 da página |
+| Title 1 | `text-3xl` | 28 px | semibold | título de card grande, valor-herói |
+| Title 2 | `text-2xl` | 22 px | semibold | número de resumo, título de tela interna |
+| Title 3 | `text-xl` | 20 px | semibold | h2 de seção, título de modal |
+| Headline | `text-base` | 16 px | semibold | h3, título de painel ou card |
+| Body | `text-sm` | 14 px | regular; `font-medium` em nome de linha e rótulo | texto corrido, linhas |
+| Footnote | `text-footnote` | 13 px | regular/medium | descrições auxiliares |
+| Caption | `text-xs` | 12 px | regular/medium | hora, contagem, legenda |
+| Caption 2 | `text-caption` | 11 px | medium | tags pequenas, rótulo da tab bar |
+
+- Pesos permitidos: regular, `font-medium`, `font-semibold` e `font-bold` (só no large title). Valores em `<strong>` ficam semibold; use `tabular-nums` em dinheiro e contagens.
+- Três níveis de cor de texto, nos dois temas: `text-foreground` (principal), `text-muted-foreground` (secundário, descrições e rótulos) e `text-subtle` (terciário, só em `text-xs` e `text-caption`). Não há preto nem branco puro: o principal é `#1d1d1f` no claro e `#f5f5f7` no escuro.
+- Tracking apertado (-0,022em) só em `text-3xl` e `text-4xl`, definido no tema.
+- Sem caixa alta decorativa nem eyebrows repetidos.
 
 ## Iconography
 

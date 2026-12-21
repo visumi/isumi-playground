@@ -4,7 +4,7 @@ import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, computed, inject
 import { FormsModule } from "@angular/forms";
 import { Router } from "@angular/router";
 import { firstValueFrom } from "rxjs";
-import { LucideArrowRight, LucideConciergeBell, LucideDollarSign, LucideMinus, LucidePencil, LucidePlus, LucideFiles, LucideReceiptText, LucideSave, LucideScale, LucideTrash2, LucideUserPlus, LucideUserRound, LucideUsers, LucideX, LucideFrown } from "@lucide/angular";
+import { LucideArrowRight, LucideConciergeBell, LucideDollarSign, LucideMinus, LucidePencil, LucidePlus, LucideFiles, LucideReceiptText, LucideScale, LucideTrash2, LucideUserPlus, LucideUserRound, LucideUsers, LucideX, LucideFrown } from "@lucide/angular";
 import { ExpensesService } from "../../core/api/expenses.service";
 import { ExpenseItem, ExpenseItemSplit, ExpenseParticipant, ExpenseParticipantTotal, ExpenseRoomDetail, UpsertExpenseItemRequest } from "../../core/api/api.types";
 import { AuthService } from "../../core/auth/auth.service";
@@ -26,12 +26,12 @@ const MAX_SPLIT_UNITS = 99;
 @Component({
   selector: "isumi-expense-item-modal",
   standalone: true,
-  imports: [FormsModule, IsumiAvatarComponent, IsumiButtonComponent, IsumiInputDirective, IsumiSelectDirective, LucideDollarSign, LucideMinus, LucidePlus, LucideReceiptText, LucideSave, LucideUserRound, LucideX, IsumiTagComponent],
+  imports: [FormsModule, IsumiAvatarComponent, IsumiButtonComponent, IsumiInputDirective, IsumiSelectDirective, LucideDollarSign, LucideMinus, LucidePlus, LucideReceiptText, LucideUserRound, LucideX, IsumiTagComponent],
   template: `
     <form class="flex max-h-[calc(min(720px,calc(100dvh-32px))-40px)] min-h-0 flex-col gap-5 overflow-hidden max-sm:max-h-[calc(100dvh-112px)]" (ngSubmit)="submit()">
       <header class="flex items-start justify-between gap-4">
         <div class="min-w-0">
-          <h2 class="m-0 inline-flex items-center gap-2 text-[1.2rem] font-black">
+          <h2 class="m-0 inline-flex items-center gap-2 text-xl font-semibold">
             <span class="grid size-8 place-items-center rounded-md bg-primary/15 text-primary">
               <svg lucideReceiptText class="size-4" aria-hidden="true"></svg>
             </span>
@@ -48,7 +48,7 @@ const MAX_SPLIT_UNITS = 99;
       <div class="grid gap-4 rounded-lg bg-secondary/55 p-3.5">
         <div class="grid grid-cols-[minmax(0,1fr)_150px] gap-3 max-sm:grid-cols-1">
           <label class="grid gap-2">
-            <span class="inline-flex items-center gap-2 text-sm font-extrabold text-muted-foreground">
+            <span class="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground">
               <svg lucideReceiptText class="size-4" aria-hidden="true"></svg>
               Item
             </span>
@@ -64,7 +64,7 @@ const MAX_SPLIT_UNITS = 99;
             >
           </label>
           <label class="grid gap-2">
-            <span class="inline-flex items-center gap-2 text-sm font-extrabold text-muted-foreground">
+            <span class="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground">
               <svg lucideDollarSign class="size-4" aria-hidden="true"></svg>
               Valor
             </span>
@@ -85,7 +85,7 @@ const MAX_SPLIT_UNITS = 99;
         </div>
 
         <label class="grid gap-2">
-          <span class="inline-flex items-center gap-2 text-sm font-extrabold text-muted-foreground">
+          <span class="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground">
             <svg lucideUserRound class="size-4" aria-hidden="true"></svg>
             Quem pagou
           </span>
@@ -105,8 +105,8 @@ const MAX_SPLIT_UNITS = 99;
       <section class="grid min-h-0 gap-3 rounded-lg bg-secondary/55 p-3.5" aria-labelledby="split-title">
         <div class="flex items-end justify-between gap-3">
           <div>
-            <h3 id="split-title" class="m-0 text-sm font-extrabold text-muted-foreground">Partes de cada pessoa</h3>
-            <p class="m-0 mt-1 text-xs leading-5 text-muted-foreground">Use 0 para tirar alguem desta divisão.</p>
+            <h3 id="split-title" class="m-0 text-sm font-medium text-muted-foreground">Partes de cada pessoa</h3>
+            <p class="m-0 mt-1 text-xs leading-5 text-subtle">Use 0 para tirar alguem desta divisão.</p>
           </div>
           <isumi-tag tone="primary">
             {{ totalSplitUnits() }} parte(s)
@@ -121,7 +121,7 @@ const MAX_SPLIT_UNITS = 99;
                   <isumi-avatar size="md" [src]="participant.picture" [name]="participant.name" />
                   <div class="min-w-0">
                     <strong class="block truncate text-sm">{{ participant.name }}</strong>
-                    <span class="text-xs text-muted-foreground">{{ splitPercent(participant.id) }}% da divisão</span>
+                    <span class="text-xs text-subtle">{{ splitPercent(participant.id) }}% da divisão</span>
                   </div>
                 </div>
 
@@ -133,7 +133,7 @@ const MAX_SPLIT_UNITS = 99;
                   <input
                     isumiInput
                     size="sm"
-                    class="text-center font-mono font-bold"
+                    class="text-center font-mono font-semibold"
                     type="number"
                     min="0"
                     [max]="maxSplitUnits"
@@ -161,7 +161,6 @@ const MAX_SPLIT_UNITS = 99;
       <footer class="flex justify-end gap-2 max-sm:grid max-sm:grid-cols-1">
         <isumi-button mobileFull variant="secondary" type="button" [disabled]="modalRef.processing()" (click)="modalRef.close()">Cancelar</isumi-button>
         <isumi-button mobileFull type="submit" [disabled]="!canSubmit()" [loading]="modalRef.processing()">
-          <svg icon lucideSave class="size-4" aria-hidden="true"></svg>
           {{ data?.item ? "Salvar item" : "Adicionar item" }}
         </isumi-button>
       </footer>
@@ -267,7 +266,7 @@ export class ExpenseItemModalComponent {
           <div class="mb-3 grid size-10 place-items-center rounded-sm bg-destructive/15 text-destructive">
             <svg icon lucideTrash2 class="size-5" aria-hidden="true"></svg>
           </div>
-          <h2 class="m-0 text-[1.2rem] font-black">Excluir sala</h2>
+          <h2 class="m-0 text-xl font-semibold">Excluir sala</h2>
           <p class="m-0 mt-2 max-w-[52ch] text-sm leading-6 text-muted-foreground">
             Isto remove a sala "{{ data?.roomName || "esta sala" }}", seus itens, participantes e acertos. Esta ação não pode ser desfeita.
           </p>

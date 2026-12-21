@@ -77,7 +77,7 @@ describe("shared ui", () => {
 
     expect(button.disabled).toBeTrue();
     expect(button.classList).toContain("bg-secondary");
-    expect(button.classList).toContain("text-secondary-foreground");
+    expect(button.classList).toContain("text-primary-text");
     expect(button.classList).toContain("min-h-9");
     expect(button.classList).toContain("disabled:cursor-not-allowed");
     expect(button.classList).toContain("disabled:opacity-40");
@@ -99,7 +99,7 @@ describe("shared ui", () => {
 
     expect(iconButton.getAttribute("aria-label")).toBe("Sair");
     expect(iconButton.textContent?.trim()).toBe("");
-    expect(iconButton.classList).toContain("size-10");
+    expect(iconButton.classList).toContain("size-11");
     expect(iconButton.querySelector("[data-testid='logout-icon']")).not.toBeNull();
   });
 
@@ -108,7 +108,7 @@ describe("shared ui", () => {
     const button = buttons[3].nativeElement as HTMLButtonElement;
 
     expect(button.classList).toContain("bg-transparent");
-    expect(button.classList).toContain("enabled:hover:bg-red-700");
+    expect(button.classList).toContain("enabled:hover:bg-destructive-fill");
     expect(button.classList).toContain("enabled:hover:text-white");
   });
 
@@ -116,10 +116,9 @@ describe("shared ui", () => {
     const buttons = fixture.debugElement.queryAll(By.css("button"));
     const button = buttons[4].nativeElement as HTMLButtonElement;
 
-    expect(button.classList).toContain("bg-destructive");
+    expect(button.classList).toContain("bg-destructive-fill");
     expect(button.classList).toContain("text-white");
-    expect(button.classList).toContain("enabled:hover:bg-red-700");
-    expect(button.classList).toContain("enabled:hover:text-white");
+    expect(button.classList).toContain("enabled:hover:brightness-110");
   });
 
   it("distinguishes selected tabs with accessible state and a quiet active treatment", () => {
@@ -129,14 +128,13 @@ describe("shared ui", () => {
 
     expect(selectedTab.getAttribute("aria-selected")).toBe("true");
     expect(selectedTab.tabIndex).toBe(0);
-    expect(selectedTab.classList).toContain("bg-secondary/90");
-    expect(selectedTab.classList).toContain("after:opacity-70");
-    expect(selectedTab.className).toContain("transition-[background-color,color]");
-    expect(selectedTab.className).not.toContain("shadow-");
+    expect(selectedTab.classList).toContain("bg-card");
+    expect(selectedTab.className).toContain("transition-[background-color,color,box-shadow]");
+    expect(idleTab.className).not.toContain("shadow-");
     expect(idleTab.getAttribute("aria-selected")).toBe("false");
     expect(idleTab.tabIndex).toBe(-1);
     expect(idleTab.classList).toContain("bg-transparent");
-    expect(idleTab.classList).toContain("hover:bg-secondary/60");
+    expect(idleTab.classList).toContain("hover:text-foreground");
   });
 
   it("styles native inputs without removing their HTML attributes", () => {
@@ -145,8 +143,8 @@ describe("shared ui", () => {
 
     expect(input.maxLength).toBe(120);
     expect(input.autocomplete).toBe("off");
-    expect(input.classList).toContain("border-input");
-    expect(input.classList).toContain("focus-visible:ring-0");
+    expect(input.classList).toContain("border-transparent");
+    expect(input.classList).toContain("focus-visible:ring-4");
     expect(textarea.rows).toBe(4);
     expect(textarea.classList).toContain("resize-y");
   });
@@ -156,8 +154,8 @@ describe("shared ui", () => {
 
     expect(select.name).toBe("kind");
     expect(select.options.length).toBe(1);
-    expect(select.classList).toContain("border-input");
-    expect(select.classList).toContain("focus-visible:ring-0");
+    expect(select.classList).toContain("border-transparent");
+    expect(select.classList).toContain("focus-visible:ring-4");
   });
 
   it("projects custom empty state icons above the text", () => {
@@ -173,7 +171,6 @@ describe("shared ui", () => {
     expect(tag.querySelector("[data-testid='tag-icon']")).not.toBeNull();
     expect(tag.textContent).toContain("Junho 2026");
     expect(tag.classList).toContain("gap-1.5");
-    expect(tag.classList).toContain("uppercase");
     expect(tag.classList).toContain("[&_[icon]]:size-3.5");
   });
 
@@ -185,7 +182,7 @@ describe("shared ui", () => {
     expect(defaultTag.classList).toContain("px-2.5");
     expect(defaultTag.classList).toContain("[&_[icon]]:size-3.5");
     expect(smallTag.classList).toContain("px-2");
-    expect(smallTag.classList).toContain("text-[0.6875rem]");
+    expect(smallTag.classList).toContain("text-caption");
     expect(smallTag.classList).toContain("[&_[icon]]:size-3");
     expect(smallTag.textContent).toContain("Ativo");
   });

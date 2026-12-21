@@ -71,7 +71,7 @@ const MAP_CATEGORY_VISUALS: Record<TripPlaceCategory, {
     <div class="grid h-[min(660px,calc(100dvh-7rem))] min-h-0 grid-rows-[auto_minmax(0,1fr)] gap-3 overflow-hidden overscroll-contain max-sm:h-[calc(100dvh-5rem)]">
       <header class="flex shrink-0 items-start justify-between gap-4">
         <div class="min-w-0">
-          <h2 class="m-0 inline-flex items-center gap-2 text-[1.2rem] font-black">
+          <h2 class="m-0 inline-flex items-center gap-2 text-xl font-semibold">
             <span class="grid size-8 shrink-0 place-items-center rounded-md bg-primary/15 text-primary">
               <svg lucideMap class="size-4" aria-hidden="true"></svg>
             </span>
@@ -97,7 +97,7 @@ const MAP_CATEGORY_VISUALS: Record<TripPlaceCategory, {
         <aside class="grid min-h-0 overflow-hidden rounded-lg bg-secondary/55"
           [ngClass]="readOnly() ? 'grid-rows-[auto_minmax(0,1fr)]' : 'grid-rows-[auto_auto_minmax(0,1fr)] max-sm:grid-rows-[auto_auto]'">
           <div class="border-b border-border/70 px-4 py-3">
-            <strong class="inline-flex items-center gap-2 text-sm font-black">
+            <strong class="inline-flex items-center gap-2 text-sm font-semibold">
               <span class="grid size-8 shrink-0 place-items-center rounded-md bg-primary/15 text-primary">
                 <svg lucideMapPin class="size-4" aria-hidden="true"></svg>
               </span>
@@ -108,7 +108,7 @@ const MAP_CATEGORY_VISUALS: Record<TripPlaceCategory, {
           @if (!readOnly()) {
           <form class="grid gap-3 border-b border-border/70 px-4 py-3 max-sm:border-b-0" (submit)="submitAllocation($event)">
             <label class="grid gap-2">
-              <span class="inline-flex items-center gap-2 text-xs font-extrabold text-muted-foreground">
+              <span class="inline-flex items-center gap-2 text-xs font-medium text-subtle">
                 <svg lucideCalendarDays class="size-3.5" aria-hidden="true"></svg>
                 Enviar selecionados para o dia
               </span>
@@ -156,7 +156,7 @@ const MAP_CATEGORY_VISUALS: Record<TripPlaceCategory, {
                   </isumi-checkbox>
                   }
 
-                  <span class="mt-0.5 grid size-8 shrink-0 place-items-center rounded-sm text-xs font-black"
+                  <span class="mt-0.5 grid size-8 shrink-0 place-items-center rounded-sm text-xs font-medium"
                     [ngClass]="badgeClasses(entry)">
                     @if (entry.kind === "lodging") {
                     <svg lucideBedDouble class="size-4" aria-hidden="true"></svg>
@@ -173,8 +173,8 @@ const MAP_CATEGORY_VISUALS: Record<TripPlaceCategory, {
                     <div class="flex min-w-0 items-center">
                       <strong class="block break-words text-sm">{{ entry.name }}</strong>
                     </div>
-                    <span class="mt-1 flex min-w-0 items-start gap-1.5 break-words text-xs leading-5 text-muted-foreground">
-                      <svg lucideMapPin class="mt-0.5 size-3.5 shrink-0 text-foreground/45" aria-hidden="true"></svg>
+                    <span class="mt-1 flex min-w-0 items-start gap-1.5 break-words text-xs leading-5 text-subtle">
+                      <svg lucideMapPin class="mt-0.5 size-3.5 shrink-0 text-subtle" aria-hidden="true"></svg>
                       {{ entry.address }}
                     </span>
                   </div>
@@ -186,7 +186,7 @@ const MAP_CATEGORY_VISUALS: Record<TripPlaceCategory, {
             <div class="grid min-h-48 place-items-center px-4 text-center">
               <div>
                 <strong class="block text-sm">Nenhum ponto localizado</strong>
-                <p class="m-0 mt-1 max-w-[28ch] text-xs leading-5 text-muted-foreground">
+                <p class="m-0 mt-1 max-w-[28ch] text-xs leading-5 text-subtle">
                   Salve coordenadas nos lugares ou hospedagens para montar o mapa geral.
                 </p>
               </div>
@@ -305,12 +305,12 @@ export class TripGeneralMapModalComponent {
 
   private dayBadgeClasses(dayNumber: number): string {
     const classes = [
-      "bg-emerald-500/15 text-emerald-300",
-      "bg-sky-500/15 text-sky-300",
-      "bg-violet-500/15 text-violet-300",
-      "bg-amber-500/15 text-amber-300",
-      "bg-pink-500/15 text-pink-300",
-      "bg-cyan-500/15 text-cyan-300"
+      "bg-success/15 text-success",
+      "bg-sky-500/15 text-sky-700 dark:text-sky-300",
+      "bg-violet-500/15 text-violet-700 dark:text-violet-300",
+      "bg-warning/15 text-warning",
+      "bg-pink-500/15 text-pink-700 dark:text-pink-300",
+      "bg-cyan-500/15 text-cyan-700 dark:text-cyan-300"
     ];
     return classes[(dayNumber - 1) % classes.length];
   }

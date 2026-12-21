@@ -44,15 +44,15 @@ export class IsumiAvatarComponent {
 
   readonly avatarClasses = computed(() => {
     const sizes: Record<IsumiAvatarSize, string> = {
-      sm: "size-7 text-[0.7rem]",
+      sm: "size-7 text-caption",
       md: "size-8 text-xs",
       lg: "size-10 text-sm"
     };
 
     const tone = this.icon()
-      ? "bg-primary/10 text-primary ring-1 ring-primary"
-      : "bg-secondary text-secondary-foreground ring-1 ring-border";
+      ? "bg-card bg-[image:linear-gradient(rgb(154_63_208/0.15),rgb(154_63_208/0.15))] text-primary-text"
+      : "bg-card bg-[image:linear-gradient(var(--fill),var(--fill))] text-secondary-foreground ring-1 ring-border";
 
-    return `inline-grid shrink-0 place-items-center overflow-hidden rounded-full font-extrabold ${tone} ${sizes[this.size()]}`;
+    return `inline-grid shrink-0 place-items-center overflow-hidden rounded-full font-semibold ${tone} ${sizes[this.size()]}`;
   });
 }

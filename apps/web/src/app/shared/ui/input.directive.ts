@@ -3,11 +3,11 @@ import { splitClasses } from "./class-list";
 
 export type IsumiInputSize = "sm" | "md";
 
-const BASE_CLASSES = "w-full rounded-sm border border-input bg-zinc-950/50 text-foreground transition-colors placeholder:text-muted-foreground hover:border-ring/60 focus-visible:border-primary/70 focus-visible:outline-none focus-visible:ring-0 disabled:cursor-not-allowed disabled:opacity-60";
+const BASE_CLASSES = "w-full rounded-md border border-transparent bg-secondary text-foreground transition-[background-color,border-color,box-shadow] duration-150 placeholder:text-muted-foreground focus-visible:border-primary-text/60 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary-text/20 disabled:cursor-not-allowed disabled:opacity-60";
 
 const SIZE_CLASSES: Record<IsumiInputSize, string> = {
   sm: "min-h-9 px-3 py-2 text-sm",
-  md: "min-h-10 px-3 py-2"
+  md: "min-h-11 px-3.5 py-2"
 };
 
 @Directive({

@@ -1,12 +1,19 @@
 <!doctype html>
-<html lang="pt-BR" class="dark">
+<html lang="pt-BR">
   <head>
+    <script>
+      (function () {
+        var stored = localStorage.getItem("theme");
+        var dark = stored ? stored === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+      })();
+    </script>
     <meta charset="utf-8">
     <title>playground.</title>
     <base href="/">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="Um espaço pessoal para ferramentas práticas, experimentos e pequenos fluxos do dia a dia.">
-    <meta name="theme-color" content="#101917">
+    <meta name="theme-color" content="#f2f2f7">
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=20260910">
     <link rel="canonical" href="https://playground.isumi.com.br/">

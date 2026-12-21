@@ -126,7 +126,7 @@ type LeafletImport = typeof Leaflet | { default: typeof Leaflet };
       <div class="absolute inset-0 grid place-items-center bg-background/90 px-5 text-center">
         <div>
           <strong class="block text-sm">Nenhum ponto localizado</strong>
-          <p class="m-0 mt-1 max-w-[34ch] text-xs leading-5 text-muted-foreground">
+          <p class="m-0 mt-1 max-w-[34ch] text-xs leading-5 text-subtle">
             Salve coordenadas na hospedagem ou nos lugares deste dia para exibir pins no mapa.
           </p>
         </div>

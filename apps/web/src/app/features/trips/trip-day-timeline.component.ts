@@ -37,7 +37,7 @@ function dateOnlyValue(date: string): Date {
       <div class="flex items-center justify-between gap-3">
         <div>
           @if (focusedDay(); as currentDay) {
-          <span class="text-xs font-bold text-muted-foreground">Progresso da viagem</span>
+          <span class="text-xs font-medium text-subtle">Progresso da viagem</span>
           <strong class="mt-0.5 block text-sm">Dia {{ dayNumber(currentDay) }} de {{ days().length }}</strong>
           }
         </div>
@@ -102,19 +102,19 @@ function dateOnlyValue(date: string): Date {
                     [attr.aria-label]="dayNavigatorLabel(timelineDay)"
                     [disabled]="dayAnimating()"
                     (click)="dayFocused.emit(timelineDay.id)">
-                    <span class="relative z-10 grid size-8 place-items-center rounded-full border text-xs font-black tabular-nums transition-[background-color,border-color,color] duration-200"
+                    <span class="relative z-10 grid size-8 place-items-center rounded-full border text-xs font-semibold tabular-nums transition-[background-color,border-color,color] duration-200"
                       [ngClass]="isFocusedDay(timelineDay) ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-card text-foreground'">
                       {{ dayNumber(timelineDay) }}
                     </span>
-                    <span class="mt-1 text-[0.6875rem] font-black leading-none"
+                    <span class="mt-1 text-caption font-medium leading-none"
                       [class.text-foreground]="isFocusedDay(timelineDay)">
                       Dia {{ dayNumber(timelineDay) }}
                     </span>
-                    <span class="max-w-full truncate text-[0.6875rem] font-bold leading-4 opacity-80">
+                    <span class="max-w-full truncate text-caption font-medium leading-4 opacity-80">
                       {{ formatDateOnly(timelineDay.date) }}
                     </span>
                     @if (isFocusedDay(timelineDay) || dayStopCount(timelineDay) > 0) {
-                    <span class="max-w-full truncate rounded-full px-2 py-0.5 text-[0.625rem] font-black leading-4"
+                    <span class="max-w-full truncate rounded-full px-2 py-0.5 text-caption font-medium leading-4"
                       [ngClass]="isFocusedDay(timelineDay) ? 'bg-primary/15 text-primary' : 'bg-secondary/70 text-muted-foreground'">
                       {{ dayStopLabel(timelineDay) }}
                     </span>

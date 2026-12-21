@@ -16,7 +16,7 @@ export interface IsumiBreadcrumbItem {
   },
   template: `
     <nav aria-label="Breadcrumb" class="overflow-x-auto">
-      <ol class="flex min-w-0 items-center gap-1 whitespace-nowrap text-sm font-extrabold text-muted-foreground">
+      <ol class="flex min-w-0 items-center gap-1 whitespace-nowrap text-sm font-medium text-muted-foreground">
         @for (item of items(); track item.label; let last = $last) {
           <li class="flex min-w-0 items-center gap-1">
             @if (item.link && !last) {
@@ -37,7 +37,7 @@ export interface IsumiBreadcrumbItem {
             }
 
             @if (!last) {
-              <svg lucideChevronRight class="size-4 shrink-0 text-muted-foreground/70" aria-hidden="true"></svg>
+              <svg lucideChevronRight class="size-4 shrink-0 text-subtle" aria-hidden="true"></svg>
             }
           </li>
         }
