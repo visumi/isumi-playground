@@ -13,7 +13,6 @@ import {
   MonthlyExpenseMonth,
   MonthlyExpensePendingItem,
   UpdateMonthlyExpenseMonthRequest,
-  UpsertMonthlyExpenseCatalogItemRequest,
   UpsertMonthlyExpenseItemRequest
 } from "./api.types";
 
@@ -58,24 +57,8 @@ export class MonthlyExpensesService {
     return this.http.get<MonthlyExpenseCatalogItem[]>(`${this.baseUrl}/categories`);
   }
 
-  createCategory(payload: UpsertMonthlyExpenseCatalogItemRequest): Observable<MonthlyExpenseCatalogItem[]> {
-    return this.http.post<MonthlyExpenseCatalogItem[]>(`${this.baseUrl}/categories`, payload);
-  }
-
-  updateCategory(categoryId: string, payload: UpsertMonthlyExpenseCatalogItemRequest): Observable<MonthlyExpenseCatalogItem[]> {
-    return this.http.patch<MonthlyExpenseCatalogItem[]>(`${this.baseUrl}/categories/${categoryId}`, payload);
-  }
-
   listPaymentMethods(): Observable<MonthlyExpenseCatalogItem[]> {
     return this.http.get<MonthlyExpenseCatalogItem[]>(`${this.baseUrl}/payment-methods`);
-  }
-
-  createPaymentMethod(payload: UpsertMonthlyExpenseCatalogItemRequest): Observable<MonthlyExpenseCatalogItem[]> {
-    return this.http.post<MonthlyExpenseCatalogItem[]>(`${this.baseUrl}/payment-methods`, payload);
-  }
-
-  updatePaymentMethod(methodId: string, payload: UpsertMonthlyExpenseCatalogItemRequest): Observable<MonthlyExpenseCatalogItem[]> {
-    return this.http.patch<MonthlyExpenseCatalogItem[]>(`${this.baseUrl}/payment-methods/${methodId}`, payload);
   }
 
   createItem(monthId: string, payload: UpsertMonthlyExpenseItemRequest): Observable<MonthlyExpenseDetail> {

@@ -1,42 +1,28 @@
 import { ChangeDetectionStrategy, Component, ElementRef, OnInit, afterNextRender, computed, inject, signal, viewChild } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import {
-  LucideArchive,
   LucideBlocks,
-  LucideBrushCleaning,
-  LucideCalendars,
+  LucideBrickWall,
+  LucideCircleDollarSign,
   LucideCopy,
-  LucideCreditCard,
-  LucideDollarSign,
-  LucideFlag,
+  LucideGoal,
   LucideKeyRound,
   LucideLink,
-  LucidePalette,
+  LucideMinus,
+  LucidePiggyBank,
   LucidePlus,
   LucideReceiptText,
   LucideRefreshCw,
-  LucideSettings2,
-  LucideTags,
   LucideTrash2,
-  LucideX
+  LucideX,
+  type LucideIconInput
 } from "@lucide/angular";
 import { finalize } from "rxjs";
 import { MonthlyExpensesService } from "../../core/api/monthly-expenses.service";
 import { MonthlyExpenseCatalogItem, MonthlyExpenseIngestTokenStatus, MonthlyExpenseItem, MonthlyExpenseType, UpsertMonthlyExpenseItemRequest } from "../../core/api/api.types";
-import { IsumiButtonComponent, IsumiClipboardService, IsumiInputDirective, IsumiSelectDirective, IsumiTabComponent, IsumiTagComponent, IsumiTagTone, IsumiToastService, injectIsumiModalData, injectIsumiModalRef } from "../../shared/ui";
-import { formatMoneyInput, normalizeDecimalInput, parseMoneyCents } from "../../shared/utils/money";
-
-export type CatalogKind = "category" | "payment";
-
-export interface MonthlyExpenseCatalogModalData {
-  categories: () => MonthlyExpenseCatalogItem[];
-  activeCategories: () => MonthlyExpenseCatalogItem[];
-  paymentMethods: () => MonthlyExpenseCatalogItem[];
-  activePaymentMethods: () => MonthlyExpenseCatalogItem[];
-  initialKind: CatalogKind;
-  archiveCatalog: (kind: CatalogKind, item: MonthlyExpenseCatalogItem) => void;
-  reloadActiveDetail: () => void;
-}
+import { IsumiButtonComponent, IsumiChoiceOption, IsumiChoiceChipsComponent, IsumiChoiceSelectComponent, IsumiClipboardService, IsumiInputDirective, IsumiTagComponent, IsumiTagTone, IsumiToastService, injectIsumiModalData, injectIsumiModalRef } from "../../shared/ui";
+import { maskMoney, parseMoneyCents } from "../../shared/utils/money";
+import { categoryIcon, paymentIcon, PAYMENT_LOGOS } from "./catalog-icons";
 
 export interface MonthlyExpenseItemModalData {
   item?: MonthlyExpenseItem;
@@ -96,215 +82,6 @@ export const CATALOG_PALETTE: CatalogPaletteOption[] = [
   { tone: "pink", label: "Pink", color: "#ec4899", swatchClass: "bg-pink-500" },
   { tone: "cyan", label: "Ciano", color: "#06b6d4", swatchClass: "bg-cyan-500" }
 ];
-
-@Component({
-  selector: "isumi-monthly-expense-catalog-modal",
-  standalone: true,
-  imports: [
-    FormsModule,
-    IsumiButtonComponent,
-    IsumiInputDirective,
-    IsumiTabComponent,
-    IsumiTagComponent,
-    LucideArchive,
-    LucideCreditCard,
-    LucidePalette,
-    LucidePlus,
-    LucideSettings2,
-    LucideTags,
-    LucideX
-  ],
-  template: `
-    <div class="flex max-h-[calc(min(720px,calc(100dvh-32px))-40px)] min-h-0 flex-col gap-6 overflow-hidden max-sm:max-h-[calc(100dvh-112px)] max-sm:gap-5">
-      <header class="flex items-start justify-between gap-4">
-        <div class="min-w-0">
-          <h2 class="m-0 inline-flex items-center gap-2 text-xl font-semibold">
-            <span class="grid size-8 place-items-center rounded-md bg-primary/15 text-primary">
-              <svg lucideSettings2 class="size-4" aria-hidden="true"></svg>
-            </span>
-            Categorias e pagamentos
-          </h2>
-          <p class="m-0 mt-1.5 max-w-[34rem] text-sm leading-5 text-muted-foreground">Dê cor e nome aos atalhos que aparecem nos novos gastos.</p>
-        </div>
-        <isumi-button class="max-sm:hidden" variant="ghost" size="sm" iconOnly ariaLabel="Fechar modal" (click)="modalRef.close()">
-          <svg icon lucideX class="size-4" aria-hidden="true"></svg>
-          Fechar
-        </isumi-button>
-      </header>
-
-      <form class="grid gap-4 rounded-lg border border-border/70 bg-background/45 p-4 max-sm:p-3.5" (ngSubmit)="saveCatalogItem()">
-        <div class="grid gap-3">
-          <div class="grid gap-1.5" role="group" aria-labelledby="catalog-kind-label">
-            <span id="catalog-kind-label" class="min-h-5 text-xs font-medium leading-5 text-subtle">Tipo do cadastro</span>
-            <div class="grid grid-cols-2 items-center gap-0.5 rounded-md bg-secondary p-0.5" role="tablist" aria-label="Tipo de cadastro">
-              <isumi-tab fullWidth [selected]="catalogKind() === 'category'" (click)="setCatalogKind('category')">
-                <span class="inline-flex items-center gap-2">
-                  <svg icon lucideTags class="size-4" aria-hidden="true"></svg>
-                  Categoria
-                </span>
-              </isumi-tab>
-              <isumi-tab fullWidth [selected]="catalogKind() === 'payment'" (click)="setCatalogKind('payment')">
-                <span class="inline-flex items-center gap-2">
-                  <svg icon lucideCreditCard class="size-4" aria-hidden="true"></svg>
-                  Pagamento
-                </span>
-              </isumi-tab>
-            </div>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-x-3 gap-y-3 max-sm:grid-cols-1">
-          <label class="grid gap-1.5">
-            <span class="text-xs font-medium text-subtle">Nome</span>
-            <input isumiInput name="catalogName" [ngModel]="catalogName()" (ngModelChange)="catalogName.set($event.slice(0, 80))" maxlength="80" required [placeholder]="catalogKind() === 'category' ? 'Mercado, casa, lazer...' : 'Banco, dinheiro, VR...'">
-          </label>
-          <div class="grid gap-1.5" role="radiogroup" aria-label="Escolher cor">
-            <span class="inline-flex items-center gap-1.5 text-xs font-medium text-subtle">
-              <svg lucidePalette class="size-3.5" aria-hidden="true"></svg>
-              Cor
-            </span>
-            <div class="grid grid-cols-10 gap-2 max-sm:grid-cols-5">
-              @for (option of catalogPalette; track option.color) {
-                <button
-                  type="button"
-                  [class]="paletteOptionClasses(option)"
-                  [attr.aria-label]="option.label"
-                  [attr.aria-pressed]="catalogColor() === option.color"
-                  (click)="selectCatalogColor(option)"
-                >
-                  <span class="sr-only">{{ option.label }}</span>
-                </button>
-              }
-            </div>
-          </div>
-          <isumi-button class="sm:col-span-2" fullWidth type="submit" size="md" [loading]="saving()">
-            <svg icon lucidePlus class="size-4" aria-hidden="true"></svg>
-            Criar
-          </isumi-button>
-        </div>
-      </form>
-
-      <div class="grid min-h-0 overflow-hidden">
-        @if (catalogKind() === 'category') {
-        <section class="grid min-h-0 grid-rows-[auto_minmax(0,1fr)] gap-2.5 rounded-lg bg-secondary/45 p-3">
-          <div class="flex items-center justify-between gap-3 px-1">
-            <h3 class="m-0 text-sm font-medium">Categorias</h3>
-            <isumi-tag tone="secondary">{{ (data?.activeCategories() || []).length }} ativas</isumi-tag>
-          </div>
-
-          <div class="grid min-h-0 content-start divide-y divide-border/60 overflow-y-auto overscroll-contain rounded-md bg-background/30 px-3">
-            @for (category of data?.categories() || []; track category.id) {
-              <div class="grid min-h-13 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 py-2" [class.opacity-45]="category.archived">
-                <span class="inline-flex min-w-0 items-center gap-2.5">
-                  <i class="size-2.5 shrink-0 rounded-full" [style.background]="category.color"></i>
-                  <strong class="truncate text-sm">{{ category.name }}</strong>
-                </span>
-                @if (!category.archived) {
-                  <isumi-button variant="ghost" size="sm" iconOnly ariaLabel="Arquivar categoria" (click)="data?.archiveCatalog('category', category)">
-                    <svg icon lucideArchive class="size-4" aria-hidden="true"></svg>
-                    Arquivar
-                  </isumi-button>
-                }
-              </div>
-            } @empty {
-              <div class="flex min-h-24 items-center px-1 text-sm leading-5 text-muted-foreground">
-                Comece com algo como Mercado, Casa ou Lazer.
-              </div>
-            }
-          </div>
-        </section>
-        } @else {
-        <section class="grid min-h-0 grid-rows-[auto_minmax(0,1fr)] gap-2.5 rounded-lg bg-secondary/45 p-3">
-          <div class="flex items-center justify-between gap-3 px-1">
-            <h3 class="m-0 text-sm font-medium">Pagamentos</h3>
-            <isumi-tag tone="secondary">{{ (data?.activePaymentMethods() || []).length }} ativos</isumi-tag>
-          </div>
-          <div class="grid min-h-0 content-start divide-y divide-border/60 overflow-y-auto overscroll-contain rounded-md bg-background/30 px-3">
-            @for (method of data?.paymentMethods() || []; track method.id) {
-            <div class="grid min-h-13 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 py-2" [class.opacity-45]="method.archived">
-              <span class="inline-flex min-w-0 items-center gap-2.5">
-                <i class="size-2.5 shrink-0 rounded-full" [style.background]="method.color"></i>
-                <strong class="truncate text-sm">{{ method.name }}</strong>
-              </span>
-              @if (!method.archived) {
-                <isumi-button variant="ghost" size="sm" iconOnly ariaLabel="Arquivar pagamento" (click)="data?.archiveCatalog('payment', method)">
-                  <svg icon lucideArchive class="size-4" aria-hidden="true"></svg>
-                  Arquivar
-                </isumi-button>
-              }
-            </div>
-          } @empty {
-            <div class="flex min-h-24 items-center px-1 text-sm leading-5 text-muted-foreground">
-              Adicione cartão, dinheiro ou conta principal.
-            </div>
-          }
-          </div>
-        </section>
-        }
-      </div>
-    </div>
-  `,
-  changeDetection: ChangeDetectionStrategy.OnPush
-})
-export class MonthlyExpenseCatalogModalComponent {
-  readonly data = injectIsumiModalData<MonthlyExpenseCatalogModalData>();
-  readonly modalRef = injectIsumiModalRef<MonthlyExpenseCatalogModalData, void>();
-  private readonly api = inject(MonthlyExpensesService);
-  private readonly toast = inject(IsumiToastService);
-
-  readonly catalogPalette = CATALOG_PALETTE;
-  readonly saving = signal(false);
-  readonly catalogKind = signal<CatalogKind>(this.data?.initialKind || "category");
-  readonly catalogName = signal("");
-  readonly catalogColor = signal(this.catalogKind() === "category" ? "#8b5cf6" : "#3b82f6");
-  readonly catalogKindLabel = computed(() => this.catalogKind() === "category" ? "Categoria" : "Pagamento");
-
-  setCatalogKind(kind: CatalogKind): void {
-    this.catalogKind.set(kind);
-    this.catalogColor.set(kind === "category" ? "#8b5cf6" : "#3b82f6");
-  }
-
-  selectCatalogColor(option: CatalogPaletteOption): void {
-    this.catalogColor.set(option.color);
-  }
-
-  paletteOptionClasses(option: CatalogPaletteOption): string {
-    const selected = this.catalogColor() === option.color
-      ? "ring-2 ring-primary ring-offset-2 ring-offset-background"
-      : "ring-1 ring-border hover:ring-border";
-
-    return `size-7 cursor-pointer justify-self-center rounded-full ${option.swatchClass} ${selected} transition-shadow duration-150 focus-visible:outline-none`;
-  }
-
-  saveCatalogItem(): void {
-    const kindLabel = this.catalogKindLabel().toLocaleLowerCase("pt-BR");
-    const payload = {
-      name: this.catalogName().trim(),
-      color: this.catalogColor()
-    };
-
-    if (!payload.name) {
-      this.toast.error("Informe um nome para o cadastro.", { id: "monthly-expense-catalog-invalid" });
-      return;
-    }
-
-    const request = this.catalogKind() === "category"
-      ? this.api.createCategory(payload)
-      : this.api.createPaymentMethod(payload);
-
-    this.saving.set(true);
-    request.pipe(
-      finalize(() => this.saving.set(false))
-    ).subscribe({
-      next: () => {
-        this.catalogName.set("");
-        this.toast.success(`${this.catalogKindLabel()} criado(a).`, { id: `monthly-expense-catalog-${kindLabel}-created` });
-        this.data?.reloadActiveDetail();
-      },
-      error: () => this.toast.error("Não foi possível salvar este cadastro.", { id: "monthly-expense-catalog-save-error" })
-    });
-  }
-}
 
 @Component({
   selector: "isumi-monthly-expense-shortcut-modal",
@@ -524,18 +301,16 @@ Body: {"merchant":"Mercado Exemplo","amount":"R$ 45,90"}`;
   imports: [
     FormsModule,
     IsumiButtonComponent,
-    IsumiInputDirective,
-    IsumiSelectDirective,
-    LucideCalendars,
-    LucideCreditCard,
-    LucideDollarSign,
-    LucideFlag,
+    IsumiChoiceChipsComponent,
+    IsumiChoiceSelectComponent,
+    LucideCircleDollarSign,
+    LucideMinus,
+    LucidePlus,
     LucideReceiptText,
-    LucideTags,
     LucideX
   ],
   template: `
-    <form class="flex max-h-[calc(min(720px,calc(100dvh-32px))-40px)] min-h-0 flex-col gap-5 overflow-hidden max-sm:max-h-[calc(100dvh-112px)]" (ngSubmit)="submit()">
+    <form class="flex max-h-[calc(min(720px,calc(100dvh-32px))-40px)] min-h-0 flex-col gap-4 overflow-hidden max-sm:max-h-[calc(100dvh-112px)]" (ngSubmit)="submit()">
       <header class="flex items-start justify-between gap-4">
         <div class="min-w-0">
           <h2 class="m-0 inline-flex items-center gap-2 text-xl font-semibold">
@@ -544,7 +319,7 @@ Body: {"merchant":"Mercado Exemplo","amount":"R$ 45,90"}`;
             </span>
             {{ data?.item ? "Editar gasto" : "Adicionar gasto" }}
           </h2>
-          <p class="m-0 mt-1 text-sm text-muted-foreground">Organize valor, categoria e pagamento antes de salvar no mês.</p>
+          <p class="m-0 mt-1 text-sm text-muted-foreground">Valor, categoria e pagamento deste gasto.</p>
         </div>
         <isumi-button class="max-sm:hidden" variant="ghost" size="sm" iconOnly ariaLabel="Fechar modal" (click)="modalRef.close()">
           <svg icon lucideX class="size-4" aria-hidden="true"></svg>
@@ -552,71 +327,50 @@ Body: {"merchant":"Mercado Exemplo","amount":"R$ 45,90"}`;
         </isumi-button>
       </header>
 
-      <div class="grid gap-4 rounded-lg bg-secondary/55 p-3.5">
-        <label class="grid gap-2">
-          <span class="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground">
-            <svg lucideReceiptText class="size-4" aria-hidden="true"></svg>
-            Descrição
+      <div class="grid min-h-0 flex-1 content-start gap-3 overflow-y-auto p-1.5">
+        <label class="relative isolate grid gap-1 overflow-hidden rounded-xl bg-secondary px-4 py-3.5 transition-shadow focus-within:ring-4 focus-within:ring-primary-text/20">
+          <svg lucideCircleDollarSign class="pointer-events-none absolute -bottom-6 -right-6 -z-10 size-28 text-emerald-200 dark:text-emerald-900" aria-hidden="true"></svg>
+          <span class="text-xs font-medium text-muted-foreground">Valor total</span>
+          <span class="flex items-baseline gap-2">
+            <span class="text-lg font-medium text-muted-foreground" aria-hidden="true">R$</span>
+            <input #amountInput class="min-w-0 flex-1 border-0 bg-transparent p-0 text-3xl font-semibold tabular-nums text-foreground outline-none placeholder:text-muted-foreground"
+              inputmode="numeric" name="itemTotal" [value]="itemTotal()" (input)="onTotalInput($event)" placeholder="0,00" required>
           </span>
-          <input #descriptionInput isumiInput name="itemDescription" [ngModel]="itemDescription()" (ngModelChange)="itemDescription.set($event.slice(0, 160))" maxlength="160" required placeholder="Mercado, aluguel, academia...">
         </label>
 
-        <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-3 max-sm:grid-cols-1">
-          <label class="grid gap-2">
-            <span class="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground">
-              <svg lucideTags class="size-4" aria-hidden="true"></svg>
-              Categoria
-            </span>
-            <select isumiSelect name="itemCategory" [ngModel]="itemCategoryId()" (ngModelChange)="itemCategoryId.set($event)" required>
-              @for (category of activeCategories(); track category.id) {
-                <option [value]="category.id">{{ category.name }}</option>
-              }
-            </select>
-          </label>
+        <label class="grid gap-1 rounded-lg bg-secondary px-3.5 py-2.5 transition-shadow focus-within:ring-4 focus-within:ring-primary-text/20">
+          <span class="text-xs font-medium text-muted-foreground">Descrição</span>
+          <input class="min-w-0 border-0 bg-transparent p-0 text-base font-semibold text-foreground outline-none placeholder:font-normal placeholder:text-muted-foreground"
+            name="itemDescription" [ngModel]="itemDescription()" (ngModelChange)="itemDescription.set($event.slice(0, 160))"
+            maxlength="160" required placeholder="Mercado, aluguel, academia...">
+        </label>
 
-          <label class="grid gap-2">
-            <span class="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground">
-              <svg lucideCreditCard class="size-4" aria-hidden="true"></svg>
-              Pagamento
-            </span>
-            <select isumiSelect name="itemPayment" [ngModel]="itemPaymentMethodId()" (ngModelChange)="itemPaymentMethodId.set($event)" required>
-              @for (method of activePaymentMethods(); track method.id) {
-                <option [value]="method.id">{{ method.name }}</option>
-              }
-            </select>
-          </label>
+        <div class="grid grid-cols-2 gap-3 max-sm:grid-cols-1">
+          <isumi-choice-select label="Categoria" [options]="categoryOptions()" [(value)]="itemCategoryId" />
+          <isumi-choice-select label="Pagamento" [options]="paymentOptions()" [(value)]="itemPaymentMethodId" />
         </div>
 
-        <div class="grid gap-3">
-          <div class="grid grid-cols-[minmax(0,1fr)_7rem] gap-3 sm:grid-cols-[minmax(0,1fr)_120px]">
-            <label class="grid gap-2">
-              <span class="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground">
-                <svg lucideDollarSign class="size-4" aria-hidden="true"></svg>
-                Valor total
-              </span>
-              <input isumiInput inputmode="decimal" name="itemTotal" [ngModel]="itemTotal()" (ngModelChange)="setItemTotal($event)" placeholder="0,00" required>
-            </label>
+        <div class="grid grid-cols-2 items-start gap-3 max-sm:grid-cols-1">
+        <isumi-choice-chips label="Tipo" [options]="typeOptions" [value]="itemType()" (valueChange)="setItemType($event)" />
 
-            <label class="grid gap-2">
-              <span class="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground">
-                <svg lucideCalendars class="size-4" aria-hidden="true"></svg>
-                Parcelas
-              </span>
-              <input isumiInput type="number" min="1" max="120" name="itemInstallments" [disabled]="!!data?.item" [ngModel]="itemInstallments()" (ngModelChange)="itemInstallments.set($event)">
-            </label>
+        <div class="grid gap-1.5">
+          <span class="px-1 text-xs font-medium text-muted-foreground">Parcelas</span>
+          <div class="flex items-center gap-3">
+            <div class="inline-flex items-center gap-1 rounded-lg bg-secondary p-1">
+              <isumi-button type="button" variant="ghost" size="sm" iconOnly ariaLabel="Menos uma parcela"
+                [disabled]="!!data?.item || itemInstallments() <= 1" (click)="adjustInstallments(-1)">
+                <svg icon lucideMinus class="size-4" aria-hidden="true"></svg>
+                Menos
+              </isumi-button>
+              <output class="min-w-10 text-center text-base font-semibold tabular-nums" aria-live="polite">{{ itemInstallments() }}x</output>
+              <isumi-button type="button" variant="ghost" size="sm" iconOnly ariaLabel="Mais uma parcela"
+                [disabled]="!!data?.item || itemInstallments() >= 120" (click)="adjustInstallments(1)">
+                <svg icon lucidePlus class="size-4" aria-hidden="true"></svg>
+                Mais
+              </isumi-button>
+            </div>
           </div>
-
-          <label class="grid gap-2">
-            <span class="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground">
-              <svg lucideFlag class="size-4" aria-hidden="true"></svg>
-              Tipo
-            </span>
-            <select isumiSelect name="itemType" [ngModel]="itemType()" (ngModelChange)="itemType.set($event)">
-              <option value="VARIAVEL">Variável</option>
-              <option value="FIXO">Fixo</option>
-              <option value="RESERVA">Reserva</option>
-            </select>
-          </label>
+        </div>
         </div>
       </div>
 
@@ -634,7 +388,14 @@ export class MonthlyExpenseItemModalComponent {
   readonly data = injectIsumiModalData<MonthlyExpenseItemModalData>();
   readonly modalRef = injectIsumiModalRef<MonthlyExpenseItemModalData, UpsertMonthlyExpenseItemRequest>();
   private readonly toast = inject(IsumiToastService);
-  private readonly descriptionInput = viewChild<ElementRef<HTMLInputElement>>("descriptionInput");
+  private readonly amountInput = viewChild<ElementRef<HTMLInputElement>>("amountInput");
+
+  // Mesmos ícones e cores dos cards de composição da tela (variável = indigo, fixo = rose, reserva = cyan).
+  readonly typeOptions: IsumiChoiceOption[] = [
+    { value: "VARIAVEL", label: "Variável", icon: LucideGoal, color: "#6366f1" },
+    { value: "FIXO", label: "Fixo", icon: LucideBrickWall, color: "#f43f5e" },
+    { value: "RESERVA", label: "Reserva", icon: LucidePiggyBank, color: "#06b6d4" }
+  ];
 
   readonly activeCategories = signal(this.data?.activeCategories || []);
   readonly activePaymentMethods = signal(this.data?.activePaymentMethods || []);
@@ -642,22 +403,50 @@ export class MonthlyExpenseItemModalComponent {
   readonly itemCategoryId = signal(this.data?.item?.categoryId || this.activeCategories()[0]?.id || "");
   readonly itemPaymentMethodId = signal(this.data?.item?.paymentMethodId || this.activePaymentMethods()[0]?.id || "");
   readonly itemTotal = signal(this.data?.item
-    ? formatMoneyInput(this.data.item.totalPurchaseCents)
+    ? maskMoney(String(this.data.item.totalPurchaseCents))
     : this.data?.initialTotalCents
-      ? formatMoneyInput(this.data.initialTotalCents)
+      ? maskMoney(String(this.data.initialTotalCents))
       : ""
   );
   readonly itemInstallments = signal(1);
   readonly itemType = signal<MonthlyExpenseType>(this.data?.item?.expenseType || "VARIAVEL");
 
+  readonly categoryOptions = computed<IsumiChoiceOption[]>(() => this.activeCategories().map((category) => ({
+    value: category.id,
+    label: category.name,
+    color: category.color,
+    icon: categoryIcon(category.id)
+  })));
+  readonly paymentOptions = computed<IsumiChoiceOption[]>(() => this.activePaymentMethods().map((method) => ({
+    value: method.id,
+    label: method.name,
+    color: method.color,
+    icon: paymentIcon(method.id),
+    logo: PAYMENT_LOGOS[method.id]
+  })));
+
   constructor() {
     afterNextRender(() => {
-      this.descriptionInput()?.nativeElement.focus();
+      this.amountInput()?.nativeElement.focus();
     });
   }
 
-  setItemTotal(value: string | number): void {
-    this.itemTotal.set(normalizeDecimalInput(value));
+  setItemType(value: string): void {
+    this.itemType.set(value as MonthlyExpenseType);
+  }
+
+  adjustInstallments(delta: number): void {
+    this.itemInstallments.update((current) => Math.min(120, Math.max(1, current + delta)));
+  }
+
+  // Máscara de moeda: os dígitos digitados entram pela direita, como em apps de banco (1 → 0,01; 12345 → 123,45).
+  onTotalInput(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const digits = input.value.replace(/\D/g, "").replace(/^0+/, "").slice(0, 11);
+    const masked = digits ? maskMoney(digits) : "";
+
+    this.itemTotal.set(masked);
+    input.value = masked;
   }
 
   submit(): void {

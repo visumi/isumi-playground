@@ -34,11 +34,9 @@ import {
 } from "./expense-rooms";
 import {
   approveMonthlyExpensePendingItem,
-  createMonthlyExpenseCategory,
   createMonthlyExpenseIngestToken,
   createMonthlyExpenseItem,
   createMonthlyExpenseMonth,
-  createMonthlyExpensePaymentMethod,
   createMonthlyExpensePendingFromShortcut,
   deleteMonthlyExpenseItem,
   dismissMonthlyExpensePendingItem,
@@ -52,11 +50,8 @@ import {
   listMonthlyExpensePaymentMethods,
   listMonthlyExpensePendingItems,
   revokeMonthlyExpenseIngestToken,
-  updateMonthlyExpenseCategory,
   updateMonthlyExpenseItem,
   updateMonthlyExpenseMonthSettings,
-  updateMonthlyExpensePaymentMethod,
-  type MonthlyExpenseCatalogInput,
   type MonthlyExpenseCsvImportInput,
   type MonthlyExpenseItemInput,
   type MonthlyExpenseMonthInput,
@@ -213,38 +208,12 @@ export async function handleRequest(request: Request, env: Env): Promise<Respons
       return json(await migrateMonthlyFixedExpensesToNextMonth(db, user.uid, monthlyExpenseFixedCarryOverMatch[1]), 200, corsHeaders);
     }
 
-    if (url.pathname === "/tools/monthly-expenses/categories") {
-      if (request.method === "GET") {
-        return json(await listMonthlyExpenseCategories(db, user.uid), 200, corsHeaders);
-      }
-
-      if (request.method === "POST") {
-        const payload = await readJson<MonthlyExpenseCatalogInput>(request);
-        return json(await createMonthlyExpenseCategory(db, user.uid, payload), 201, corsHeaders);
-      }
+    if (url.pathname === "/tools/monthly-expenses/categories" && request.method === "GET") {
+      return json(listMonthlyExpenseCategories(), 200, corsHeaders);
     }
 
-    const monthlyExpenseCategoryMatch = url.pathname.match(/^\/tools\/monthly-expenses\/categories\/([^/]+)$/);
-    if (monthlyExpenseCategoryMatch && request.method === "PATCH") {
-      const payload = await readJson<MonthlyExpenseCatalogInput>(request);
-      return json(await updateMonthlyExpenseCategory(db, user.uid, monthlyExpenseCategoryMatch[1], payload), 200, corsHeaders);
-    }
-
-    if (url.pathname === "/tools/monthly-expenses/payment-methods") {
-      if (request.method === "GET") {
-        return json(await listMonthlyExpensePaymentMethods(db, user.uid), 200, corsHeaders);
-      }
-
-      if (request.method === "POST") {
-        const payload = await readJson<MonthlyExpenseCatalogInput>(request);
-        return json(await createMonthlyExpensePaymentMethod(db, user.uid, payload), 201, corsHeaders);
-      }
-    }
-
-    const monthlyExpensePaymentMethodMatch = url.pathname.match(/^\/tools\/monthly-expenses\/payment-methods\/([^/]+)$/);
-    if (monthlyExpensePaymentMethodMatch && request.method === "PATCH") {
-      const payload = await readJson<MonthlyExpenseCatalogInput>(request);
-      return json(await updateMonthlyExpensePaymentMethod(db, user.uid, monthlyExpensePaymentMethodMatch[1], payload), 200, corsHeaders);
+    if (url.pathname === "/tools/monthly-expenses/payment-methods" && request.method === "GET") {
+      return json(listMonthlyExpensePaymentMethods(), 200, corsHeaders);
     }
 
     const monthlyExpenseItemMatch = url.pathname.match(/^\/tools\/monthly-expenses\/months\/([^/]+)\/items(?:\/([^/]+))?$/);

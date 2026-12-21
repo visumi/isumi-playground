@@ -37,3 +37,10 @@ export function formatMoneyInput(amountCents: number): string {
 export function formatBrl(amountCents: number): string {
   return brlFormatter.format(amountCents / 100);
 }
+
+/** Formata uma string de dígitos (centavos) como "1.234,56" para campos com máscara de moeda. */
+export function maskMoney(centsDigits: string): string {
+  const cents = centsDigits.padStart(3, "0");
+  const whole = cents.slice(0, -2).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  return `${whole},${cents.slice(-2)}`;
+}

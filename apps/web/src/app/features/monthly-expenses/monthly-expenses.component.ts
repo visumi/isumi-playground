@@ -17,9 +17,9 @@ import {
   LucidePlus,
   LucideReceiptText,
   LucideSearch,
-  LucideSettings2,
   LucideTrash2,
   LucideCalendarRange,
+  LucideDynamicIcon,
   LucideUpload,
   LucideBrickWall,
   LucideDollarSign,
@@ -32,13 +32,14 @@ import {
   LucideSave
 } from "@lucide/angular";
 import { MonthlyExpensesService } from "../../core/api/monthly-expenses.service";
-import { MonthlyExpenseCatalogItem, MonthlyExpenseDetail, MonthlyExpenseItem, MonthlyExpenseMonth, MonthlyExpensePendingItem, MonthlyExpenseType, UpsertMonthlyExpenseItemRequest } from "../../core/api/api.types";
+import { MonthlyExpenseDetail, MonthlyExpenseItem, MonthlyExpenseMonth, MonthlyExpensePendingItem, MonthlyExpenseType, UpsertMonthlyExpenseItemRequest } from "../../core/api/api.types";
 import { IsumiButtonComponent, IsumiDownloadService, IsumiEmptyStateComponent, IsumiFilterChipComponent, IsumiInputDirective, IsumiModalService, IsumiSelectDirective, IsumiTabComponent, IsumiTagComponent, IsumiTagTone, IsumiToastService, IsumiTooltipComponent } from "../../shared/ui";
 import { IsumiPageHeaderComponent } from "../../shared/ui/page-header.component";
 import { formatBrl, formatMoneyInput, normalizeDecimalInput, parseMoneyCents } from "../../shared/utils/money";
 import { environment } from "../../../environments/environment";
 import { finalize, firstValueFrom } from "rxjs";
 
+import { categoryIcon, paymentIcon, paymentTone, PAYMENT_LOGOS } from "./catalog-icons";
 import { groupByDay } from "./group-by-day";
 import { installmentsInProgress } from "./installments-in-progress";
 import {
@@ -46,11 +47,8 @@ import {
   MONTH_NAMES,
   TYPE_LABELS,
   TYPE_TAG_TONES,
-  MonthlyExpenseCatalogModalComponent,
   MonthlyExpenseItemModalComponent,
   MonthlyExpenseShortcutModalComponent,
-  type CatalogKind,
-  type MonthlyExpenseCatalogModalData,
   type MonthlyExpenseItemModalData,
   type MonthlyExpenseShortcutModalData
 } from "./monthly-expense-modals";
@@ -112,7 +110,7 @@ interface MonthlyExpenseInsight {
     LucideBrickWall,
     LucideDollarSign,
     LucideSearch,
-    LucideSettings2,
+    LucideDynamicIcon,
     LucideTrash2,
     LucideUpload,
     LucideBlocks,
@@ -143,6 +141,11 @@ export class MonthlyExpensesComponent implements OnInit {
   readonly loading = signal(false);
   readonly loadingPending = signal(false);
   readonly saving = signal(false);
+  readonly categoryIcon = categoryIcon;
+  readonly paymentIcon = paymentIcon;
+  readonly paymentTone = paymentTone;
+  readonly paymentLogos = PAYMENT_LOGOS;
+  readonly failedLogos = signal<ReadonlySet<string>>(new Set());
   readonly showBackToTop = signal(false);
   readonly selectedYear = signal(new Date().getFullYear());
   readonly selectedMonth = signal(new Date().getMonth() + 1);
@@ -166,7 +169,7 @@ export class MonthlyExpensesComponent implements OnInit {
   readonly activeInsightId = signal<string | null>(null);
   readonly chartRadius = CATEGORY_CHART_RADIUS;
   readonly shortcutEndpointUrl = `${environment.apiBaseUrl}/tools/monthly-expenses/apple-pay/pending`;
-  private mobileSwipeStart: { itemId: string; pointerId: number; x: number; y: number; lockedAxis: "x" | "y" | null } | null = null;
+  private mobileSwipeStart: { itemId: string; pointerId: number; x: number; y: number; originOffset: number; lockedAxis: "x" | "y" | null } | null = null;
 
   readonly activeMonth = computed(() =>
     this.months().find((month) => month.year === this.selectedYear() && month.month === this.selectedMonth()) || null
@@ -349,13 +352,6 @@ export class MonthlyExpensesComponent implements OnInit {
       return;
     }
 
-    if (this.activeCategories().length === 0 || this.activePaymentMethods().length === 0) {
-      this.toast.error("Crie uma categoria e um pagamento antes de adicionar gastos.", {
-        id: "monthly-expense-shortcut-catalog-required"
-      });
-      return;
-    }
-
     this.openExpenseModal();
   }
 
@@ -490,36 +486,6 @@ export class MonthlyExpensesComponent implements OnInit {
         );
       },
       error: () => this.toast.error("Não foi possível migrar os gastos fixos.", { id: "monthly-expense-fixed-migration-error" })
-    });
-  }
-
-  openCatalogModal(kind: CatalogKind = "category"): void {
-    this.modal.open<MonthlyExpenseCatalogModalComponent, MonthlyExpenseCatalogModalData, void>(MonthlyExpenseCatalogModalComponent, {
-      data: {
-        categories: this.categories,
-        activeCategories: this.activeCategories,
-        paymentMethods: this.paymentMethods,
-        activePaymentMethods: this.activePaymentMethods,
-        initialKind: kind,
-        archiveCatalog: (catalogKind, item) => this.archiveCatalog(catalogKind, item),
-        reloadActiveDetail: () => this.reloadActiveDetail()
-      },
-      ariaLabel: "Categorias e pagamentos",
-      panelClass: "w-[min(100%,860px)]"
-    });
-  }
-
-  archiveCatalog(kind: CatalogKind, item: MonthlyExpenseCatalogItem): void {
-    const request = kind === "category"
-      ? this.api.updateCategory(item.id, { name: item.name, color: item.color, archived: true })
-      : this.api.updatePaymentMethod(item.id, { name: item.name, color: item.color, archived: true });
-
-    this.saving.set(true);
-    request.pipe(
-      finalize(() => this.saving.set(false))
-    ).subscribe({
-      next: () => this.reloadActiveDetail(),
-      error: () => this.toast.error("Não foi possível arquivar este cadastro.", { id: "monthly-expense-catalog-archive-error" })
     });
   }
 
@@ -673,20 +639,20 @@ export class MonthlyExpensesComponent implements OnInit {
       return;
     }
 
-    this.mobileSwipeStart = {
-      itemId,
-      pointerId: event.pointerId,
-      x: event.clientX,
-      y: event.clientY,
-      lockedAxis: null
-    };
-
     if (this.mobileSwipeItemId() !== itemId) {
       this.mobileSwipeItemId.set(itemId);
       this.mobileSwipeOffset.set(0);
     }
 
-    (event.currentTarget as HTMLElement | null)?.setPointerCapture?.(event.pointerId);
+    // Parte da posição atual da linha, para um item já aberto não "pular" ao começar a arrastar.
+    this.mobileSwipeStart = {
+      itemId,
+      pointerId: event.pointerId,
+      x: event.clientX,
+      y: event.clientY,
+      originOffset: this.mobileSwipeOffset(),
+      lockedAxis: null
+    };
   }
 
   moveMobileExpenseSwipe(event: PointerEvent, itemId: string): void {
@@ -704,6 +670,11 @@ export class MonthlyExpensesComponent implements OnInit {
       }
 
       gesture.lockedAxis = Math.abs(deltaX) > Math.abs(deltaY) ? "x" : "y";
+
+      if (gesture.lockedAxis === "x") {
+        // Captura só ao confirmar o gesto horizontal, para o toque simples nos botões não ser redirecionado.
+        (event.currentTarget as HTMLElement | null)?.setPointerCapture?.(event.pointerId);
+      }
     }
 
     if (gesture.lockedAxis !== "x") {
@@ -711,7 +682,7 @@ export class MonthlyExpensesComponent implements OnInit {
     }
 
     event.preventDefault();
-    this.mobileSwipeOffset.set(Math.max(-MOBILE_SWIPE_LIMIT_PX, Math.min(MOBILE_SWIPE_LIMIT_PX, deltaX)));
+    this.mobileSwipeOffset.set(Math.max(-MOBILE_SWIPE_LIMIT_PX, Math.min(MOBILE_SWIPE_LIMIT_PX, gesture.originOffset + deltaX)));
   }
 
   endMobileExpenseSwipe(event: PointerEvent, itemId: string): void {
@@ -721,7 +692,10 @@ export class MonthlyExpensesComponent implements OnInit {
     }
 
     const offset = this.mobileSwipeOffset();
-    if (offset <= -MOBILE_SWIPE_THRESHOLD_PX) {
+    if (gesture.lockedAxis !== "x") {
+      // Toque ou rolagem vertical: fecha uma linha aberta em vez de manter o estado anterior.
+      this.closeMobileExpenseAction();
+    } else if (offset <= -MOBILE_SWIPE_THRESHOLD_PX) {
       this.mobileSwipeOffset.set(-MOBILE_SWIPE_LIMIT_PX);
     } else if (offset >= MOBILE_SWIPE_THRESHOLD_PX) {
       this.mobileSwipeOffset.set(MOBILE_SWIPE_LIMIT_PX);
@@ -846,9 +820,12 @@ export class MonthlyExpensesComponent implements OnInit {
     return CATALOG_PALETTE.find((option) => option.tone === this.typeTagTone(type))?.color ?? CATEGORY_OTHER_COLOR;
   }
 
+  markLogoFailed(id: string): void {
+    this.failedLogos.update((failed) => new Set(failed).add(id));
+  }
+
   catalogColor(color: string): string {
-    const normalized = color.trim().toLowerCase();
-    return CATALOG_PALETTE.find((option) => option.color === normalized)?.color ?? CATALOG_PALETTE[0].color;
+    return /^#[0-9a-f]{6}$/i.test(color.trim()) ? color.trim() : CATALOG_PALETTE[0].color;
   }
 
   tagTone(color: string): IsumiTagTone {

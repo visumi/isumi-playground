@@ -14,25 +14,37 @@ export interface MonthlyExpenseMonthRow {
   updated_at: string;
 }
 
-interface MonthlyExpenseCategoryRow {
+interface MonthlyExpenseCatalogEntry {
   id: string;
-  user_id: string;
   name: string;
   color: string;
-  archived_at: string | null;
-  created_at: string;
-  updated_at: string;
 }
 
-interface MonthlyExpensePaymentMethodRow {
-  id: string;
-  user_id: string;
-  name: string;
-  color: string;
-  archived_at: string | null;
-  created_at: string;
-  updated_at: string;
-}
+// Listas fixas: o id é o código gravado em monthly_expense_items.category_id/payment_method_id.
+export const MONTHLY_EXPENSE_CATEGORIES: readonly MonthlyExpenseCatalogEntry[] = [
+  { id: "moradia", name: "Moradia", color: "#6366f1" },
+  { id: "mercado", name: "Mercado", color: "#10b981" },
+  { id: "alimentacao", name: "Alimentação", color: "#f59e0b" },
+  { id: "transporte", name: "Transporte", color: "#3b82f6" },
+  { id: "saude", name: "Saúde", color: "#ef4444" },
+  { id: "educacao", name: "Educação", color: "#8b5cf6" },
+  { id: "lazer", name: "Lazer", color: "#ec4899" },
+  { id: "compras", name: "Compras", color: "#f43f5e" },
+  { id: "assinaturas", name: "Assinaturas", color: "#06b6d4" },
+  { id: "contas", name: "Contas e serviços", color: "#64748b" },
+  { id: "pets", name: "Pets", color: "#a855f7" },
+  { id: "viagem", name: "Viagem", color: "#0ea5e9" },
+  { id: "reserva", name: "Investimentos/Reserva", color: "#14b8a6" },
+  { id: "outros", name: "Outros", color: "#94a3b8" }
+];
+
+export const MONTHLY_EXPENSE_PAYMENT_METHODS: readonly MonthlyExpenseCatalogEntry[] = [
+  { id: "caixa", name: "Caixa", color: "#005ca9" },
+  { id: "picpay", name: "PicPay", color: "#21c25e" },
+  { id: "pix", name: "PIX", color: "#32bcad" },
+  { id: "voucher", name: "Voucher", color: "#f59e0b" },
+  { id: "outros", name: "Outros", color: "#94a3b8" }
+];
 
 interface MonthlyExpenseItemRow {
   id: string;
@@ -88,12 +100,6 @@ export interface MonthlyExpenseMonthInput {
 export interface MonthlyExpenseMonthSettingsInput {
   incomeCents?: number;
   variableLimitCents?: number;
-}
-
-export interface MonthlyExpenseCatalogInput {
-  name?: string;
-  color?: string;
-  archived?: boolean;
 }
 
 export interface MonthlyExpenseItemInput {
@@ -177,13 +183,9 @@ export async function getMonthlyExpenseMonthDetail(db: Client, userId: string, m
     throw new HttpError(404, "not_found");
   }
 
-  const [categories, paymentMethods, items] = await Promise.all([
-    listMonthlyExpenseCategories(db, userId),
-    listMonthlyExpensePaymentMethods(db, userId),
-    listMonthlyExpenseItems(db, userId, monthId)
-  ]);
+  const items = await listMonthlyExpenseItems(db, userId, monthId);
 
-  return buildMonthlyExpenseDetail(month, categories, paymentMethods, items);
+  return buildMonthlyExpenseDetail(month, listMonthlyExpenseCategories(), listMonthlyExpensePaymentMethods(), items);
 }
 
 export async function updateMonthlyExpenseMonthSettings(db: Client, userId: string, monthId: string, payload: MonthlyExpenseMonthSettingsInput) {
@@ -203,98 +205,12 @@ export async function updateMonthlyExpenseMonthSettings(db: Client, userId: stri
   return getMonthlyExpenseMonthDetail(db, userId, monthId);
 }
 
-export async function listMonthlyExpenseCategories(db: Client, userId: string) {
-  const result = await db.execute({
-    sql: `
-      SELECT id, user_id, name, color, archived_at, created_at, updated_at
-      FROM monthly_expense_categories
-      WHERE user_id = ?
-      ORDER BY archived_at IS NOT NULL, name COLLATE NOCASE
-    `,
-    args: [userId]
-  });
-
-  return (result.rows as unknown as MonthlyExpenseCategoryRow[]).map(mapMonthlyExpenseCategory);
+export function listMonthlyExpenseCategories() {
+  return MONTHLY_EXPENSE_CATEGORIES.map(mapMonthlyExpenseCatalogEntry);
 }
 
-export async function createMonthlyExpenseCategory(db: Client, userId: string, payload: MonthlyExpenseCatalogInput) {
-  const id = crypto.randomUUID();
-  await db.execute({
-    sql: `
-      INSERT INTO monthly_expense_categories (id, user_id, name, color, created_at, updated_at)
-      VALUES (?, ?, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
-    `,
-    args: [id, userId, sanitizeCatalogName(payload.name), sanitizeCatalogColor(payload.color)]
-  });
-
-  return listMonthlyExpenseCategories(db, userId);
-}
-
-export async function updateMonthlyExpenseCategory(db: Client, userId: string, categoryId: string, payload: MonthlyExpenseCatalogInput) {
-  await assertMonthlyExpenseCategory(db, userId, categoryId, { allowArchived: true });
-  await db.execute({
-    sql: `
-      UPDATE monthly_expense_categories
-      SET name = ?, color = ?, archived_at = ?, updated_at = CURRENT_TIMESTAMP
-      WHERE id = ? AND user_id = ?
-    `,
-    args: [
-      sanitizeCatalogName(payload.name),
-      sanitizeCatalogColor(payload.color),
-      payload.archived ? new Date().toISOString() : null,
-      categoryId,
-      userId
-    ]
-  });
-
-  return listMonthlyExpenseCategories(db, userId);
-}
-
-export async function listMonthlyExpensePaymentMethods(db: Client, userId: string) {
-  const result = await db.execute({
-    sql: `
-      SELECT id, user_id, name, color, archived_at, created_at, updated_at
-      FROM monthly_expense_payment_methods
-      WHERE user_id = ?
-      ORDER BY archived_at IS NOT NULL, name COLLATE NOCASE
-    `,
-    args: [userId]
-  });
-
-  return (result.rows as unknown as MonthlyExpensePaymentMethodRow[]).map(mapMonthlyExpensePaymentMethod);
-}
-
-export async function createMonthlyExpensePaymentMethod(db: Client, userId: string, payload: MonthlyExpenseCatalogInput) {
-  const id = crypto.randomUUID();
-  await db.execute({
-    sql: `
-      INSERT INTO monthly_expense_payment_methods (id, user_id, name, color, created_at, updated_at)
-      VALUES (?, ?, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
-    `,
-    args: [id, userId, sanitizeCatalogName(payload.name), sanitizeCatalogColor(payload.color)]
-  });
-
-  return listMonthlyExpensePaymentMethods(db, userId);
-}
-
-export async function updateMonthlyExpensePaymentMethod(db: Client, userId: string, methodId: string, payload: MonthlyExpenseCatalogInput) {
-  await assertMonthlyExpensePaymentMethod(db, userId, methodId, { allowArchived: true });
-  await db.execute({
-    sql: `
-      UPDATE monthly_expense_payment_methods
-      SET name = ?, color = ?, archived_at = ?, updated_at = CURRENT_TIMESTAMP
-      WHERE id = ? AND user_id = ?
-    `,
-    args: [
-      sanitizeCatalogName(payload.name),
-      sanitizeCatalogColor(payload.color),
-      payload.archived ? new Date().toISOString() : null,
-      methodId,
-      userId
-    ]
-  });
-
-  return listMonthlyExpensePaymentMethods(db, userId);
+export function listMonthlyExpensePaymentMethods() {
+  return MONTHLY_EXPENSE_PAYMENT_METHODS.map(mapMonthlyExpenseCatalogEntry);
 }
 
 export async function createMonthlyExpenseItem(db: Client, userId: string, monthId: string, payload: MonthlyExpenseItemInput) {
@@ -306,7 +222,7 @@ export async function createMonthlyExpenseItem(db: Client, userId: string, month
 
 async function prepareMonthlyExpenseItemInsertStatements(db: Client, userId: string, monthId: string, payload: MonthlyExpenseItemInput) {
   const month = await assertMonthlyExpenseMonth(db, userId, monthId);
-  const item = await sanitizeMonthlyExpenseItemInput(db, userId, payload);
+  const item = sanitizeMonthlyExpenseItemInput(payload);
   const installmentAmounts = splitInstallmentAmounts(item.totalPurchaseCents, item.installmentTotal);
   const groupId = crypto.randomUUID();
   const statements: InStatement[] = [];
@@ -343,7 +259,7 @@ export async function migrateMonthlyFixedExpensesToNextMonth(db: Client, userId:
 export async function updateMonthlyExpenseItem(db: Client, userId: string, monthId: string, itemId: string, payload: MonthlyExpenseItemInput) {
   await assertMonthlyExpenseMonth(db, userId, monthId);
   await assertMonthlyExpenseItem(db, userId, monthId, itemId);
-  const item = await sanitizeMonthlyExpenseItemInput(db, userId, { ...payload, installmentTotal: 1 });
+  const item = sanitizeMonthlyExpenseItemInput({ ...payload, installmentTotal: 1 });
 
   await db.execute({
     sql: `
@@ -394,11 +310,11 @@ export async function importMonthlyExpenseCsv(db: Client, userId: string, monthI
   const csv = typeof payload.csv === "string" ? payload.csv : "";
   assertMonthlyExpenseCsvImportLimits(csv);
   const rows = parseMonthlyExpenseCsv(csv);
-  const categories = await listMonthlyExpenseCategoryRows(db, userId);
-  const methods = await listMonthlyExpensePaymentMethodRows(db, userId);
+  const categories = MONTHLY_EXPENSE_CATEGORIES;
+  const methods = MONTHLY_EXPENSE_PAYMENT_METHODS;
   const items = await listMonthlyExpenseItems(db, userId, monthId);
-  const categoryByName = new Map(categories.filter((item) => !item.archived_at).map((item) => [normalizeCatalogKey(item.name), item]));
-  const methodByName = new Map(methods.filter((item) => !item.archived_at).map((item) => [normalizeCatalogKey(item.name), item]));
+  const categoryByName = new Map(categories.map((item) => [normalizeCatalogKey(item.name), item]));
+  const methodByName = new Map(methods.map((item) => [normalizeCatalogKey(item.name), item]));
   const existingKeys = new Set(items.map((item) => monthlyExpenseDuplicateKey({
     description: item.description,
     totalPurchaseCents: item.total_purchase_cents,
@@ -816,54 +732,14 @@ async function assertMonthlyExpenseMonth(db: Client, userId: string, monthId: st
   return month;
 }
 
-async function listMonthlyExpenseCategoryRows(db: Client, userId: string): Promise<MonthlyExpenseCategoryRow[]> {
-  const result = await db.execute({
-    sql: `
-      SELECT id, user_id, name, color, archived_at, created_at, updated_at
-      FROM monthly_expense_categories
-      WHERE user_id = ?
-      ORDER BY name COLLATE NOCASE
-    `,
-    args: [userId]
-  });
-
-  return result.rows as unknown as MonthlyExpenseCategoryRow[];
-}
-
-async function listMonthlyExpensePaymentMethodRows(db: Client, userId: string): Promise<MonthlyExpensePaymentMethodRow[]> {
-  const result = await db.execute({
-    sql: `
-      SELECT id, user_id, name, color, archived_at, created_at, updated_at
-      FROM monthly_expense_payment_methods
-      WHERE user_id = ?
-      ORDER BY name COLLATE NOCASE
-    `,
-    args: [userId]
-  });
-
-  return result.rows as unknown as MonthlyExpensePaymentMethodRow[];
-}
-
-async function assertMonthlyExpenseCategory(db: Client, userId: string, categoryId: string, options: { allowArchived?: boolean } = {}): Promise<void> {
-  const result = await db.execute({
-    sql: "SELECT archived_at FROM monthly_expense_categories WHERE id = ? AND user_id = ? LIMIT 1",
-    args: [categoryId, userId]
-  });
-  const row = result.rows[0] as { archived_at?: string | null } | undefined;
-
-  if (!row || (!options.allowArchived && row.archived_at)) {
+function assertMonthlyExpenseCategory(categoryId: string): void {
+  if (!MONTHLY_EXPENSE_CATEGORIES.some((item) => item.id === categoryId)) {
     throw new HttpError(400, "invalid_category");
   }
 }
 
-async function assertMonthlyExpensePaymentMethod(db: Client, userId: string, methodId: string, options: { allowArchived?: boolean } = {}): Promise<void> {
-  const result = await db.execute({
-    sql: "SELECT archived_at FROM monthly_expense_payment_methods WHERE id = ? AND user_id = ? LIMIT 1",
-    args: [methodId, userId]
-  });
-  const row = result.rows[0] as { archived_at?: string | null } | undefined;
-
-  if (!row || (!options.allowArchived && row.archived_at)) {
+function assertMonthlyExpensePaymentMethod(methodId: string): void {
+  if (!MONTHLY_EXPENSE_PAYMENT_METHODS.some((item) => item.id === methodId)) {
     throw new HttpError(400, "invalid_payment_method");
   }
 }
@@ -948,11 +824,11 @@ async function assertMonthlyExpenseItem(db: Client, userId: string, monthId: str
   }
 }
 
-async function sanitizeMonthlyExpenseItemInput(db: Client, userId: string, payload: MonthlyExpenseItemInput) {
+function sanitizeMonthlyExpenseItemInput(payload: MonthlyExpenseItemInput) {
   const categoryId = sanitizeRequiredId(payload.categoryId, "missing_category");
   const paymentMethodId = sanitizeRequiredId(payload.paymentMethodId, "missing_payment_method");
-  await assertMonthlyExpenseCategory(db, userId, categoryId);
-  await assertMonthlyExpensePaymentMethod(db, userId, paymentMethodId);
+  assertMonthlyExpenseCategory(categoryId);
+  assertMonthlyExpensePaymentMethod(paymentMethodId);
 
   return {
     description: sanitizeItemDescription(payload.description),
@@ -1025,8 +901,8 @@ function monthlyExpenseItemInsertStatement(
 
 function buildMonthlyExpenseDetail(
   month: MonthlyExpenseMonthRow,
-  categories: ReturnType<typeof mapMonthlyExpenseCategory>[],
-  paymentMethods: ReturnType<typeof mapMonthlyExpensePaymentMethod>[],
+  categories: ReturnType<typeof listMonthlyExpenseCategories>,
+  paymentMethods: ReturnType<typeof listMonthlyExpensePaymentMethods>,
   items: MonthlyExpenseItemRow[]
 ) {
   const categoryById = new Map(categories.map((item) => [item.id, item]));
@@ -1136,26 +1012,8 @@ function mapMonthlyExpenseMonth(row: MonthlyExpenseMonthRow) {
   };
 }
 
-function mapMonthlyExpenseCategory(row: MonthlyExpenseCategoryRow) {
-  return {
-    id: row.id,
-    name: row.name,
-    color: row.color,
-    archived: Boolean(row.archived_at),
-    createdAt: toUtcIsoTimestamp(row.created_at),
-    updatedAt: toUtcIsoTimestamp(row.updated_at)
-  };
-}
-
-function mapMonthlyExpensePaymentMethod(row: MonthlyExpensePaymentMethodRow) {
-  return {
-    id: row.id,
-    name: row.name,
-    color: row.color,
-    archived: Boolean(row.archived_at),
-    createdAt: toUtcIsoTimestamp(row.created_at),
-    updatedAt: toUtcIsoTimestamp(row.updated_at)
-  };
+function mapMonthlyExpenseCatalogEntry(entry: MonthlyExpenseCatalogEntry) {
+  return { id: entry.id, name: entry.name, color: entry.color, archived: false };
 }
 
 function mapMonthlyExpensePendingItem(row: MonthlyExpensePendingItemRow) {
@@ -1190,20 +1048,6 @@ function sanitizeNonNegativeCents(value: unknown, error: string): number {
   }
 
   return value;
-}
-
-function sanitizeCatalogName(value: unknown): string {
-  const name = typeof value === "string" ? value.trim() : "";
-  if (!name) {
-    throw new HttpError(400, "missing_name");
-  }
-
-  return name.slice(0, 80);
-}
-
-function sanitizeCatalogColor(value: unknown): string {
-  const color = typeof value === "string" ? value.trim() : "";
-  return /^#[0-9a-f]{6}$/i.test(color) ? color : "#9333ea";
 }
 
 function sanitizeInstallmentTotal(value: unknown): number {

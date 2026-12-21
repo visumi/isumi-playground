@@ -248,12 +248,6 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Ferramentas do mês">
-        <isumi-tooltip label="Categorias e pagamentos">
-          <isumi-button variant="secondary" iconOnly ariaLabel="Categorias e pagamentos" (click)="openCatalogModal()">
-            <svg icon lucideSettings2 class="size-4" aria-hidden="true"></svg>
-            Categorias e pagamentos
-          </isumi-button>
-        </isumi-tooltip>
         <isumi-tooltip label="Integração com atalhos">
           <isumi-button variant="secondary" iconOnly ariaLabel="Integração com atalhos" (click)="openShortcutModal()">
             <svg icon lucideBlocks class="size-4" aria-hidden="true"></svg>
@@ -362,9 +356,10 @@
     </isumi-empty-state>
     } @else {
     <ng-template #rowBody let-item>
-      <span class="grid size-10 shrink-0 place-items-center rounded-full text-sm font-semibold text-foreground"
-        [style.background-color]="catalogColor(item.categoryColor) + '33'" aria-hidden="true">
-        {{ item.description.charAt(0).toLocaleUpperCase("pt-BR") }}
+      <span class="grid size-10 shrink-0 place-items-center rounded-full"
+        [style.background-color]="catalogColor(item.categoryColor) + '33'"
+        [style.color]="catalogColor(item.categoryColor)" aria-hidden="true">
+        <svg [lucideIcon]="categoryIcon(item.categoryId)" class="size-5"></svg>
       </span>
       <div class="min-w-0">
         <div class="flex min-w-0 items-center gap-2">
@@ -377,7 +372,15 @@
           </span>
           }
         </div>
-        <span class="block truncate text-xs text-muted-foreground">{{ item.categoryName }} · {{ item.paymentMethodName }}</span>
+        <isumi-tag size="small" class="mt-0.5" [tone]="paymentTone(item.paymentMethodId)">
+          @if (paymentLogos[item.paymentMethodId] && !failedLogos().has(item.paymentMethodId)) {
+          <img icon [src]="paymentLogos[item.paymentMethodId]" alt="" class="object-contain"
+            (error)="markLogoFailed(item.paymentMethodId)">
+          } @else {
+          <svg icon [lucideIcon]="paymentIcon(item.paymentMethodId)" aria-hidden="true"></svg>
+          }
+          {{ item.paymentMethodName }}
+        </isumi-tag>
       </div>
       <div class="grid shrink-0 justify-items-end gap-1">
         <strong class="text-sm tabular-nums">{{ money(item.amountCents) }}</strong>
@@ -411,13 +414,9 @@
 
         <div class="hidden gap-1.5 max-sm:grid">
           @for (item of group.items; track item.id) {
-          <article class="relative isolate overflow-hidden rounded-lg bg-secondary"
-            (pointerdown)="$event.stopPropagation(); startMobileExpenseSwipe($event, item.id)"
-            (pointermove)="moveMobileExpenseSwipe($event, item.id)"
-            (pointerup)="endMobileExpenseSwipe($event, item.id)"
-            (pointercancel)="cancelMobileExpenseSwipe($event, item.id)">
+          <article class="relative isolate overflow-hidden rounded-lg bg-secondary">
             <div class="absolute inset-y-0 left-0 z-0 flex w-[88px] items-center justify-start bg-primary/95 px-3 opacity-0 transition-opacity duration-150 motion-reduce:transition-none"
-              [class.opacity-100]="mobileSwipeItemId() === item.id">
+              [class.opacity-100]="mobileSwipeItemId() === item.id && mobileSwipeOffset() > 0">
               <isumi-button variant="primary" size="sm" iconOnly ariaLabel="Editar gasto"
                 (click)="openExpenseModal(item); closeMobileExpenseAction()">
                 <svg icon lucidePencil class="size-4" aria-hidden="true"></svg>
@@ -425,7 +424,7 @@
               </isumi-button>
             </div>
             <div class="absolute inset-y-0 right-0 z-0 flex w-[88px] items-center justify-end bg-destructive-fill text-white px-3 opacity-0 transition-opacity duration-150 motion-reduce:transition-none"
-              [class.opacity-100]="mobileSwipeItemId() === item.id">
+              [class.opacity-100]="mobileSwipeItemId() === item.id && mobileSwipeOffset() < 0">
               <isumi-button variant="destructive" size="sm" iconOnly ariaLabel="Remover gasto" [loading]="saving()"
                 (click)="deleteExpenseItem(item); closeMobileExpenseAction()">
                 <svg icon lucideTrash2 class="size-4" aria-hidden="true"></svg>
@@ -434,8 +433,12 @@
             </div>
 
             <div
-              class="relative z-10 grid touch-pan-y grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 bg-secondary px-3 py-2.5 transition-transform duration-200 ease-out motion-reduce:transition-none"
-              [class.transition-none]="isMobileExpenseSwiping(item.id)" [style.transform]="mobileExpenseTransform(item.id)">
+              class="relative z-10 grid touch-pan-y grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 bg-card bg-[linear-gradient(var(--fill),var(--fill))] px-3 py-2.5 transition-transform duration-200 ease-out motion-reduce:transition-none"
+              [class.transition-none]="isMobileExpenseSwiping(item.id)" [style.transform]="mobileExpenseTransform(item.id)"
+              (pointerdown)="$event.stopPropagation(); startMobileExpenseSwipe($event, item.id)"
+              (pointermove)="moveMobileExpenseSwipe($event, item.id)"
+              (pointerup)="endMobileExpenseSwipe($event, item.id)"
+              (pointercancel)="cancelMobileExpenseSwipe($event, item.id)">
               <ng-container [ngTemplateOutlet]="rowBody" [ngTemplateOutletContext]="{ $implicit: item }" />
             </div>
           </article>

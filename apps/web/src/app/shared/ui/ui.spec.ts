@@ -32,6 +32,7 @@ import { IsumiTooltipComponent } from "./tooltip.component";
     <textarea isumiInput rows="4"></textarea>
     <select isumiSelect name="kind">
       <option value="one">Um</option>
+      <option value="two">Dois</option>
     </select>
     <isumi-empty-state title="Nada aqui" description="Crie um item.">
       <span icon data-testid="empty-icon"></span>
@@ -153,9 +154,32 @@ describe("shared ui", () => {
     const select = fixture.debugElement.query(By.css("select")).nativeElement as HTMLSelectElement;
 
     expect(select.name).toBe("kind");
-    expect(select.options.length).toBe(1);
+    expect(select.options.length).toBe(2);
     expect(select.classList).toContain("border-transparent");
     expect(select.classList).toContain("focus-visible:ring-4");
+  });
+
+  it("opens a custom listbox, selects an option with change event and closes on Escape", () => {
+    const select = fixture.debugElement.query(By.css("select")).nativeElement as HTMLSelectElement;
+    const changes: string[] = [];
+    select.addEventListener("change", () => changes.push(select.value));
+
+    select.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true, button: 0 }));
+    const listbox = document.body.querySelector("[role='listbox']") as HTMLElement;
+    const items = Array.from(listbox.querySelectorAll("[role='option']")) as HTMLElement[];
+
+    expect(items.map((item) => item.textContent?.trim())).toEqual(["Um", "Dois"]);
+    expect(items[0].getAttribute("aria-selected")).toBe("true");
+
+    items[1].click();
+    expect(select.value).toBe("two");
+    expect(changes).toEqual(["two"]);
+    expect(document.body.querySelector("[role='listbox']")).toBeNull();
+
+    select.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true, cancelable: true }));
+    expect(document.body.querySelector("[role='listbox']")).not.toBeNull();
+    select.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+    expect(document.body.querySelector("[role='listbox']")).toBeNull();
   });
 
   it("projects custom empty state icons above the text", () => {

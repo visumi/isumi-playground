@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, ElementRef, OnChanges, OnInit, Renderer2, inject, input } from "@angular/core";
 import { splitClasses } from "./class-list";
 
-export type IsumiTagTone = "slate" | "primary" | "secondary" | "red" | "rose" | "amber" | "emerald" | "blue" | "indigo" | "violet" | "pink" | "cyan";
+export type IsumiTagTone = "slate" | "zinc" | "primary" | "secondary" | "red" | "rose" | "amber" | "emerald" | "blue" | "indigo" | "violet" | "pink" | "cyan";
 export type IsumiTagSize = "md" | "small";
 
 @Component({
@@ -38,6 +38,7 @@ export class IsumiTagComponent implements OnChanges, OnInit {
 
     const toneClasses: Record<IsumiTagTone, string> = {
       slate: "bg-slate-500/15 text-slate-700 dark:text-slate-300",
+      zinc: "bg-zinc-600/30 text-zinc-800 dark:text-zinc-200",
       primary: "bg-primary/15 text-primary-text",
       secondary: "bg-secondary text-muted-foreground",
       red: "bg-red-500/15 text-red-700 dark:text-red-300",

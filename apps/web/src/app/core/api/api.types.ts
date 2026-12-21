@@ -144,8 +144,6 @@ export interface MonthlyExpenseCatalogItem {
   name: string;
   color: string;
   archived: boolean;
-  createdAt: string;
-  updatedAt: string;
 }
 
 export interface MonthlyExpenseItem {
@@ -217,12 +215,6 @@ export interface CreateMonthlyExpenseMonthRequest {
 export interface UpdateMonthlyExpenseMonthRequest {
   incomeCents: number;
   variableLimitCents: number;
-}
-
-export interface UpsertMonthlyExpenseCatalogItemRequest {
-  name: string;
-  color: string;
-  archived?: boolean;
 }
 
 export interface UpsertMonthlyExpenseItemRequest {

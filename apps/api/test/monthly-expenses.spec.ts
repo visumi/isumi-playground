@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { approveMonthlyExpensePendingItem, listMonthlyExpensePendingItems } from "../src/monthly-expenses";
+import { approveMonthlyExpensePendingItem, createMonthlyExpenseItem, listMonthlyExpensePendingItems } from "../src/monthly-expenses";
 import {
   calculateMonthlyExpenseSummary,
   migrateMonthlyFixedExpensesToNextMonth,
@@ -47,8 +47,8 @@ function monthlyExpenseItem(overrides: Partial<MonthlyExpenseItemRow>): MonthlyE
     id: "item-id",
     user_id: "user-1",
     month_id: "source-month",
-    category_id: "category-1",
-    payment_method_id: "payment-1",
+    category_id: "moradia",
+    payment_method_id: "pix",
     description: "Aluguel",
     amount_cents: 150000,
     total_purchase_cents: 150000,
@@ -99,14 +99,6 @@ function monthlyExpenseMigrationDb(initialMonths: MonthlyExpenseMonthRow[], init
         income_cents: Number(incomeCents),
         variable_limit_cents: Number(variableLimitCents)
       }));
-      return { rows: [] };
-    }
-
-    if (sql.includes("FROM monthly_expense_categories")) {
-      return { rows: [] };
-    }
-
-    if (sql.includes("FROM monthly_expense_payment_methods")) {
       return { rows: [] };
     }
 
@@ -429,22 +421,6 @@ describe("monthly expense pending items", () => {
           return { rows: [pendingRow] };
         }
 
-        if (sql.includes("FROM monthly_expense_categories") && sql.includes("WHERE id = ?")) {
-          return { rows: [{ archived_at: null }] };
-        }
-
-        if (sql.includes("FROM monthly_expense_payment_methods") && sql.includes("WHERE id = ?")) {
-          return { rows: [{ archived_at: null }] };
-        }
-
-        if (sql.includes("FROM monthly_expense_categories")) {
-          return { rows: [{ id: "category-1", name: "Mercado", color: "#22c55e", archived_at: null, created_at: "2026-06-01 00:00:00", updated_at: "2026-06-01 00:00:00" }] };
-        }
-
-        if (sql.includes("FROM monthly_expense_payment_methods")) {
-          return { rows: [{ id: "payment-1", name: "PIX", color: "#2563eb", archived_at: null, created_at: "2026-06-01 00:00:00", updated_at: "2026-06-01 00:00:00" }] };
-        }
-
         if (sql.includes("FROM monthly_expense_items")) {
           return { rows: items };
         }
@@ -479,15 +455,32 @@ describe("monthly expense pending items", () => {
     };
 
     const result = await approveMonthlyExpensePendingItem(db as never, "user-1", activeMonth.id, pendingRow.id, {
-      categoryId: "category-1",
-      paymentMethodId: "payment-1",
+      categoryId: "mercado",
+      paymentMethodId: "pix",
       installmentTotal: 1,
       expenseType: "VARIAVEL"
     });
 
     expect(result.month.id).toBe(activeMonth.id);
     expect(result.items[0]?.monthId).toBe(activeMonth.id);
+    expect(result.items[0]?.categoryName).toBe("Mercado");
+    expect(result.items[0]?.paymentMethodName).toBe("PIX");
     expect(pendingRow.status).toBe("APPROVED");
     expect(batchStatements.at(-1)?.sql).not.toContain("month_id = ?");
+  });
+
+  it("rejects a category or payment method outside the fixed lists", async () => {
+    const db = {
+      execute: async (statement: { sql: string }) => {
+        if (statement.sql.includes("FROM monthly_expense_months")) return { rows: [monthlyExpenseMonth({})] };
+        throw new Error(`Unexpected SQL: ${statement.sql}`);
+      }
+    };
+    const base = { description: "Teste", totalPurchaseCents: 1000, installmentTotal: 1, expenseType: "VARIAVEL" as const };
+
+    await expect(createMonthlyExpenseItem(db as never, "user-1", "month-1", { ...base, categoryId: "inexistente", paymentMethodId: "pix" }))
+      .rejects.toThrow("invalid_category");
+    await expect(createMonthlyExpenseItem(db as never, "user-1", "month-1", { ...base, categoryId: "mercado", paymentMethodId: "inexistente" }))
+      .rejects.toThrow("invalid_payment_method");
   });
 });
