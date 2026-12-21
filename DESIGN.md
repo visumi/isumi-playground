@@ -41,7 +41,7 @@ Valores aplicados em `styles.scss`:
 | `--label-2` | `#c0c0c6` |
 | `--subtle` | `#ababb1` |
 | `--primary-text` | `#d795f7` |
-| `--red` | `#ff8a83` |
+| `--red` | `#ff5a4d` |
 | `--green` | `#30d158` |
 | `--orange` | `#ff9f0a` |
 
