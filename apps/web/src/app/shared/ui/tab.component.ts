@@ -29,7 +29,7 @@ export class IsumiTabComponent {
 
   readonly tabClasses = computed(() => {
     const stateClasses = this.selected()
-      ? "bg-card text-foreground shadow-sm shadow-black/15"
+      ? "bg-card text-foreground shadow-sm shadow-black/15 dark:bg-[#636366]"
       : "bg-transparent text-muted-foreground hover:text-foreground";
     const widthClass = this.fullWidth() ? "w-full" : "";
 

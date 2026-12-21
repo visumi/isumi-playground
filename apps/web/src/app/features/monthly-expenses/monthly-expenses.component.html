@@ -695,7 +695,7 @@
 
   @if (selectedView() === 'list') {
   <button type="button"
-    class="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] right-4 z-40 hidden size-12 items-center justify-center rounded-full border-0 bg-primary/85 text-primary-foreground shadow-2xl shadow-black/15 backdrop-blur-md transition-colors hover:bg-primary focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 disabled:saturate-50 max-sm:inline-flex"
+    class="fab-autohide fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] right-4 z-40 hidden size-12 items-center justify-center rounded-full border-0 bg-primary/85 text-primary-foreground shadow-2xl shadow-black/15 backdrop-blur-md transition-colors hover:bg-primary focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 disabled:saturate-50 max-sm:inline-flex"
     aria-label="Adicionar gasto. Atalho: Alt mais N"
     [disabled]="activeCategories().length === 0 || activePaymentMethods().length === 0"
     (click)="openExpenseModal()">
@@ -803,7 +803,7 @@
   </section>
 
   <span
-    class="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] right-4 z-40 hidden size-12 animate-pulse rounded-full bg-secondary shadow-2xl shadow-black/15 max-sm:block"
+    class="fab-autohide fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] right-4 z-40 hidden size-12 animate-pulse rounded-full bg-secondary shadow-2xl shadow-black/15 max-sm:block"
     aria-hidden="true"></span>
   }
 

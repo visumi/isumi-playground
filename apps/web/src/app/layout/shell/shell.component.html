@@ -88,7 +88,7 @@
 
         @if (accountMenuOpen()) {
         <div
-          class="absolute right-0 top-10 z-50 grid w-64 gap-3 rounded-xl bg-card p-3 text-popover-foreground shadow-2xl shadow-black/15 ring-1 ring-border animate-enter-sheet"
+          class="absolute right-0 top-10 z-50 grid w-64 gap-3 rounded-xl bg-card p-3 text-popover-foreground shadow-2xl shadow-black/15 ring-1 ring-border animate-enter-pop"
           role="menu" aria-label="Menu da conta">
           <div class="grid min-w-0 gap-0.5 border-b border-border pb-3">
             <strong class="truncate text-sm font-semibold text-foreground">{{ auth.profile()?.name || auth.profile()?.email
@@ -117,7 +117,7 @@
     </section>
   </aside>
 
-  <nav class="shell-mobile-nav hidden" aria-label="Ferramentas" style="view-transition-name: shell-tabbar">
+  <nav class="shell-mobile-nav hidden" [class.shell-mobile-nav--hidden]="navHidden()" [attr.inert]="navHidden() ? '' : null" aria-label="Ferramentas" style="view-transition-name: shell-tabbar">
     <a isumiNavItem routerLink="/dashboard"
       routerLinkActive="bg-secondary !text-primary-text"
       [routerLinkActiveOptions]="{ exact: true }" (click)="closeAccountMenu()">
