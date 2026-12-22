@@ -1,4 +1,5 @@
 import { DurableObject } from "cloudflare:workers";
+import { assertActiveAccess } from "./access";
 import { createDatabaseClient, type Env, HttpError } from "./shared";
 import { applyTripMoveOperation, type TripMoveOperation } from "./trips";
 
@@ -45,6 +46,14 @@ export class TripRoom extends DurableObject<Env> {
     this.broadcast({ type: "snapshot", snapshot, actorUserId });
   }
 
+  async disconnectUser(userId: string): Promise<void> {
+    for (const socket of this.ctx.getWebSockets()) {
+      const state = socket.deserializeAttachment() as ConnectionState;
+      if (state.userId === userId) socket.close(1008, "access_revoked");
+    }
+    this.broadcastPresence();
+  }
+
   override async webSocketMessage(ws: WebSocket, message: string | ArrayBuffer): Promise<void> {
     if (typeof message !== "string" || message.length > 16_384) {
       this.sendOperationError(ws, 400, "invalid_message");
@@ -73,6 +82,7 @@ export class TripRoom extends DurableObject<Env> {
 
       if (parsed.message.type === "move_item") {
         const db = createDatabaseClient(this.env);
+        await assertActiveAccess(db, connection.userId, this.env);
         const snapshot = await applyTripMoveOperation(db, connection.userId, connection.roomId, parsed.message.operation);
         this.broadcast({ type: "snapshot", snapshot, actorUserId: connection.userId });
         ws.send(JSON.stringify({ type: "operation_ack", operationId }));

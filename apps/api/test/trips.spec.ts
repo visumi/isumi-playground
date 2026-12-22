@@ -7,6 +7,7 @@ import {
   createTripPlace,
   createTripRoute,
   deleteTripPlace,
+  disableTripPublicShareToken,
   ensureTripPublicShareToken,
   enumerateTripDates,
   getPublicTripSnapshot,
@@ -375,7 +376,6 @@ describe("trip planner validation", () => {
 
     expect(snapshot.membersCount).toBe(2);
     expect(snapshot.room).toEqual({
-      id: "room-1",
       title: "Buenos Aires",
       destination: "Argentina",
       startDate: "2026-10-12",
@@ -397,6 +397,21 @@ describe("trip planner validation", () => {
     } as unknown as Client;
 
     await expect(getPublicTripSnapshot(db, "missing-token")).rejects.toThrowError("not_found");
+  });
+
+  it("lets only trip members disable the public link", async () => {
+    const execute = vi.fn()
+      .mockResolvedValueOnce({ rows: [] })
+      .mockResolvedValueOnce({ rows: [{ role: "member" }] })
+      .mockResolvedValueOnce({ rows: [] })
+      .mockRejectedValue(new Error("stop"));
+    const db = { execute } as unknown as Client;
+
+    await expect(disableTripPublicShareToken(db, "stranger", "room-1")).rejects.toThrowError("trip_member_required");
+    expect(execute).toHaveBeenCalledTimes(1);
+
+    await expect(disableTripPublicShareToken(db, "user-1", "room-1")).rejects.toThrowError("stop");
+    expect(execute.mock.calls[2][0].sql).toContain("public_share_token = NULL");
   });
 
   it("returns an existing public share token for trip members", async () => {

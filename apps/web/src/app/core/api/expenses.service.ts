@@ -25,8 +25,10 @@ export class ExpensesService {
     return this.http.delete<void>(`${this.baseUrl}/${roomId}`);
   }
 
-  acceptRoom(roomId: string): Observable<ExpenseRoomDetail> {
-    return this.http.get<ExpenseRoomDetail>(`${this.baseUrl}/${roomId}?accept=1`);
+  acceptRoom(roomId: string, invite?: string): Observable<ExpenseRoomDetail> {
+    return this.http.get<ExpenseRoomDetail>(`${this.baseUrl}/${roomId}`, {
+      params: { accept: 1, ...(invite ? { invite } : {}) }
+    });
   }
 
   invitePreview(roomId: string): Observable<ExpenseInvitePreview> {

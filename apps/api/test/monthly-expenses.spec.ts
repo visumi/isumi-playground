@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { approveMonthlyExpensePendingItem, createMonthlyExpenseItem, listMonthlyExpensePendingItems } from "../src/monthly-expenses";
+import { approveMonthlyExpensePendingItem, createMonthlyExpenseItem, deleteMonthlyExpenseItem, listMonthlyExpensePendingItems } from "../src/monthly-expenses";
 import {
   calculateMonthlyExpenseSummary,
   migrateMonthlyFixedExpensesToNextMonth,
@@ -105,6 +105,14 @@ function monthlyExpenseMigrationDb(initialMonths: MonthlyExpenseMonthRow[], init
     if (sql.includes("FROM monthly_expense_items") && sql.includes("SELECT")) {
       const [userId, monthId] = args;
       return { rows: items.filter((item) => item.user_id === userId && item.month_id === monthId) };
+    }
+
+    if (sql.startsWith("DELETE FROM monthly_expense_items")) {
+      const matches = sql.includes("installment_group_id = ?")
+        ? (item: MonthlyExpenseItemRow) => item.user_id === args[0] && item.installment_group_id === args[1] && item.installment_total > 1
+        : (item: MonthlyExpenseItemRow) => item.id === args[0] && item.user_id === args[1] && item.month_id === args[2];
+      items.splice(0, items.length, ...items.filter((item) => !matches(item)));
+      return { rows: [] };
     }
 
     if (sql.includes("INSERT INTO monthly_expense_items")) {
@@ -260,6 +268,43 @@ describe("monthly expense fixed migration", () => {
 
     expect(result.copied).toBe(0);
     expect(items.filter((item) => item.month_id === july.id)).toHaveLength(1);
+  });
+});
+
+describe("monthly expense deletion", () => {
+  const june = monthlyExpenseMonth({ id: "june-2026", month: 6 });
+  const july = monthlyExpenseMonth({ id: "july-2026", month: 7 });
+  const august = monthlyExpenseMonth({ id: "august-2026", month: 8 });
+  const installment = (id: string, monthId: string, number: number, overrides: Partial<MonthlyExpenseItemRow> = {}) =>
+    monthlyExpenseItem({
+      id, month_id: monthId, installment_number: number, installment_total: 3, installment_group_id: "purchase", ...overrides
+    });
+  const setup = () => monthlyExpenseMigrationDb([june, july, august], [
+    installment("p1", june.id, 1),
+    installment("p2", july.id, 2),
+    installment("p3", august.id, 3),
+    // parcela editada: virou avulsa, mas manteve o grupo
+    installment("edited", july.id, 1, { installment_total: 1 }),
+    installment("other-purchase", july.id, 1, { installment_group_id: "other" }),
+    installment("other-user", july.id, 2, { user_id: "user-2" }),
+    monthlyExpenseItem({ id: "single", month_id: july.id, installment_group_id: "single-group" })
+  ]);
+
+  it("removes every installment of the purchase across months", async () => {
+    const { db, items } = setup();
+
+    await deleteMonthlyExpenseItem(db as never, "user-1", july.id, "p2");
+
+    expect(items.map((item) => item.id)).toEqual(["edited", "other-purchase", "other-user", "single"]);
+  });
+
+  it.each(["single", "edited"])("removes only the %s expense", async (itemId) => {
+    const { db, items } = setup();
+
+    await deleteMonthlyExpenseItem(db as never, "user-1", july.id, itemId);
+
+    expect(items).toHaveLength(6);
+    expect(items.map((item) => item.id)).not.toContain(itemId);
   });
 });
 

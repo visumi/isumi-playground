@@ -29,7 +29,8 @@ import {
   LucideCalendar,
   LucideCalendars,
   LucideBanknoteArrowUp,
-  LucideSave
+  LucideSave,
+  LucideWallet
 } from "@lucide/angular";
 import { MonthlyExpensesService } from "../../core/api/monthly-expenses.service";
 import { MonthlyExpenseDetail, MonthlyExpenseItem, MonthlyExpenseMonth, MonthlyExpensePendingItem, MonthlyExpenseType, UpsertMonthlyExpenseItemRequest } from "../../core/api/api.types";
@@ -58,7 +59,7 @@ const MAX_CSV_IMPORT_ROWS = 1_000;
 const MOBILE_SWIPE_LIMIT_PX = 88;
 const MOBILE_SWIPE_THRESHOLD_PX = 56;
 const MOBILE_SWIPE_AXIS_LOCK_PX = 8;
-const SEGMENT_SIZE = 100 / 3;
+const SEGMENT_SIZE = 100 / 4;
 const CATEGORY_INSIGHT_LIMIT = 5;
 const CATEGORY_OTHER_COLOR = "#71717a";
 const CATEGORY_CHART_RADIUS = 42;
@@ -125,7 +126,8 @@ interface MonthlyExpenseInsight {
     LucideCalendar,
     LucideCalendars,
     LucideBanknoteArrowUp,
-    LucideSave
+    LucideSave,
+    LucideWallet
   ],
   templateUrl: "./monthly-expenses.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -230,19 +232,20 @@ export class MonthlyExpensesComponent implements OnInit {
   }
 
   readonly variableBands = [
-    { track: "bg-success/20", fill: "bg-success", ring: "ring-success", halo: "bg-success/40", text: "text-success" },
-    { track: "bg-warning/20", fill: "bg-warning", ring: "ring-warning", halo: "bg-warning/40", text: "text-warning" },
-    { track: "bg-destructive/20", fill: "bg-destructive", ring: "ring-destructive", halo: "bg-destructive/40", text: "text-destructive" }
+    { track: "bg-success/20", fill: "bg-success", halo: "bg-success/40", text: "text-success" },
+    { track: "bg-warning/20", fill: "bg-warning", halo: "bg-warning/40", text: "text-warning" },
+    { track: "bg-orange-500/20", fill: "bg-orange-500", halo: "bg-orange-500/40", text: "text-orange-400" },
+    { track: "bg-destructive/20", fill: "bg-destructive", halo: "bg-destructive/40", text: "text-destructive" }
   ];
-  readonly variableStatus = computed(() => this.variableBands[Math.min(2, Math.floor(this.variableProgress() / SEGMENT_SIZE))]);
-  readonly variableMarkerBand = computed(() => this.variableBands[Math.min(2, Math.floor(this.shownProgress() / SEGMENT_SIZE))]);
-  // Os 3 segmentos têm vão de 4px: a posição soma segmentos inteiros (1/3 + 4/3px) e a fração do atual (1/3 - 8/3px).
+  readonly variableStatus = computed(() => this.variableBands[Math.min(3, Math.floor(this.variableProgress() / SEGMENT_SIZE))]);
+  readonly variableMarkerBand = computed(() => this.variableBands[Math.min(3, Math.floor(this.shownProgress() / SEGMENT_SIZE))]);
+  // Os 4 segmentos têm vão de 4px: a posição soma segmentos inteiros (1/4 + 1px) e a fração do atual (1/4 - 3px).
   readonly variableMarkerLeft = computed(() => {
     const progress = this.shownProgress();
-    const index = Math.min(2, Math.floor(progress / SEGMENT_SIZE));
+    const index = Math.min(3, Math.floor(progress / SEGMENT_SIZE));
     const within = (progress - index * SEGMENT_SIZE) / SEGMENT_SIZE;
 
-    return `calc(${index} * (33.3333% + 1.3333px) + ${within} * (33.3333% - 2.6667px))`;
+    return `calc(${index} * (25% + 1px) + ${within} * (25% - 3px))`;
   });
 
   segmentFill(index: number): number {

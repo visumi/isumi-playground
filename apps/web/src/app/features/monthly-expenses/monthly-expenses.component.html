@@ -40,12 +40,10 @@
 
       <div class="grid gap-1">
         <span class="text-footnote font-medium text-muted-foreground">Sobra do mês</span>
+        @let leftoverCents = state.summary.incomeCents - state.summary.monthTotalCents;
         <strong class="text-3xl tabular-nums"
-          [class.text-success]="state.summary.unallocatedCents >= 0"
-          [class.text-destructive]="state.summary.unallocatedCents < 0">{{ money(state.summary.unallocatedCents) }}</strong>
-        @if (state.summary.unallocatedCents < 0) {
-        <span class="text-footnote text-destructive">Os gastos passaram da entrada.</span>
-        }
+          [class.text-success]="leftoverCents >= 0"
+          [class.text-destructive]="leftoverCents < 0">{{ money(leftoverCents) }}</strong>
       </div>
 
       <dl class="m-0 grid grid-cols-2 gap-3">
@@ -95,7 +93,7 @@
           <span class="text-xs font-medium tabular-nums text-subtle">Limite {{ money(state.summary.variableLimitCents) }}</span>
         </div>
 
-        <div class="relative grid grid-cols-3 gap-1" role="progressbar" aria-label="Consumo do limite variável"
+        <div class="relative grid grid-cols-4 gap-1" role="progressbar" aria-label="Consumo do limite variável"
           [attr.aria-valuenow]="variableProgress()" aria-valuemin="0" aria-valuemax="100"
           [attr.aria-valuetext]="variableProgress() + '% do limite consumido'">
           @for (band of variableBands; track $index; let i = $index) {
@@ -103,16 +101,15 @@
             <div class="h-full rounded-full" [class]="band.fill" [style.width.%]="segmentFill(i)"></div>
           </div>
           }
-          <span class="pointer-events-none absolute left-0 top-1/2 size-[1.125rem] -translate-x-1/2 -translate-y-1/2"
+          <span class="pointer-events-none absolute left-0 top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2"
             [style.left]="variableMarkerLeft()" aria-hidden="true">
             <span class="absolute inset-0 animate-ping rounded-full [animation-duration:2.4s]" [class]="variableMarkerBand().halo"></span>
-            <span class="relative block size-full rounded-full bg-card shadow-md shadow-black/30 ring-[3px] transition-shadow"
-              [class]="variableMarkerBand().ring"></span>
+            <span class="relative block size-full rounded-full" [class]="variableMarkerBand().fill"></span>
           </span>
         </div>
 
-        <div class="grid grid-cols-3 text-xs font-medium tabular-nums text-subtle" aria-hidden="true">
-          <span>0%</span><span>33%</span><span>67%</span>
+        <div class="grid grid-cols-4 text-xs font-medium tabular-nums text-subtle" aria-hidden="true">
+          <span>0%</span><span>25%</span><span>50%</span><span>75%</span>
         </div>
       </div>
       } @else {
@@ -160,7 +157,7 @@
     </div>
   </div>
 
-  <section class="grid grid-cols-3 gap-3 max-sm:gap-2" aria-label="Composição dos gastos">
+  <section class="grid grid-cols-2 gap-3 max-sm:gap-2 lg:grid-cols-4" aria-label="Composição do orçamento">
     <article class="relative isolate grid gap-1 overflow-hidden rounded-xl bg-card p-4 max-sm:p-3">
       <svg lucideBrickWall class="pointer-events-none absolute -bottom-5 -right-5 -z-10 size-24 text-[color-mix(in_oklab,var(--color-rose-500)_20%,var(--card))] max-sm:size-16" aria-hidden="true"></svg>
       <span class="text-footnote font-medium text-muted-foreground">Fixos</span>
@@ -175,6 +172,12 @@
       <svg lucideGoal class="pointer-events-none absolute -bottom-5 -right-5 -z-10 size-24 text-[color-mix(in_oklab,var(--color-indigo-500)_20%,var(--card))] max-sm:size-16" aria-hidden="true"></svg>
       <span class="text-footnote font-medium text-muted-foreground">Variáveis</span>
       <strong class="truncate text-base tabular-nums max-sm:text-sm">{{ money(state.summary.variableSpentCents) }}</strong>
+    </article>
+    <article class="relative isolate grid gap-1 overflow-hidden rounded-xl bg-card p-4 max-sm:p-3">
+      <svg lucideWallet class="pointer-events-none absolute -bottom-5 -right-5 -z-10 size-24 text-[color-mix(in_oklab,var(--color-emerald-500)_20%,var(--card))] max-sm:size-16" aria-hidden="true"></svg>
+      <span class="text-footnote font-medium text-muted-foreground">Não alocado</span>
+      <strong class="truncate text-base tabular-nums max-sm:text-sm"
+        [class.text-destructive]="state.summary.unallocatedCents < 0">{{ money(state.summary.unallocatedCents) }}</strong>
     </article>
   </section>
 
@@ -615,8 +618,8 @@
           <span class="h-4 w-24 animate-pulse rounded-sm bg-secondary"></span>
           <span class="h-3.5 w-28 animate-pulse rounded-sm bg-secondary"></span>
         </div>
-        <div class="grid grid-cols-3 gap-1">
-          @for (segment of [1, 2, 3]; track segment) {
+        <div class="grid grid-cols-4 gap-1">
+          @for (segment of [1, 2, 3, 4]; track segment) {
           <span class="h-2.5 animate-pulse rounded-full bg-secondary"></span>
           }
         </div>
@@ -629,8 +632,8 @@
     </div>
   </div>
 
-  <div class="grid grid-cols-3 gap-2 max-sm:gap-1.5">
-    @for (card of [1, 2, 3]; track card) {
+  <div class="grid grid-cols-2 gap-3 max-sm:gap-2 lg:grid-cols-4">
+    @for (card of [1, 2, 3, 4]; track card) {
     <span class="h-[4.25rem] animate-pulse rounded-xl bg-card max-sm:h-16"></span>
     }
   </div>

@@ -1,5 +1,6 @@
 ﻿import { type Client, type InStatement } from "@libsql/client/web";
-import { executeStatementsAtomically, HttpError, mapDbRows, readDbNumber, readDbString, toUtcIsoTimestamp, type DbRow } from "./shared";
+import { assertActiveAccess } from "./access";
+import { executeStatementsAtomically, HttpError, mapDbRows, readDbNumber, readDbString, toUtcIsoTimestamp, type DbRow, type Env } from "./shared";
 
 export type MonthlyExpenseType = "FIXO" | "VARIAVEL" | "RESERVA";
 
@@ -286,10 +287,18 @@ export async function updateMonthlyExpenseItem(db: Client, userId: string, month
 
 export async function deleteMonthlyExpenseItem(db: Client, userId: string, monthId: string, itemId: string): Promise<void> {
   await assertMonthlyExpenseMonth(db, userId, monthId);
-  await db.execute({
-    sql: "DELETE FROM monthly_expense_items WHERE id = ? AND user_id = ? AND month_id = ?",
-    args: [itemId, userId, monthId]
-  });
+  const item = (await listMonthlyExpenseItems(db, userId, monthId)).find((row) => row.id === itemId);
+
+  // Editar uma parcela a torna avulsa (1/1) sem trocar o grupo, por isso o filtro de installment_total.
+  await db.execute(item && item.installment_total > 1
+    ? {
+      sql: "DELETE FROM monthly_expense_items WHERE user_id = ? AND installment_group_id = ? AND installment_total > 1",
+      args: [userId, item.installment_group_id]
+    }
+    : {
+      sql: "DELETE FROM monthly_expense_items WHERE id = ? AND user_id = ? AND month_id = ?",
+      args: [itemId, userId, monthId]
+    });
 }
 
 export async function exportMonthlyExpenseCsv(db: Client, userId: string, monthId: string): Promise<string> {
@@ -440,8 +449,14 @@ export async function revokeMonthlyExpenseIngestToken(db: Client, userId: string
   });
 }
 
-export async function createMonthlyExpensePendingFromShortcut(db: Client, request: Request, payload: MonthlyExpenseShortcutPendingInput) {
+export async function createMonthlyExpensePendingFromShortcut(
+  db: Client,
+  request: Request,
+  env: Pick<Env, "OWNER_EMAIL">,
+  payload: MonthlyExpenseShortcutPendingInput
+) {
   const token = await authenticateMonthlyExpenseShortcutToken(db, request);
+  await assertActiveAccess(db, token.user_id, env);
   const input = sanitizeMonthlyExpenseShortcutPendingInput(payload);
   const existing = input.sourceId ? await findMonthlyExpensePendingBySource(db, token.user_id, input.sourceId) : null;
 

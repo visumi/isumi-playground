@@ -127,6 +127,10 @@ export class TripsService {
     );
   }
 
+  disablePublicShareToken(roomId: string): Observable<TripSnapshot> {
+    return this.http.delete<TripSnapshot>(`${this.baseUrl}/${roomId}/public-share-token`);
+  }
+
   publicSnapshot(shareToken: string): Observable<PublicTripSnapshot> {
     return this.http.get<PublicTripSnapshot>(`${this.baseUrl}/public/${shareToken}`);
   }

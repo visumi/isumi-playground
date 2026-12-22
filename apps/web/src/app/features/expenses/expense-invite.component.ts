@@ -71,6 +71,7 @@ export class ExpenseInviteComponent implements OnInit {
   private readonly toast = inject(IsumiToastService);
 
   readonly roomId = input.required<string>();
+  readonly invite = input<string>();
   readonly joining = signal(false);
   readonly roomName = signal<string | null>(null);
   readonly shortRoomId = computed(() => {
@@ -91,7 +92,7 @@ export class ExpenseInviteComponent implements OnInit {
 
     this.joining.set(true);
 
-    this.expenses.acceptRoom(this.roomId()).subscribe({
+    this.expenses.acceptRoom(this.roomId(), this.invite()).subscribe({
       next: () => void this.router.navigate(["/tools/expenses", this.roomId(), "room"]),
       error: () => {
         this.toast.error("Não foi possível aceitar este convite. Confira o link ou tente de novo.", { id: "expense-invite-accept-error" });

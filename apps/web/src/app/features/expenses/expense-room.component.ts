@@ -557,7 +557,10 @@ export class ExpenseRoomComponent implements OnInit, OnDestroy {
   }
 
   private inviteUrl(): string {
-    const path = this.router.serializeUrl(this.router.createUrlTree(["/tools/expenses", this.roomId()]));
+    const invite = this.detail()?.room.inviteToken;
+    const path = this.router.serializeUrl(
+      this.router.createUrlTree(["/tools/expenses", this.roomId()], { queryParams: invite ? { invite } : {} })
+    );
     return `${window.location.origin}${path}`;
   }
 

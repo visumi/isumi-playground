@@ -147,6 +147,13 @@ describe("TripsService", () => {
     request.flush({ publicShareToken: "share-token" });
   });
 
+  it("disables the public share token of a trip", () => {
+    service.disablePublicShareToken("trip-1").subscribe();
+    const request = http.expectOne("http://localhost:8787/tools/trips/trip-1/public-share-token");
+    expect(request.request.method).toBe("DELETE");
+    request.flush({});
+  });
+
   it("loads a public trip snapshot by share token", () => {
     service.publicSnapshot("share-token").subscribe();
     const request = http.expectOne("http://localhost:8787/tools/trips/public/share-token");
