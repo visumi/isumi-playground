@@ -704,3 +704,12 @@ b {
 ::view-transition-group(shell-tabbar) {
   animation: none;
 }
+
+/* Sem o quadro antigo por cima, a pílula do menu desliza sem fantasma. */
+::view-transition-old(shell-side) {
+  display: none;
+}
+
+::view-transition-new(shell-side) {
+  animation: none;
+}

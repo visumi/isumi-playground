@@ -1,3 +1,45 @@
+/* Uma única pílula ancorada no item ativo: ao trocar de página ela desliza até o novo item. */
+.shell-nav {
+  position: relative;
+}
+
+.shell-nav a {
+  position: relative;
+  min-height: 2.75rem;
+  border-radius: 0.625rem;
+  font-size: 0.875rem;
+}
+
+.shell-nav a[aria-current="page"] {
+  background: var(--color-primary);
+  color: var(--color-primary-foreground);
+}
+
+@supports (anchor-name: --a) {
+  .shell-nav a[aria-current="page"] {
+    background: none;
+    anchor-name: --shell-nav-active;
+  }
+
+  .shell-nav:has(a[aria-current="page"])::before {
+    content: "";
+    position: absolute;
+    position-anchor: --shell-nav-active;
+    inset-inline: 0;
+    top: anchor(top);
+    height: anchor-size(height);
+    border-radius: 0.625rem;
+    background: var(--color-primary);
+    transition: top var(--dur-sheet) var(--ease-spring);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shell-nav:has(a[aria-current="page"])::before {
+    transition: none;
+  }
+}
+
 @media (max-width: 767.98px) {
   .shell-mobile-nav {
     position: fixed;
