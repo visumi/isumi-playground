@@ -1,13 +1,14 @@
-<main class="relative isolate min-h-screen overflow-hidden bg-background">
+<main class="relative isolate min-h-dvh overflow-hidden bg-background">
   <div class="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
-    <isumi-gradient-ascii class="absolute inset-0 opacity-50"></isumi-gradient-ascii>
+    <isumi-gradient-ascii class="absolute inset-0 opacity-50 max-sm:opacity-100 max-sm:[-webkit-mask-image:linear-gradient(to_bottom,#000_45%,transparent_72%)] max-sm:[mask-image:linear-gradient(to_bottom,#000_45%,transparent_72%)]"></isumi-gradient-ascii>
   </div>
+  <div class="pointer-events-none absolute inset-0 -z-10 bg-background/50" aria-hidden="true"></div>
 
   <div class="mx-auto grid min-h-screen w-[min(1180px,calc(100%_-_48px))] grid-cols-[minmax(0,1.08fr)_minmax(340px,430px)] items-center gap-12 py-16 max-lg:w-[min(760px,calc(100%_-_40px))] max-lg:grid-cols-1 max-lg:content-center max-lg:gap-8 max-lg:py-10 max-sm:min-h-dvh max-sm:w-[min(100%_-_32px,1120px)] max-sm:gap-6 max-sm:py-8">
     <section class="relative max-w-[700px] max-lg:mx-auto max-lg:text-center" aria-labelledby="login-title">
       <div class="mb-6 inline-flex items-center gap-3 max-sm:mb-4 max-sm:justify-center">
-        <span class="relative left-0.5 grid h-10 w-10 place-items-center rounded-sm bg-primary font-slab text-2xl font-semibold text-primary-foreground" aria-hidden="true">泉</span>
-        <strong class="font-semibold font-slab text-2xl text-foreground">playground.</strong>
+        <span class="relative grid h-14 w-14 place-items-center rounded-md bg-primary font-slab text-3xl font-semibold text-on-primary" aria-hidden="true">泉</span>
+        <strong class="font-slab text-3xl font-semibold text-foreground">playground.</strong>
       </div>
       <h1 class="m-0 max-w-[680px] text-4xl font-bold text-balance max-sm:text-3xl" id="login-title">Seu painel particular de pequenos poderes</h1>
       <p class="mt-6 max-w-[590px] text-sm leading-6 text-muted-foreground text-pretty max-lg:mx-auto max-sm:mt-4">

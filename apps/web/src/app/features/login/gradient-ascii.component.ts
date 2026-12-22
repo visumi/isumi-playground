@@ -183,7 +183,7 @@ vec4 glyphAt(vec2 px) {
   float cutoff = smoothstep(0.03, 0.1, value);
   float coverage = sampleGlyph(index, local, coord);
   float alpha = 0.85 * present * cutoff * coverage * mix(1.0, 0.35 + 0.65 * level, 0.55);
-  vec3 light = field.rgb * 0.55 + vec3(0.03) * field.a;
+  vec3 light = field.rgb * 0.55;
   return vec4(light * alpha, 0.6 * field.a * alpha);
 }
 `;
@@ -225,7 +225,7 @@ void main() {
   vec4 color = texture(uField, vUv) * 0.9 + glyphAt(gl_FragCoord.xy) + texture(uHalo, vUv) * uGlow;
   float grain = (hash12(gl_FragCoord.xy + uFrame * vec2(17.0, 59.0)) + hash12(gl_FragCoord.xy * 1.31 + uFrame * 7.0) - 1.0) * 0.08;
   float body = clamp(color.a, 0.0, 1.0);
-  color.rgb += grain * (0.25 + body) * 0.5;
+  color.rgb += grain * (0.25 + body) * 0.5 * vec3(0.62, 0.25, 0.82);
   color.a = clamp(color.a, 0.0, 1.0);
   color.rgb = clamp(color.rgb, 0.0, color.a);
   outColor = color;
