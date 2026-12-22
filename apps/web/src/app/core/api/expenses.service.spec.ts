@@ -51,6 +51,9 @@ describe("ExpensesService", () => {
   });
 
   it("accepts a room invite explicitly", () => {
+    service.acceptRoom("room-1", "token-1").subscribe();
+    http.expectOne("http://localhost:8787/tools/expenses/rooms/room-1?accept=1&invite=token-1").flush({});
+
     service.acceptRoom("room-1").subscribe();
 
     const request = http.expectOne("http://localhost:8787/tools/expenses/rooms/room-1?accept=1");

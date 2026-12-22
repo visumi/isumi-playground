@@ -13,7 +13,6 @@ describe("TripPublicViewComponent", () => {
 
   const snapshot: PublicTripSnapshot = {
     room: {
-      id: "trip-1",
       title: "Férias em Buenos Aires",
       destination: "Buenos Aires, Argentina",
       startDate: "2026-10-12",

@@ -60,7 +60,7 @@ import {
   type MonthlyExpenseShortcutPendingInput
 } from "./monthly-expenses";
 import { createDatabaseClient, Env, HttpError } from "./shared";
-import { handlePublicTripRequest, handleTripRealtimeUpgrade, handleTripRequest } from "./trip-routes";
+import { disconnectUserFromTrips, handlePublicTripRequest, handleTripRealtimeUpgrade, handleTripRequest } from "./trip-routes";
 export { TripRoom } from "./trip-room";
 
 export { isEmailAllowed, normalizeEmail, resolveAccessDecision } from "./access";
@@ -115,7 +115,7 @@ export async function handleRequest(request: Request, env: Env): Promise<Respons
     if (request.method === "POST" && url.pathname === "/tools/monthly-expenses/apple-pay/pending") {
       const db = createDatabaseClient(env);
       const payload = await readJson<MonthlyExpenseShortcutPendingInput>(request);
-      return json(await createMonthlyExpensePendingFromShortcut(db, request, payload), 201, corsHeaders);
+      return json(await createMonthlyExpensePendingFromShortcut(db, request, env, payload), 201, corsHeaders);
     }
 
     const publicDb = createDatabaseClient(env);
@@ -160,7 +160,9 @@ export async function handleRequest(request: Request, env: Env): Promise<Respons
     if (accessGrantMatch && request.method === "PATCH") {
       requireOwner(user);
       const payload = await readJson<AccessGrantPatchInput>(request);
-      return json(await updateAccessGrant(db, env, accessGrantMatch[1], payload), 200, corsHeaders);
+      const grant = await updateAccessGrant(db, env, accessGrantMatch[1], payload);
+      if (!grant.active) await disconnectUserFromTrips(env, db, grant.email);
+      return json(grant, 200, corsHeaders);
     }
 
     if (url.pathname === "/tools/monthly-expenses/ingest-token") {
@@ -302,7 +304,8 @@ export async function handleRequest(request: Request, env: Env): Promise<Respons
       const roomId = expenseRoomMatch[1];
 
       if (request.method === "GET") {
-        return json(await getExpenseRoomDetail(db, user, roomId, url.searchParams.get("accept") === "1"), 200, corsHeaders);
+        const accepting = url.searchParams.get("accept") === "1";
+        return json(await getExpenseRoomDetail(db, user, roomId, accepting, url.searchParams.get("invite")), 200, corsHeaders);
       }
 
       if (request.method === "DELETE") {

@@ -1,10 +1,11 @@
 import { type Client, type InStatement } from "@libsql/client/web";
-import { AuthUser, executeStatementsAtomically, HttpError, mapDbRows, readDbString, toUtcIsoTimestamp, type DbRow } from "./shared";
+import { AuthUser, executeStatementsAtomically, HttpError, mapDbRows, readDbNullableString, readDbString, toUtcIsoTimestamp, type DbRow } from "./shared";
 
 interface ExpenseRoomRow {
   id: string;
   owner_user_id: string;
   name: string;
+  invite_token: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -91,7 +92,7 @@ interface ParticipantTotal {
 export async function listExpenseRooms(db: Client, userId: string) {
   const result = await db.execute({
     sql: `
-      SELECT r.id, r.owner_user_id, r.name, r.created_at, r.updated_at
+      SELECT r.id, r.owner_user_id, r.name, r.invite_token, r.created_at, r.updated_at
       FROM expense_rooms r
       INNER JOIN expense_participants p ON p.room_id = r.id
       WHERE p.user_id = ?
@@ -223,14 +224,14 @@ export function assertExpenseItemPaymentCanBeUpdated(
   }
 }
 
-export async function getExpenseRoomDetail(db: Client, user: AuthUser, roomId: string, acceptInvite = false) {
+export async function getExpenseRoomDetail(db: Client, user: AuthUser, roomId: string, acceptInvite = false, inviteToken: string | null = null) {
   const room = await findExpenseRoom(db, roomId);
   if (!room) {
     throw new HttpError(404, "not_found");
   }
 
   if (acceptInvite) {
-    await ensureUserParticipant(db, room, user);
+    await ensureUserParticipant(db, room, user, inviteToken);
   } else {
     await assertExpenseRoomMember(db, roomId, user.uid);
   }
@@ -335,6 +336,10 @@ export async function deleteExpenseParticipant(db: Client, userId: string, roomI
       sql: "DELETE FROM expense_participants WHERE id = ? AND room_id = ?",
       args: [participantId, roomId]
     },
+    // Troca o convite para que o link antigo não traga de volta quem foi removido.
+    ...(participant.user_id
+      ? [{ sql: "UPDATE expense_rooms SET invite_token = ? WHERE id = ?", args: [crypto.randomUUID(), roomId] }]
+      : []),
     touchExpenseRoomStatement(roomId)
   ]);
 }
@@ -480,7 +485,7 @@ async function buildExpenseRoomDetail(db: Client, roomId: string) {
 async function findExpenseRoom(db: Client, roomId: string): Promise<ExpenseRoomRow | null> {
   const result = await db.execute({
     sql: `
-      SELECT id, owner_user_id, name, created_at, updated_at
+      SELECT id, owner_user_id, name, invite_token, created_at, updated_at
       FROM expense_rooms
       WHERE id = ?
       LIMIT 1
@@ -491,7 +496,7 @@ async function findExpenseRoom(db: Client, roomId: string): Promise<ExpenseRoomR
   return (result.rows[0] as unknown as ExpenseRoomRow | undefined) || null;
 }
 
-async function ensureUserParticipant(db: Client, room: ExpenseRoomRow, user: AuthUser): Promise<void> {
+async function ensureUserParticipant(db: Client, room: ExpenseRoomRow, user: AuthUser, inviteToken: string | null): Promise<void> {
   const existing = await db.execute({
     sql: "SELECT id FROM expense_participants WHERE room_id = ? AND user_id = ? LIMIT 1",
     args: [room.id, user.uid]
@@ -499,6 +504,10 @@ async function ensureUserParticipant(db: Client, room: ExpenseRoomRow, user: Aut
 
   if (existing.rows.length > 0) {
     return;
+  }
+
+  if (room.invite_token && room.invite_token !== inviteToken) {
+    throw new HttpError(403, "invite_expired");
   }
 
   await executeStatementsAtomically(db, [
@@ -833,6 +842,7 @@ function mapExpenseRoomRow(row: DbRow): ExpenseRoomRow {
     id: readDbString(row, "id"),
     owner_user_id: readDbString(row, "owner_user_id"),
     name: readDbString(row, "name"),
+    invite_token: readDbNullableString(row, "invite_token"),
     created_at: readDbString(row, "created_at"),
     updated_at: readDbString(row, "updated_at")
   };
@@ -843,6 +853,7 @@ function mapExpenseRoom(row: ExpenseRoomRow) {
     id: row.id,
     ownerUserId: row.owner_user_id,
     name: row.name,
+    inviteToken: row.invite_token,
     createdAt: toUtcIsoTimestamp(row.created_at),
     updatedAt: toUtcIsoTimestamp(row.updated_at)
   };

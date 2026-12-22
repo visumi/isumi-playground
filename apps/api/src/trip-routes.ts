@@ -1,8 +1,9 @@
 import { jwtVerify, SignJWT } from "jose";
 import type { Client } from "@libsql/client/web";
 import { dispatchRoute, route, routeParam, type HttpRoute, type RouteContext } from "./http-router";
+import { assertActiveAccess } from "./access";
 import type { AuthUser, Env } from "./shared";
-import { HttpError, requiredEnv } from "./shared";
+import { createDatabaseClient, HttpError, requiredEnv } from "./shared";
 import {
   acceptTripRoom,
   assertTripMember,
@@ -17,6 +18,7 @@ import {
   deleteTripPlace,
   deleteTripRoute,
   deleteTripRoom,
+  disableTripPublicShareToken,
   ensureTripPublicShareToken,
   getTripInvitePreview,
   getPublicTripSnapshot,
@@ -74,6 +76,8 @@ export async function handleTripRealtimeUpgrade(request: Request, env: Env): Pro
     if (claims.roomId !== match[1] || !claims.userId || !claims.name) {
       return new Response("Unauthorized", { status: 401 });
     }
+
+    await assertActiveAccess(createDatabaseClient(env), claims.userId, env);
 
     const headers = new Headers(request.headers);
     headers.set("X-Trip-Room", claims.roomId);
@@ -174,6 +178,10 @@ const tripRoutes: HttpRoute<TripRouteContext>[] = [
   route("POST", /^\/tools\/trips\/(?<roomId>[^/]+)\/public-share-token$/, async ({ db, user, corsHeaders, params }) =>
     json(await ensureTripPublicShareToken(db, user.uid, routeParam(params, "roomId")), 200, corsHeaders)
   ),
+  route("DELETE", /^\/tools\/trips\/(?<roomId>[^/]+)\/public-share-token$/, async ({ env, db, user, corsHeaders, params }) => {
+    const roomId = routeParam(params, "roomId");
+    return snapshotResponse(env, roomId, user.uid, await disableTripPublicShareToken(db, user.uid, roomId), 200, corsHeaders);
+  }),
   route("POST", /^\/tools\/trips\/(?<roomId>[^/]+)\/places$/, async ({ request, env, db, user, corsHeaders, params }) => {
     const roomId = routeParam(params, "roomId");
     return snapshotResponse(env, roomId, user.uid, await createTripPlace(db, user.uid, roomId, await readJson<TripPlaceInput>(request)), 201, corsHeaders);
@@ -275,6 +283,16 @@ async function snapshotResponse(
 
 async function notifyRoom(env: Env, roomId: string, snapshot: unknown, actorUserId: string): Promise<void> {
   await env.TRIP_ROOM.getByName(roomId).broadcastSnapshot(snapshot, actorUserId);
+}
+
+export async function disconnectUserFromTrips(env: Env, db: Client, email: string): Promise<void> {
+  const result = await db.execute({
+    sql: "SELECT m.room_id, m.user_id FROM trip_members m INNER JOIN users u ON u.id = m.user_id WHERE u.email = ?",
+    args: [email]
+  });
+  await Promise.all(result.rows.map((row) =>
+    env.TRIP_ROOM.getByName(String(row.room_id)).disconnectUser(String(row.user_id))
+  ));
 }
 
 function realtimeSecret(env: Env): Uint8Array {

@@ -169,6 +169,23 @@ export function resolveAccessDecision(
   return { allowed: false, role: null };
 }
 
+export async function assertActiveAccess(db: Client, userId: string, env: Pick<Env, "OWNER_EMAIL">): Promise<void> {
+  const result = await db.execute({
+    sql: `
+      SELECT u.email, g.active
+      FROM users u
+      LEFT JOIN access_grants g ON g.email = u.email
+      WHERE u.id = ?
+      LIMIT 1
+    `,
+    args: [userId]
+  });
+  const row = result.rows[0];
+  if (!row || !resolveAccessDecision(String(row["email"]), { role: "member", active: Number(row["active"]) }, env).allowed) {
+    throw new HttpError(403, "forbidden");
+  }
+}
+
 function mapAccessGrantRow(row: DbRow): AccessGrantRow {
   const role = readDbString(row, "role");
   if (role !== "owner" && role !== "member") {

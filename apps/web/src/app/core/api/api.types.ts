@@ -33,6 +33,7 @@ export interface ExpenseRoom {
   id: string;
   ownerUserId: string;
   name: string;
+  inviteToken: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -348,7 +349,6 @@ export interface TripInvitePreview {
 }
 
 export interface PublicTripRoom {
-  id: string;
   title: string;
   destination: string;
   startDate: string;

@@ -154,6 +154,7 @@ function roomDetail(): ExpenseRoomDetail {
     room: {
       id: "room-1",
       ownerUserId: "owner-user",
+      inviteToken: null,
       name: "Jantar",
       createdAt: "2026-06-05T00:00:00Z",
       updatedAt: "2026-06-05T00:00:00Z"

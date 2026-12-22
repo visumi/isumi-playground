@@ -125,7 +125,6 @@ export async function listTripRooms(db: Client, userId: string) {
 
 export async function createTripRoom(db: Client, user: AuthUser, payload: TripRoomInput) {
   const roomId = crypto.randomUUID();
-  const publicShareToken = generateTripPublicShareToken();
   const title = text(payload.title, "Nova viagem", 120);
   const destination = text(payload.destination, "Destino a definir", 160);
   const startDate = date(payload.startDate, "start_date");
@@ -140,10 +139,10 @@ export async function createTripRoom(db: Client, user: AuthUser, payload: TripRo
     {
       sql: `
         INSERT INTO trip_rooms
-          (id, owner_user_id, title, destination, start_date, end_date, timezone, public_share_token)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+          (id, owner_user_id, title, destination, start_date, end_date, timezone)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
       `,
-      args: [roomId, user.uid, title, destination, startDate, endDate, timezone, publicShareToken]
+      args: [roomId, user.uid, title, destination, startDate, endDate, timezone]
     },
     {
       sql: "INSERT INTO trip_members (room_id, user_id, role) VALUES (?, ?, 'owner')",
@@ -334,8 +333,8 @@ export async function getPublicTripSnapshot(db: Client, publicShareToken: string
   ]);
 
   return {
+    // Sem o id da sala: ele funciona como convite de edição.
     room: {
-      id: room.id,
       title: room.title,
       destination: room.destination,
       startDate: room.start_date,
@@ -409,6 +408,15 @@ export async function ensureTripPublicShareToken(db: Client, userId: string, roo
   const token = updated.rows[0]?.public_share_token;
   if (!token) throw new HttpError(500, "public_share_token_unavailable");
   return { publicShareToken: String(token) };
+}
+
+export async function disableTripPublicShareToken(db: Client, userId: string, roomId: string) {
+  await assertTripMember(db, roomId, userId);
+  await db.execute({
+    sql: "UPDATE trip_rooms SET public_share_token = NULL, revision = revision + 1, updated_at = CURRENT_TIMESTAMP WHERE id = ?",
+    args: [roomId]
+  });
+  return getTripSnapshot(db, userId, roomId);
 }
 
 export async function acceptTripRoom(db: Client, userId: string, roomId: string) {

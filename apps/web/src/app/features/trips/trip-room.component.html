@@ -206,6 +206,15 @@
               Copiar visão pública
             </isumi-button>
           </isumi-tooltip>
+          @if (snapshot.room.publicShareToken) {
+          <isumi-tooltip label="Desativar visão pública">
+            <isumi-button variant="secondary-destructive" iconOnly type="button" ariaLabel="Desativar visão pública da viagem"
+              (click)="openDisablePublicLinkModal()">
+              <svg icon lucideLink2Off class="size-4" aria-hidden="true"></svg>
+              Desativar visão pública
+            </isumi-button>
+          </isumi-tooltip>
+          }
         </div>
       </div>
 

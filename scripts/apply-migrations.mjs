@@ -72,9 +72,7 @@ async function seedAccessGrants() {
       sql: `
         INSERT INTO access_grants (email, role, active, created_at, updated_at)
         VALUES (?, 'member', 1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
-        ON CONFLICT(email) DO UPDATE SET
-          active = 1,
-          updated_at = CURRENT_TIMESTAMP
+        ON CONFLICT(email) DO NOTHING
       `,
       args: [email]
     });

@@ -39,6 +39,7 @@ import {
   LucideGripVertical,
   LucideLandmark,
   LucideLink,
+  LucideLink2Off,
   LucideList,
   LucideLocateFixed,
   LucideMap,
@@ -408,6 +409,43 @@ export class DeleteTripRoomModalComponent {
 }
 
 @Component({
+  selector: "isumi-disable-trip-public-link-modal",
+  standalone: true,
+  imports: [IsumiButtonComponent, LucideLink2Off, LucideX],
+  template: `
+    <div class="grid gap-5">
+      <header class="flex items-start justify-between gap-4">
+        <div>
+          <div class="mb-3 grid size-10 place-items-center rounded-sm bg-destructive/15 text-on-destructive">
+            <svg lucideLink2Off class="size-5" aria-hidden="true"></svg>
+          </div>
+          <h2 class="m-0 text-xl font-semibold">Desativar visão pública</h2>
+          <p class="m-0 mt-2 max-w-[52ch] text-sm leading-6 text-muted-foreground">
+            Quem tem o link público deixará de ver a viagem. Se você compartilhar de novo, será criado outro link.
+          </p>
+        </div>
+        <isumi-button class="max-sm:hidden" variant="ghost" size="sm" iconOnly ariaLabel="Fechar confirmação" (click)="modalRef.close(false)">
+          <svg icon lucideX class="size-4" aria-hidden="true"></svg>
+          Fechar
+        </isumi-button>
+      </header>
+
+      <footer class="flex justify-end gap-2 max-sm:grid max-sm:grid-cols-1">
+        <isumi-button mobileFull variant="secondary" type="button" [disabled]="modalRef.processing()" (click)="modalRef.close(false)">Cancelar</isumi-button>
+        <isumi-button mobileFull variant="destructive" type="button" [loading]="modalRef.processing()" (click)="modalRef.submit(true)">
+          <svg icon lucideLink2Off class="size-4" aria-hidden="true"></svg>
+          Desativar link
+        </isumi-button>
+      </footer>
+    </div>
+  `,
+  changeDetection: ChangeDetectionStrategy.OnPush
+})
+export class DisableTripPublicLinkModalComponent {
+  readonly modalRef = injectIsumiModalRef<void, boolean>();
+}
+
+@Component({
   selector: "isumi-delete-trip-place-modal",
   standalone: true,
   imports: [IsumiButtonComponent, LucideTrash2, LucideX],
@@ -481,6 +519,7 @@ export class DeleteTripPlaceModalComponent {
     LucideFootprints,
     LucideGripVertical,
     LucideLink,
+    LucideLink2Off,
     LucideList,
     LucideLocateFixed,
     LucideMap,
@@ -1409,10 +1448,30 @@ export class TripRoomComponent implements OnInit, OnDestroy {
       const path = this.router.serializeUrl(this.router.createUrlTree(["/trips/public", publicShareToken]));
       await this.clipboard.copyText(`${window.location.origin}${path}`);
       this.toast.success("Link público da viagem copiado.");
+      const snapshot = this.store.snapshot();
+      if (snapshot) this.store.setSnapshot({ ...snapshot, room: { ...snapshot.room, publicShareToken } });
     } catch {
       this.toast.error("Não foi possível copiar o link público da viagem.");
     } finally {
       this.sharingPublicLink.set(false);
+    }
+  }
+
+  openDisablePublicLinkModal(): void {
+    this.modal.open<DisableTripPublicLinkModalComponent, void, boolean>(DisableTripPublicLinkModalComponent, {
+      ariaLabel: "Confirmar desativação do link público",
+      closeOnBackdrop: false,
+      onSubmit: () => this.disablePublicLink()
+    });
+  }
+
+  private async disablePublicLink(): Promise<void> {
+    try {
+      this.store.setSnapshot(await firstValueFrom(this.trips.disablePublicShareToken(this.roomId())));
+      this.toast.success("Link público desativado.");
+    } catch (error) {
+      this.toast.error("Não foi possível desativar o link público.");
+      throw error;
     }
   }
 
