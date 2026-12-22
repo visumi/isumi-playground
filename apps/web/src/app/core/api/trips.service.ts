@@ -46,6 +46,14 @@ export class TripsService {
     return this.http.post<TripSnapshot>(`${this.baseUrl}/${roomId}/places`, payload);
   }
 
+  importPlaces(roomId: string, url: string): Observable<TripSnapshot> {
+    return this.http.post<TripSnapshot>(`${this.baseUrl}/${roomId}/places/import`, { url });
+  }
+
+  fillPlaceAddresses(roomId: string): Observable<TripSnapshot> {
+    return this.http.post<TripSnapshot>(`${this.baseUrl}/${roomId}/places/addresses`, {});
+  }
+
   updatePlace(roomId: string, placeId: string, payload: UpsertTripPlaceRequest): Observable<TripSnapshot> {
     return this.http.patch<TripSnapshot>(`${this.baseUrl}/${roomId}/places/${placeId}`, payload);
   }

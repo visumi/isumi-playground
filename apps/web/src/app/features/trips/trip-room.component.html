@@ -2,34 +2,33 @@
   <isumi-breadcrumb [items]="breadcrumbItems()" />
 
   @if (loading()) {
-  <div class="grid animate-pulse gap-5" aria-label="Carregando planejamento da viagem" aria-busy="true">
+  <div class="grid animate-pulse gap-5 motion-reduce:animate-none" aria-label="Carregando planejamento da viagem" aria-busy="true">
     <header class="grid gap-4 rounded-lg bg-card p-5">
       <div class="flex flex-wrap items-start justify-between gap-4">
-        <div class="grid min-w-0 flex-1 gap-2">
-          <span class="h-4 w-24 rounded-sm bg-muted"></span>
-          <span class="h-7 w-64 max-w-full rounded-sm bg-secondary"></span>
-          <span class="h-4 w-80 max-w-full rounded-sm bg-muted"></span>
+        <div class="min-w-0">
+          <span class="block h-5 w-24 rounded-sm bg-muted"></span>
+          <span class="mt-1 block h-8 w-64 max-w-full rounded-sm bg-secondary"></span>
+          <span class="mt-2 block h-5 w-80 max-w-full rounded-sm bg-muted"></span>
         </div>
-        <div class="flex shrink-0 gap-1">
-          <span class="size-10 rounded-sm bg-secondary"></span>
-          <span class="size-10 rounded-sm bg-secondary"></span>
-          <span class="size-10 rounded-sm bg-secondary"></span>
+        <div class="flex gap-1">
+          @for (action of [1, 2, 3]; track action) {
+          <span class="size-11 rounded-md bg-secondary"></span>
+          }
         </div>
       </div>
 
       <div class="flex flex-wrap items-center justify-between gap-3 rounded-md bg-secondary/45 px-3 py-2.5">
         <div class="flex min-w-0 items-center gap-3">
           <span class="size-8 shrink-0 rounded-sm bg-muted"></span>
-          <div class="grid gap-2">
-            <span class="h-4 w-24 rounded-sm bg-muted"></span>
+          <div class="grid gap-1">
+            <span class="h-4 w-20 rounded-sm bg-muted"></span>
             <span class="h-3 w-36 rounded-sm bg-muted/80"></span>
           </div>
         </div>
         <div class="flex -space-x-2">
-          <span class="size-7 rounded-full bg-muted"></span>
-          <span class="size-7 rounded-full bg-muted"></span>
-          <span class="size-7 rounded-full bg-muted"></span>
-          <span class="size-7 rounded-full bg-muted"></span>
+          @for (member of [1, 2, 3]; track member) {
+          <span class="size-8 rounded-full bg-muted ring-2 ring-card"></span>
+          }
         </div>
       </div>
     </header>
@@ -37,46 +36,43 @@
     <div class="grid grid-cols-[22rem_minmax(0,1fr)] items-start gap-5 max-xl:grid-cols-1">
       <aside class="grid gap-4">
         <section class="overflow-hidden rounded-lg bg-card">
-          <header class="grid gap-2 px-4 pb-3 pt-4">
-            <div class="flex items-start justify-between gap-3">
-              <div class="flex min-w-0 items-center gap-2">
-                <span class="size-8 shrink-0 rounded-md bg-secondary"></span>
-                <span class="h-5 w-32 rounded-sm bg-secondary"></span>
-                <span class="h-5 w-8 rounded-full bg-secondary"></span>
-              </div>
-              <div class="flex shrink-0 gap-1">
-                <span class="size-8 rounded-sm bg-secondary"></span>
-                <span class="size-8 rounded-sm bg-secondary"></span>
-              </div>
+          <header class="flex items-start justify-between gap-2 px-4 pb-3 pt-4">
+            <div class="flex min-w-0 items-center gap-2">
+              <span class="size-8 shrink-0 rounded-md bg-secondary"></span>
+              <span class="h-5 w-28 rounded-sm bg-secondary"></span>
+              <span class="h-5 w-8 shrink-0 rounded-full bg-secondary"></span>
             </div>
-            <span class="h-3 w-64 max-w-full rounded-sm bg-muted"></span>
+            <div class="flex shrink-0 gap-1">
+              @for (action of [1, 2, 3]; track action) {
+              <span class="size-9 rounded-md bg-secondary"></span>
+              }
+            </div>
           </header>
 
-          <div class="grid gap-3 bg-background/35 px-4 py-4">
+          <div class="grid gap-3 border-t border-border px-4 py-4">
             <div class="grid grid-cols-2 gap-1 rounded-md bg-background/65 p-1">
-              <span class="h-8 rounded-sm bg-secondary"></span>
-              <span class="h-8 rounded-sm bg-muted"></span>
+              <span class="h-9 rounded-[0.625rem] bg-secondary"></span>
+              <span class="h-9 rounded-[0.625rem] bg-muted/60"></span>
             </div>
             <div class="grid gap-2">
+              @for (placeCard of [1, 2, 3]; track placeCard) {
               <div class="grid gap-3 rounded-md bg-secondary p-3">
                 <div class="flex items-start gap-2.5">
                   <span class="size-10 shrink-0 rounded-md bg-muted"></span>
                   <span class="grid min-w-0 flex-1 gap-2">
-                    <span class="h-4 w-36 max-w-full rounded-sm bg-muted"></span>
-                    <span class="h-3 w-24 rounded-sm bg-muted/80"></span>
+                    <span class="h-4 w-32 max-w-full rounded-sm bg-muted"></span>
+                    <span class="h-3 w-20 rounded-sm bg-muted/80"></span>
                   </span>
+                  <span class="size-9 shrink-0 rounded-md bg-muted/60"></span>
+                  <span class="size-9 shrink-0 rounded-md bg-muted/60"></span>
                 </div>
                 <span class="h-3 w-full rounded-sm bg-muted/80"></span>
-              </div>
-              <div class="grid gap-3 rounded-md bg-secondary p-3">
-                <div class="flex items-start gap-2.5">
-                  <span class="size-10 shrink-0 rounded-md bg-muted"></span>
-                  <span class="grid min-w-0 flex-1 gap-2">
-                    <span class="h-4 w-44 max-w-full rounded-sm bg-muted"></span>
-                    <span class="h-3 w-28 rounded-sm bg-muted/80"></span>
-                  </span>
+                <div class="flex items-center gap-2 border-t border-border/70 pt-2">
+                  <span class="size-9 rounded-md bg-muted/60"></span>
+                  <span class="h-3 w-44 max-w-full rounded-sm bg-muted/80"></span>
                 </div>
               </div>
+              }
             </div>
           </div>
         </section>
@@ -87,21 +83,24 @@
               <div class="flex min-w-0 items-center gap-2">
                 <span class="size-8 shrink-0 rounded-md bg-secondary"></span>
                 <span class="h-5 w-28 rounded-sm bg-secondary"></span>
-                <span class="h-5 w-8 rounded-full bg-secondary"></span>
+                <span class="h-5 w-6 rounded-full bg-secondary"></span>
               </div>
-              <span class="size-8 shrink-0 rounded-sm bg-secondary"></span>
+              <span class="size-9 shrink-0 rounded-md bg-secondary"></span>
             </div>
-            <span class="h-3 w-56 max-w-full rounded-sm bg-muted"></span>
+            <span class="h-3 w-full rounded-sm bg-muted"></span>
+            <span class="h-3 w-2/5 rounded-sm bg-muted"></span>
           </header>
 
-          <div class="grid gap-2.5 bg-background/35 px-4 py-4">
+          <div class="border-t border-border px-4 py-4">
             <div class="grid gap-3 rounded-md bg-secondary p-3">
               <div class="flex items-start gap-2.5">
                 <span class="size-10 shrink-0 rounded-md bg-muted"></span>
                 <span class="grid min-w-0 flex-1 gap-2">
-                  <span class="h-4 w-40 max-w-full rounded-sm bg-muted"></span>
-                  <span class="h-3 w-32 rounded-sm bg-muted/80"></span>
+                  <span class="h-4 w-32 max-w-full rounded-sm bg-muted"></span>
+                  <span class="h-3 w-36 max-w-full rounded-sm bg-muted/80"></span>
                 </span>
+                <span class="size-9 shrink-0 rounded-md bg-muted/60"></span>
+                <span class="size-9 shrink-0 rounded-md bg-muted/60"></span>
               </div>
               <span class="h-3 w-full rounded-sm bg-muted/80"></span>
             </div>
@@ -112,56 +111,61 @@
       <main class="grid min-w-0 gap-4">
         <div class="grid gap-3 rounded-lg bg-card px-4 py-3">
           <div class="flex items-center justify-between gap-3">
-            <div class="grid gap-2">
+            <div class="grid gap-1.5">
               <span class="h-3 w-28 rounded-sm bg-muted"></span>
-              <span class="h-4 w-24 rounded-sm bg-secondary"></span>
+              <span class="h-4 w-20 rounded-sm bg-secondary"></span>
             </div>
             <div class="flex flex-wrap justify-end gap-1">
-              <span class="size-8 rounded-sm bg-secondary"></span>
-              <span class="size-8 rounded-sm bg-secondary"></span>
-              <span class="size-8 rounded-sm bg-secondary"></span>
-            </div>
-          </div>
-          <span class="h-2 rounded-full bg-secondary"></span>
-          <div class="overflow-hidden rounded-md bg-background/45 px-2 py-2.5">
-            <div class="grid grid-cols-5 gap-1 max-md:grid-cols-3">
-              @for (dayPlaceholder of [1, 2, 3, 4, 5]; track dayPlaceholder) {
-              <div class="grid min-h-[4.75rem] content-start justify-items-center gap-1 rounded-md bg-secondary px-2 py-1.5">
-                <span class="size-8 rounded-full bg-muted"></span>
-                <span class="h-3 w-10 rounded-sm bg-muted"></span>
-                <span class="h-3 w-14 rounded-sm bg-muted/80"></span>
-              </div>
+              @for (action of [1, 2, 3]; track action) {
+              <span class="size-9 rounded-md bg-secondary"></span>
               }
             </div>
           </div>
+          <span class="h-2 rounded-full bg-secondary"></span>
         </div>
 
-        <section class="grid min-h-[28rem] gap-5 rounded-lg bg-card p-5">
+        <section class="relative grid min-w-0 gap-5 rounded-lg bg-card p-5 shadow-md">
+          <span class="absolute inset-0 overflow-hidden rounded-lg">
+            <span class="block h-1 bg-primary/30"></span>
+          </span>
           <header class="flex items-start justify-between gap-4">
-            <div class="grid gap-2">
+            <div class="grid min-w-0 gap-2">
               <span class="h-5 w-16 rounded-sm bg-secondary"></span>
-              <span class="h-6 w-48 max-w-full rounded-sm bg-muted"></span>
+              <span class="h-5 w-56 max-w-full rounded-sm bg-muted"></span>
             </div>
             <div class="flex shrink-0 gap-1">
-              <span class="size-8 rounded-sm bg-secondary"></span>
-              <span class="size-8 rounded-sm bg-secondary"></span>
+              <span class="size-9 rounded-md bg-secondary"></span>
+              <span class="size-9 rounded-md bg-secondary"></span>
             </div>
           </header>
 
-          <div class="grid gap-3 rounded-lg bg-secondary/65 p-3">
-            <div class="flex items-start gap-3">
-              <span class="size-8 shrink-0 rounded-md bg-muted"></span>
-              <span class="grid min-w-0 flex-1 gap-2">
-                <span class="h-4 w-44 max-w-full rounded-sm bg-muted"></span>
-                <span class="h-3 w-36 rounded-sm bg-muted/80"></span>
-              </span>
-            </div>
+          <div class="flex items-start gap-3 rounded-lg bg-secondary/65 p-3">
+            <span class="size-8 shrink-0 rounded-md bg-muted"></span>
+            <span class="grid min-w-0 flex-1 gap-2">
+              <span class="h-4 w-44 max-w-full rounded-sm bg-muted"></span>
+              <span class="h-3 w-36 rounded-sm bg-muted/80"></span>
+            </span>
           </div>
 
-          <div class="grid content-start gap-2 rounded-lg bg-background/65 p-2">
-            <span class="h-28 rounded-lg bg-secondary/80"></span>
-            <span class="h-10 rounded-md bg-secondary/55"></span>
-            <span class="h-28 rounded-lg bg-secondary/80"></span>
+          <div class="grid gap-2 rounded-lg bg-background/65 p-2">
+            @for (stop of [1, 2, 3]; track stop) {
+            @if (!$first) {
+            <div class="mx-2 flex min-h-10 items-center gap-2.5 px-3">
+              <span class="size-6 shrink-0 rounded-full bg-secondary"></span>
+              <span class="h-3 w-24 rounded-sm bg-muted/80"></span>
+            </div>
+            }
+            <div class="flex items-start gap-3 rounded-lg bg-secondary/85 p-3.5">
+              <span class="size-9 shrink-0 rounded-md bg-muted/60"></span>
+              <span class="size-11 shrink-0 rounded-md bg-muted"></span>
+              <span class="grid min-w-0 flex-1 gap-2">
+                <span class="h-4 w-44 max-w-full rounded-sm bg-muted"></span>
+                <span class="h-3 w-3/4 rounded-sm bg-muted/80 max-md:hidden"></span>
+              </span>
+              <span class="size-9 shrink-0 rounded-md bg-muted/60 max-md:hidden"></span>
+              <span class="size-9 shrink-0 rounded-md bg-muted/60"></span>
+            </div>
+            }
           </div>
         </section>
       </main>
@@ -251,13 +255,13 @@
       <aside class="grid gap-4 xl:sticky xl:top-6 xl:self-start">
         <section class="overflow-visible rounded-lg bg-card" aria-labelledby="places-library-title">
           <header class="grid gap-2 px-4 pb-3 pt-4">
-            <div class="flex items-start justify-between gap-3">
-              <div class="flex min-w-0 flex-wrap items-center gap-2">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex min-w-0 items-center gap-2">
                 <span class="grid size-8 shrink-0 place-items-center rounded-md bg-primary/15 text-on-primary">
                   <svg lucideMapPin class="size-4" aria-hidden="true"></svg>
                 </span>
-                <h2 id="places-library-title" class="m-0 text-base font-semibold">Lugares salvos</h2>
-                <span class="rounded-full bg-secondary px-2 py-0.5 text-caption font-semibold text-subtle">
+                <h2 id="places-library-title" class="m-0 truncate text-base font-semibold">Lugares salvos</h2>
+                <span class="shrink-0 rounded-full bg-secondary px-2 py-0.5 text-caption font-semibold text-subtle">
                   {{ store.places().length }}
                 </span>
               </div>
@@ -271,6 +275,13 @@
                     Visualizar mapa geral
                   </isumi-button>
                 </isumi-tooltip>
+                <isumi-tooltip label="Importar do Google Maps">
+                  <isumi-button variant="secondary" size="sm" iconOnly ariaLabel="Importar do Google Maps" type="button"
+                    (click)="openImportPlaces()">
+                    <svg icon lucideDownload class="size-4" aria-hidden="true"></svg>
+                    Importar do Maps
+                  </isumi-button>
+                </isumi-tooltip>
                 <isumi-button variant="secondary" size="sm" iconOnly ariaLabel="Criar novo lugar" type="button"
                   (click)="openCreatePlace()">
                   <svg icon lucidePlus class="size-4"></svg>
@@ -278,9 +289,12 @@
                 </isumi-button>
               </div>
             </div>
-            <p class="m-0 text-xs leading-5 text-subtle">
-              Ideias para distribuir pelos dias e transformar em paradas do roteiro.
-            </p>
+            @if (pendingAddresses() > 0) {
+            <isumi-button fullWidth variant="secondary" size="sm" type="button" [loading]="fillingAddresses()" (click)="fillAddresses()">
+              <svg icon lucideLocateFixed class="size-4" aria-hidden="true"></svg>
+              Buscar endereços ({{ pendingAddresses() }})
+            </isumi-button>
+            }
           </header>
 
           <div class="grid gap-3 border-t border-border px-4 py-4">
@@ -564,7 +578,10 @@
         <section #dayPanel
           class="relative grid min-w-0 gap-5 overflow-visible rounded-lg bg-card p-5 shadow-md will-change-[transform,opacity,filter]"
           [attr.aria-labelledby]="'day-new-' + day.id" (pointerdown)="focusDay(day.id)">
-          <span class="absolute inset-x-0 top-0 h-1 rounded-t-lg bg-primary/80" aria-hidden="true"></span>
+          <!-- A moldura recorta a barra na curva do card; o card não pode ter overflow-hidden por causa dos menus. -->
+          <span class="pointer-events-none absolute inset-0 overflow-hidden rounded-lg" aria-hidden="true">
+            <span class="block h-1 bg-primary/80"></span>
+          </span>
           <header class="flex items-start justify-between gap-4">
             <div class="min-w-0">
               <strong class="text-xl font-semibold leading-none text-primary">Dia {{ dayNumber(day) }}</strong>
@@ -1060,12 +1077,14 @@
               <span class="grid size-8 shrink-0 place-items-center rounded-md bg-primary/15 text-on-primary">
                 @switch (activePanel) {
                 @case ("place") { <svg lucideMapPin class="size-4" aria-hidden="true"></svg> }
+                @case ("import") { <svg lucideDownload class="size-4" aria-hidden="true"></svg> }
                 @case ("route") { <svg lucideRoute class="size-4" aria-hidden="true"></svg> }
                 @case ("lodging") { <svg lucideBedDouble class="size-4" aria-hidden="true"></svg> }
                 }
               </span>
               @switch (activePanel) {
               @case ("place") { {{ selectedPlace() ? "Editar lugar" : "Adicionar lugar" }} }
+              @case ("import") { Importar do Google Maps }
               @case ("route") { {{ selectedRoute() ? "Editar trajeto" : "Definir trajeto" }} }
               @case ("lodging") { {{ selectedLodging() ? "Editar hospedagem" : "Adicionar hospedagem" }} }
               }
@@ -1073,6 +1092,7 @@
             <p class="m-0 mt-1 max-w-[52ch] text-sm leading-6 text-muted-foreground">
               @switch (activePanel) {
               @case ("place") { Guarde endereço, categoria e observações para usar este lugar no roteiro. }
+              @case ("import") { Cole o link de uma lista compartilhada para salvar os lugares dela na biblioteca. }
               @case ("route") { Defina como o grupo vai se deslocar entre estes dois pontos. }
               @case ("lodging") { Registre o período e as informações úteis da hospedagem. }
               }
@@ -1083,6 +1103,25 @@
         </header>
 
         @switch (activePanel) {
+        @case ("import") {
+        <form class="grid gap-4" (ngSubmit)="importPlaces()">
+          <div class="grid gap-4 rounded-lg bg-secondary/55 p-3.5">
+            <label class="grid gap-2">
+              <span class="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground">
+                <svg lucideMap class="size-4" aria-hidden="true"></svg>
+                Link da lista
+              </span>
+              <input isumiInput name="importUrl" type="url" [ngModel]="importUrl()"
+                (ngModelChange)="importUrl.set($event)" required placeholder="https://maps.app.goo.gl/...">
+            </label>
+          </div>
+
+          <footer class="flex justify-end gap-2 max-sm:grid max-sm:grid-cols-1">
+            <isumi-button mobileFull variant="secondary" type="button" [disabled]="savingPanel()" (click)="closePanel()">Cancelar</isumi-button>
+            <isumi-button mobileFull type="submit" [loading]="savingPanel()">Importar</isumi-button>
+          </footer>
+        </form>
+        }
         @case ("place") {
         <form class="grid gap-4" (ngSubmit)="savePlace()">
           <div class="grid gap-4 rounded-lg bg-secondary/55 p-3.5">

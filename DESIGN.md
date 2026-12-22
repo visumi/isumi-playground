@@ -13,7 +13,7 @@ A referência visual é a Human Interface Guidelines (skill apple-design), adapt
 - Fundos: `bg-background` (agrupado) com `bg-card` por cima. Campos e controles usam preenchimento `bg-secondary`, sem borda.
 - Vidro (`--glass-bg` + blur) só em barras de navegação flutuantes. Nunca atrás de texto de conteúdo.
 - Raios: 10 / 14 / 18 / 22 px (`rounded-sm/md/lg/xl`). Alvos de toque de pelo menos 44 px.
-- Movimento: curvas `--ease-spring` e `--ease-out`, durações 150 / 300 / 420 ms. Troca de rota com View Transitions, sheets sobem de baixo no celular, skeletons com brilho deslizante. Tudo respeita `prefers-reduced-motion`; blur respeita `prefers-reduced-transparency`.
+- Movimento: curvas `--ease-spring` e `--ease-out`, durações 150 / 300 / 420 ms. Troca de rota com View Transitions, sheets sobem de baixo no celular, skeletons sem brilho, só com o pulsar de opacidade. Tudo respeita `prefers-reduced-motion`; blur respeita `prefers-reduced-transparency`.
 - Hover não move nem escala. O estado pressionado (`active:scale-[0.97]`) é a única exceção, como nos apps da Apple.
 - Tipografia: pilha `-apple-system, "SF Pro Text", "SF Pro Display", Inter`. A SF Pro vem do sistema da Apple; não hospedamos os arquivos (licença). Em Windows e Android cai no Inter.
 

@@ -559,6 +559,9 @@ function hasValidCoordinates<T extends { latitude: number | null; longitude: num
                 </div>
             </section>
             }
+              <p class="m-0 mt-6 text-center text-xs text-subtle">
+                Endereços e mapas <a class="underline" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>
+              </p>
             </main>
           </div>
         </div>

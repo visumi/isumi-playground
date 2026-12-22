@@ -19,6 +19,7 @@ import {
   haversineDistanceInMeters,
   linkifyObservationText,
   parseCoordinatePair,
+  pendingAddressCount,
   suggestedLodgingDates,
   tripDayMapMarkerClass
 } from "./trip-room.component";
@@ -62,6 +63,18 @@ describe("googleMapsUrlForAddress", () => {
   it("builds an encoded Google Maps search URL", () => {
     expect(googleMapsUrlForAddress("  Rua São José, 123 - Centro  "))
       .toBe("https://www.google.com/maps/search/?api=1&query=Rua%20S%C3%A3o%20Jos%C3%A9%2C%20123%20-%20Centro");
+  });
+});
+
+describe("pendingAddressCount", () => {
+  it("counts only places that can still get an address", () => {
+    const place = { address: null, latitude: 1, geocodingStatus: "resolved" as const };
+    expect(pendingAddressCount([
+      place,
+      { ...place, address: "Rua A" },
+      { ...place, latitude: null },
+      { ...place, geocodingStatus: "failed" }
+    ])).toBe(1);
   });
 });
 

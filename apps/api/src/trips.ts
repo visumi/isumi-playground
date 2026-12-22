@@ -1,5 +1,6 @@
 import type { Client, InStatement, Row } from "@libsql/client/web";
 import type { AuthUser } from "./shared";
+import { fetchGoogleMapsList, guessPlaceCategory } from "./trip-import";
 import { executeStatementsAtomically, HttpError, toUtcIsoTimestamp } from "./shared";
 
 export type TripPlaceCategory = "food" | "culture" | "nightlife" | "nature" | "shopping" | "other";
@@ -502,6 +503,98 @@ export async function createTripPlace(
     },
     touchRoom(roomId)
   ]);
+  return getTripSnapshot(db, userId, roomId);
+}
+
+export async function importTripPlaces(
+  db: Client,
+  userId: string,
+  roomId: string,
+  payload: { url?: unknown }
+) {
+  await assertTripMember(db, roomId, userId);
+  const imported = await fetchGoogleMapsList(payload.url);
+  const existing = await db.execute({
+    sql: "SELECT name, latitude, longitude FROM trip_places WHERE room_id = ?",
+    args: [roomId]
+  });
+  const key = (name: unknown, latitude: unknown, longitude: unknown) =>
+    `${String(name).toLowerCase()}|${Number(latitude).toFixed(5)}|${Number(longitude).toFixed(5)}`;
+  const known = new Set(existing.rows.map((row) => key(row.name, row.latitude, row.longitude)));
+  const statements: InStatement[] = [];
+
+  for (const place of imported) {
+    const name = place.name.slice(0, 160);
+    const placeKey = key(name, place.latitude, place.longitude);
+    if (known.has(placeKey)) continue;
+    known.add(placeKey);
+    statements.push({
+      sql: `
+        INSERT INTO trip_places
+          (id, room_id, name, category, address, notes, latitude, longitude,
+           created_by_user_id, geocoding_status)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'resolved')
+      `,
+      args: [
+        crypto.randomUUID(),
+        roomId,
+        name,
+        guessPlaceCategory(name, place.notes),
+        nullableText(place.address, 240),
+        nullableText(place.notes, 2000),
+        place.latitude,
+        place.longitude,
+        userId
+      ]
+    });
+  }
+
+  if (statements.length > 0) await executeStatementsAtomically(db, [...statements, touchRoom(roomId)]);
+  return getTripSnapshot(db, userId, roomId);
+}
+
+// Política do Nominatim público: no máximo 1 consulta por segundo e resultado guardado.
+// https://operations.osmfoundation.org/policies/nominatim/
+// shortcut: o intervalo vale por requisição, não entre usuários; usar um limitador global se mais gente importar ao mesmo tempo.
+export async function fillTripPlaceAddresses(
+  db: Client,
+  userId: string,
+  roomId: string,
+  geocoderUrl = "https://nominatim.openstreetmap.org"
+) {
+  await assertTripMember(db, roomId, userId);
+  if (geocoderUrl === "off") throw new HttpError(503, "geocoding_unavailable");
+  const pending = await db.execute({
+    sql: `
+      SELECT id, latitude, longitude FROM trip_places
+      WHERE room_id = ? AND COALESCE(address, '') = '' AND COALESCE(geocoding_status, '') != 'failed'
+        AND latitude IS NOT NULL AND longitude IS NOT NULL
+      ORDER BY created_at, id LIMIT 10
+    `,
+    args: [roomId]
+  });
+  const statements: InStatement[] = [];
+
+  for (const [index, row] of pending.rows.entries()) {
+    if (index > 0) await new Promise((resolve) => setTimeout(resolve, 1100));
+    const response = await fetch(
+      `${geocoderUrl}/reverse?format=jsonv2&zoom=18&accept-language=pt-BR,en&lat=${Number(row.latitude)}&lon=${Number(row.longitude)}`,
+      { headers: { "User-Agent": "isumi-playground-trips/1.0" } }
+    );
+    if (!response.ok) break;
+    const address = nullableText((await response.json<{ display_name?: string }>()).display_name, 240);
+    statements.push({
+      sql: `
+        UPDATE trip_places SET address = ?, geocoded_address = ?, geocoded_at = CURRENT_TIMESTAMP,
+          geocoding_status = ?, version = version + 1, updated_at = CURRENT_TIMESTAMP
+        WHERE id = ? AND room_id = ? AND COALESCE(address, '') = ''
+      `,
+      args: [address, address, address ? "resolved" : "failed", String(row.id), roomId]
+    });
+  }
+
+  if (pending.rows.length > 0 && statements.length === 0) throw new HttpError(502, "geocoding_unavailable");
+  if (statements.length > 0) await executeStatementsAtomically(db, [...statements, touchRoom(roomId)]);
   return getTripSnapshot(db, userId, roomId);
 }
 

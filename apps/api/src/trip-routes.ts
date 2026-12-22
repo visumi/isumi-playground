@@ -20,9 +20,11 @@ import {
   deleteTripRoom,
   disableTripPublicShareToken,
   ensureTripPublicShareToken,
+  fillTripPlaceAddresses,
   getTripInvitePreview,
   getPublicTripSnapshot,
   getTripSnapshot,
+  importTripPlaces,
   listTripRooms,
   moveTripDayItem,
   reorderTripDayItems,
@@ -185,6 +187,14 @@ const tripRoutes: HttpRoute<TripRouteContext>[] = [
   route("POST", /^\/tools\/trips\/(?<roomId>[^/]+)\/places$/, async ({ request, env, db, user, corsHeaders, params }) => {
     const roomId = routeParam(params, "roomId");
     return snapshotResponse(env, roomId, user.uid, await createTripPlace(db, user.uid, roomId, await readJson<TripPlaceInput>(request)), 201, corsHeaders);
+  }),
+  route("POST", /^\/tools\/trips\/(?<roomId>[^/]+)\/places\/import$/, async ({ request, env, db, user, corsHeaders, params }) => {
+    const roomId = routeParam(params, "roomId");
+    return snapshotResponse(env, roomId, user.uid, await importTripPlaces(db, user.uid, roomId, await readJson<{ url?: unknown }>(request)), 201, corsHeaders);
+  }),
+  route("POST", /^\/tools\/trips\/(?<roomId>[^/]+)\/places\/addresses$/, async ({ env, db, user, corsHeaders, params }) => {
+    const roomId = routeParam(params, "roomId");
+    return snapshotResponse(env, roomId, user.uid, await fillTripPlaceAddresses(db, user.uid, roomId, env.NOMINATIM_URL || undefined), 200, corsHeaders);
   }),
   route("PATCH", /^\/tools\/trips\/(?<roomId>[^/]+)\/places\/(?<placeId>[^/]+)$/, async ({ request, env, db, user, corsHeaders, params }) => {
     const roomId = routeParam(params, "roomId");

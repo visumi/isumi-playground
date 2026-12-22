@@ -101,6 +101,23 @@ describe("TripsService", () => {
     request.flush({});
   });
 
+  it("imports places from a shared Maps list", () => {
+    service.importPlaces("trip-1", "https://maps.app.goo.gl/abc").subscribe();
+
+    const request = http.expectOne("http://localhost:8787/tools/trips/trip-1/places/import");
+    expect(request.request.method).toBe("POST");
+    expect(request.request.body).toEqual({ url: "https://maps.app.goo.gl/abc" });
+    request.flush({});
+  });
+
+  it("asks for the next batch of missing addresses", () => {
+    service.fillPlaceAddresses("trip-1").subscribe();
+
+    const request = http.expectOne("http://localhost:8787/tools/trips/trip-1/places/addresses");
+    expect(request.request.method).toBe("POST");
+    request.flush({});
+  });
+
   it("requests a short-lived realtime ticket", () => {
     service.realtimeTicket("trip-1").subscribe();
     const request = http.expectOne("http://localhost:8787/tools/trips/trip-1/realtime-ticket");

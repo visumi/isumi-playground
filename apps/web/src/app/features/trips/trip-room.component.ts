@@ -51,6 +51,7 @@ import {
   LucideMoveRight,
   LucidePencil,
   LucidePin,
+  LucideDownload,
   LucidePlus,
   LucideRoute,
   LucideShare2,
@@ -245,6 +246,10 @@ export function suggestedLodgingDates(room: TripRoom, lodgings: TripLodging[]): 
     checkInDate: lastCheckOutDate || room.startDate,
     checkOutDate: room.endDate
   };
+}
+
+export function pendingAddressCount(places: ReadonlyArray<Pick<TripPlace, "address" | "latitude" | "geocodingStatus">>): number {
+  return places.filter((place) => !place.address && place.latitude !== null && place.geocodingStatus !== "failed").length;
 }
 
 export function tripDayMapMarkerClass(dayNumber: number): string {
@@ -530,6 +535,7 @@ export class DeleteTripPlaceModalComponent {
     LucideMoveRight,
     LucidePencil,
     LucidePin,
+    LucideDownload,
     LucidePlus,
     LucideRoute,
     LucideShare2,
@@ -588,7 +594,7 @@ export class TripRoomComponent implements OnInit, OnDestroy {
   readonly focusedDayId = signal<string | null>(null);
   readonly dayAnimating = signal(false);
   readonly placeTab = signal<"unscheduled" | "scheduled">("unscheduled");
-  readonly panel = signal<"place" | "route" | "lodging" | null>(null);
+  readonly panel = signal<"place" | "route" | "lodging" | "import" | null>(null);
   readonly selectedPlace = signal<TripPlace | null>(null);
   readonly selectedLodging = signal<TripLodging | null>(null);
   readonly selectedItemId = signal<string | null>(null);
@@ -626,6 +632,10 @@ export class TripRoomComponent implements OnInit, OnDestroy {
     { label: "Sala" }
   ]);
 
+  readonly importUrl = signal("");
+  readonly fillingAddresses = signal(false);
+  readonly pendingAddresses = computed(() => pendingAddressCount(this.store.places()));
+  private destroyed = false;
   readonly placeName = signal("");
   readonly placeCategory = signal<TripPlaceCategory>("other");
   readonly placeAddress = signal("");
@@ -719,6 +729,7 @@ export class TripRoomComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.destroyed = true;
     this.setDocumentDragCursor(false);
     this.store.disconnect();
   }
@@ -1107,6 +1118,52 @@ export class TripRoomComponent implements OnInit, OnDestroy {
     this.placeCoordinates.set("");
     this.placeNotes.set("");
     this.openEditorModal("place");
+  }
+
+  openImportPlaces(): void {
+    this.importUrl.set("");
+    this.openEditorModal("import");
+  }
+
+  async importPlaces(): Promise<void> {
+    const url = this.importUrl().trim();
+    if (!url || this.savingPanel()) return;
+    const before = this.store.places().length;
+    this.savingPanel.set(true);
+    try {
+      const snapshot = await firstValueFrom(this.trips.importPlaces(this.roomId(), url));
+      const added = snapshot.places.length - before;
+      this.store.setSnapshot(snapshot);
+      this.closePanel();
+      this.toast.success(added > 0 ? `Lugares importados: ${added}.` : "Nenhum lugar novo na lista.");
+      void this.fillAddresses();
+    } catch {
+      this.toast.error("Não foi possível importar a lista. Confira se o link é de uma lista compartilhada.");
+    } finally {
+      this.savingPanel.set(false);
+    }
+  }
+
+  // Vai em lotes porque o OpenStreetMap aceita só uma consulta por segundo.
+  async fillAddresses(): Promise<void> {
+    if (this.fillingAddresses()) return;
+    this.fillingAddresses.set(true);
+    const roomId = this.roomId();
+    try {
+      let pending = this.pendingAddresses();
+      while (pending > 0 && !this.destroyed) {
+        const snapshot = await firstValueFrom(this.trips.fillPlaceAddresses(roomId));
+        if (this.destroyed) return;
+        this.store.setSnapshot(snapshot);
+        const next = pendingAddressCount(snapshot.places);
+        if (next >= pending) break;
+        pending = next;
+      }
+    } catch {
+      this.toast.error("Não foi possível buscar os endereços agora. Tente novamente mais tarde.");
+    } finally {
+      this.fillingAddresses.set(false);
+    }
   }
 
   openEditPlace(place: TripPlace, item?: TripDayItem): void {
@@ -1763,7 +1820,7 @@ export class TripRoomComponent implements OnInit, OnDestroy {
     await this.store.load(this.roomId());
   }
 
-  private openEditorModal(panel: "place" | "route" | "lodging"): void {
+  private openEditorModal(panel: "place" | "route" | "lodging" | "import"): void {
     const template = this.editorModal;
     if (!template) return;
 
@@ -1801,8 +1858,9 @@ export class TripRoomComponent implements OnInit, OnDestroy {
     });
   }
 
-  private editorAriaLabel(panel: "place" | "route" | "lodging"): string {
+  private editorAriaLabel(panel: "place" | "route" | "lodging" | "import"): string {
     return {
+      import: "Importar do Google Maps",
       place: this.selectedPlace() ? "Editar lugar" : "Adicionar lugar",
       route: this.selectedRoute() ? "Editar trajeto" : "Definir trajeto",
       lodging: this.selectedLodging() ? "Editar hospedagem" : "Adicionar hospedagem"

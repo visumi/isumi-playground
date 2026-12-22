@@ -1,6 +1,8 @@
 import { createClient, type Client, type InStatement } from "@libsql/client/web";
 
 export interface Env {
+  /** Troca o servidor de geocodificação sem publicar código; "off" desliga. */
+  NOMINATIM_URL?: string;
   TURSO_URL: string;
   TURSO_AUTH_TOKEN: string;
   FIREBASE_PROJECT_ID: string;

@@ -10,11 +10,7 @@ import { IsumiModalHostComponent, IsumiToastHostComponent } from "./shared/ui";
   template: `
     @if (initialLoading()) {
       <div class="global-app-loading" role="status" aria-label="Carregando playground">
-        <div class="global-app-loading__logo" aria-hidden="true">泉</div>
-        <div class="global-app-loading__bar" aria-hidden="true">
-          <span></span>
-        </div>
-      </div>
+        <div class="global-app-loading__logo" aria-hidden="true">泉</div>      </div>
     }
     <router-outlet />
     <isumi-modal-host />

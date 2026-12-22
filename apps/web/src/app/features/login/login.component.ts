@@ -1,13 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from "@angular/core";
 import { ActivatedRoute } from "@angular/router";
 import { AuthService } from "../../core/auth/auth.service";
-import { IsumiToastService } from "../../shared/ui";
-import { LoginVeilComponent } from "./login-veil.component";
+import { IsumiButtonComponent, IsumiToastService } from "../../shared/ui";
+import { GradientAsciiComponent } from "./gradient-ascii.component";
 
 @Component({
   selector: "isumi-login",
   standalone: true,
-  imports: [LoginVeilComponent],
+  imports: [IsumiButtonComponent, GradientAsciiComponent],
   templateUrl: "./login.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush
 })
