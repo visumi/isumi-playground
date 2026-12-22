@@ -31,3 +31,27 @@ export function groupByDay<T extends { createdAt: string }>(items: T[], now = ne
 
   return [...groups.values()];
 }
+
+export type SortOrder = "recent" | "oldest" | "highest" | "lowest";
+
+// Por data mantém os grupos por dia; por valor vira uma lista única.
+export function sortAndGroup<T extends { createdAt: string; amountCents: number }>(
+  items: T[],
+  order: SortOrder,
+  now = new Date()
+): DayGroup<T>[] {
+  if (order === "recent" || order === "oldest") {
+    const groups = groupByDay(items, now);
+    return order === "recent" ? groups : groups.reverse().map((group) => ({ ...group, items: group.items.reverse() }));
+  }
+
+  if (items.length === 0) {
+    return [];
+  }
+
+  const direction = order === "highest" ? -1 : 1;
+  const sorted = [...items].sort((a, b) =>
+    direction * (a.amountCents - b.amountCents) || b.createdAt.localeCompare(a.createdAt));
+
+  return [{ key: order, label: order === "highest" ? "Maiores valores" : "Menores valores", items: sorted }];
+}

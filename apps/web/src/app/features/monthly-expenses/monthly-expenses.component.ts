@@ -37,11 +37,12 @@ import { MonthlyExpenseDetail, MonthlyExpenseItem, MonthlyExpenseMonth, MonthlyE
 import { IsumiButtonComponent, IsumiDownloadService, IsumiEmptyStateComponent, IsumiFilterChipComponent, IsumiInputDirective, IsumiModalService, IsumiSelectDirective, IsumiTabComponent, IsumiTagComponent, IsumiTagTone, IsumiToastService, IsumiTooltipComponent } from "../../shared/ui";
 import { IsumiPageHeaderComponent } from "../../shared/ui/page-header.component";
 import { formatBrl, formatMoneyInput, normalizeDecimalInput, parseMoneyCents } from "../../shared/utils/money";
+import { tween } from "../../shared/utils/tween";
 import { environment } from "../../../environments/environment";
 import { finalize, firstValueFrom } from "rxjs";
 
 import { categoryIcon, paymentIcon, paymentTone, typeIcon, PAYMENT_LOGOS } from "./catalog-icons";
-import { groupByDay } from "./group-by-day";
+import { sortAndGroup, type SortOrder } from "./group-by-day";
 import { installmentsInProgress } from "./installments-in-progress";
 import {
   CATALOG_PALETTE,
@@ -170,6 +171,7 @@ export class MonthlyExpensesComponent implements OnInit {
   readonly selectedView = signal<MonthlyExpenseView>("list");
   readonly insightMode = signal<MonthlyExpenseInsightMode>("category");
   readonly typeFilter = signal<MonthlyExpenseType | "ALL">("ALL");
+  readonly sortOrder = signal<SortOrder>("recent");
   readonly categoryFilter = signal("ALL");
   readonly paymentFilter = signal("ALL");
   readonly csvErrors = signal<Array<{ line: number; message: string }>>([]);
@@ -204,32 +206,27 @@ export class MonthlyExpensesComponent implements OnInit {
   });
   // Um único valor animado move preenchimento, marcador e cor da faixa juntos.
   readonly shownProgress = signal(0);
-  private progressFrame = 0;
-  private readonly progressTween = effect(() => {
+  private readonly progressTween = effect((onCleanup) => {
     const target = this.variableProgress();
-    untracked(() => this.tweenProgress(target));
+    untracked(() => onCleanup(tween(this.shownProgress, target, 450 + Math.abs(target - this.shownProgress()) * 6, 4)));
   });
-  private readonly stopProgressTween = this.destroyRef.onDestroy(() => cancelAnimationFrame(this.progressFrame));
 
-  private tweenProgress(target: number): void {
-    cancelAnimationFrame(this.progressFrame);
-    const from = this.shownProgress();
-    if (from === target || matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      this.shownProgress.set(target);
-      return;
-    }
-
-    const duration = 450 + Math.abs(target - from) * 6;
-    const start = performance.now();
-    const step = (now: number) => {
-      const t = Math.min(1, (now - start) / duration);
-      this.shownProgress.set(from + (target - from) * (1 - Math.pow(1 - t, 4)));
-      if (t < 1) {
-        this.progressFrame = requestAnimationFrame(step);
+  private readonly leftoverCents = computed(() => {
+    const summary = this.detail()?.summary;
+    return summary ? summary.incomeCents - summary.monthTotalCents : null;
+  });
+  readonly shownLeftoverCents = signal(0);
+  private readonly leftoverTween = effect((onCleanup) => {
+    const target = this.leftoverCents();
+    untracked(() => {
+      if (target === null) {
+        // O bloco saiu da tela: ao voltar, a contagem recomeça do zero.
+        this.shownLeftoverCents.set(0);
+        return;
       }
-    };
-    this.progressFrame = requestAnimationFrame(step);
-  }
+      onCleanup(tween(this.shownLeftoverCents, target, 1000, 3));
+    });
+  });
 
   readonly variableBands = [
     { track: "bg-success/20", fill: "bg-success", halo: "bg-success/40", text: "text-success" },
@@ -269,7 +266,7 @@ export class MonthlyExpensesComponent implements OnInit {
     });
   });
   readonly installments = computed(() => installmentsInProgress(this.detail()?.items || []));
-  readonly groupedItems = computed(() => groupByDay(this.filteredItems()));
+  readonly groupedItems = computed(() => sortAndGroup(this.filteredItems(), this.sortOrder()));
   readonly insights = computed<MonthlyExpenseInsight[]>(() => {
     const detail = this.detail();
     const totalCents = detail?.summary.monthTotalCents || 0;
@@ -801,6 +798,10 @@ export class MonthlyExpensesComponent implements OnInit {
       });
     };
     reader.readAsText(file);
+  }
+
+  shortDate(isoDate: string): string {
+    return new Date(isoDate).toLocaleDateString("pt-BR", { day: "numeric", month: "short" });
   }
 
   money(amountCents: number): string {

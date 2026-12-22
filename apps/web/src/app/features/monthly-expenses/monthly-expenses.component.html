@@ -43,7 +43,7 @@
         @let leftoverCents = state.summary.incomeCents - state.summary.monthTotalCents;
         <strong class="text-3xl tabular-nums"
           [class.text-success]="leftoverCents >= 0"
-          [class.text-destructive]="leftoverCents < 0">{{ money(leftoverCents) }}</strong>
+          [class.text-destructive]="leftoverCents < 0">{{ money(shownLeftoverCents()) }}</strong>
       </div>
 
       <dl class="m-0 grid grid-cols-2 gap-3">
@@ -308,7 +308,7 @@
     </div>
     }
 
-    <div class="grid grid-cols-[minmax(180px,1fr)_150px_150px_150px] gap-2 max-lg:grid-cols-2 max-sm:grid-cols-1">
+    <div class="grid grid-cols-[minmax(180px,1fr)_150px_150px_150px_150px] gap-2 max-lg:grid-cols-2 max-sm:grid-cols-1">
       <label class="relative">
         <svg lucideSearch
           class="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
@@ -339,6 +339,14 @@
         @for (method of paymentMethods(); track method.id) {
         <option [value]="method.id">{{ method.name }}</option>
         }
+      </select>
+
+      <select isumiSelect size="sm" name="sortOrder" aria-label="Ordenar gastos" [ngModel]="sortOrder()"
+        (ngModelChange)="sortOrder.set($event)">
+        <option value="recent">Mais recentes</option>
+        <option value="oldest">Mais antigos</option>
+        <option value="highest">Maior valor</option>
+        <option value="lowest">Menor valor</option>
       </select>
     </div>
 
@@ -384,6 +392,9 @@
           }
           {{ item.paymentMethodName }}
         </isumi-tag>
+        @if (sortOrder() === 'highest' || sortOrder() === 'lowest') {
+        <span class="ml-1.5 text-caption text-muted-foreground">{{ shortDate(item.createdAt) }}</span>
+        }
       </div>
       <div class="grid shrink-0 justify-items-end gap-1">
         <strong class="text-sm tabular-nums">{{ money(item.amountCents) }}</strong>
