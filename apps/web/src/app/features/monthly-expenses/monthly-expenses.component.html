@@ -191,9 +191,9 @@
       <isumi-tag class="shrink-0" tone="amber">Atalho do iPhone</isumi-tag>
     </div>
 
-    <div class="grid divide-y divide-border/60">
+    <div class="grid gap-2">
       @for (pending of visiblePendingItems(); track pending.id) {
-      <article class="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 py-3 max-sm:grid-cols-[auto_minmax(0,1fr)]">
+      <article class="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-lg bg-muted p-3 max-sm:grid-cols-[auto_minmax(0,1fr)]">
         <span class="grid size-10 place-items-center rounded-full bg-warning/15 text-on-warning" aria-hidden="true">
           <svg lucideDollarSign class="size-5"></svg>
         </span>
