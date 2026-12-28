@@ -2,14 +2,20 @@
 import { assertActiveAccess } from "./access";
 import { executeStatementsAtomically, HttpError, mapDbRows, readDbNumber, readDbString, toUtcIsoTimestamp, type DbRow, type Env } from "./shared";
 
-export type MonthlyExpenseType = "FIXO" | "VARIAVEL" | "RESERVA";
+export type MonthlyExpenseType = "FIXO" | "VARIAVEL" | "RESERVA" | "ENTRADA" | "ENTRADA_FIXA";
+
+// Toda entrada usa esta categoria, e nenhum gasto pode usá-la.
+const INCOME_CATEGORY_ID = "entrada";
+
+function isIncomeType(type: MonthlyExpenseType): boolean {
+  return type === "ENTRADA" || type === "ENTRADA_FIXA";
+}
 
 export interface MonthlyExpenseMonthRow {
   id: string;
   user_id: string;
   year: number;
   month: number;
-  income_cents: number;
   variable_limit_cents: number;
   created_at: string;
   updated_at: string;
@@ -36,7 +42,8 @@ export const MONTHLY_EXPENSE_CATEGORIES: readonly MonthlyExpenseCatalogEntry[] =
   { id: "pets", name: "Pets", color: "#a855f7" },
   { id: "viagem", name: "Viagem", color: "#0ea5e9" },
   { id: "reserva", name: "Investimentos/Reserva", color: "#14b8a6" },
-  { id: "outros", name: "Outros", color: "#94a3b8" }
+  { id: "outros", name: "Outros", color: "#94a3b8" },
+  { id: INCOME_CATEGORY_ID, name: "Entrada", color: "#10b981" }
 ];
 
 export const MONTHLY_EXPENSE_PAYMENT_METHODS: readonly MonthlyExpenseCatalogEntry[] = [
@@ -99,7 +106,6 @@ export interface MonthlyExpenseMonthInput {
 }
 
 export interface MonthlyExpenseMonthSettingsInput {
-  incomeCents?: number;
   variableLimitCents?: number;
 }
 
@@ -138,7 +144,7 @@ const maxShortcutPayloadBytes = 4 * 1024;
 export async function listMonthlyExpenseMonths(db: Client, userId: string) {
   const result = await db.execute({
     sql: `
-      SELECT id, user_id, year, month, income_cents, variable_limit_cents, created_at, updated_at
+      SELECT id, user_id, year, month, variable_limit_cents, created_at, updated_at
       FROM monthly_expense_months
       WHERE user_id = ?
       ORDER BY year DESC, month DESC
@@ -162,15 +168,14 @@ export async function createMonthlyExpenseMonth(db: Client, userId: string, payl
 
   await db.execute({
     sql: `
-      INSERT INTO monthly_expense_months (id, user_id, year, month, income_cents, variable_limit_cents, created_at, updated_at)
-      VALUES (?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+      INSERT INTO monthly_expense_months (id, user_id, year, month, variable_limit_cents, created_at, updated_at)
+      VALUES (?, ?, ?, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
     `,
     args: [
       monthId,
       userId,
       period.year,
       period.month,
-      previous?.income_cents || 0,
       previous?.variable_limit_cents || 0
     ]
   });
@@ -191,16 +196,15 @@ export async function getMonthlyExpenseMonthDetail(db: Client, userId: string, m
 
 export async function updateMonthlyExpenseMonthSettings(db: Client, userId: string, monthId: string, payload: MonthlyExpenseMonthSettingsInput) {
   await assertMonthlyExpenseMonth(db, userId, monthId);
-  const incomeCents = sanitizeNonNegativeCents(payload.incomeCents, "invalid_income");
   const variableLimitCents = sanitizeNonNegativeCents(payload.variableLimitCents, "invalid_variable_limit");
 
   await db.execute({
     sql: `
       UPDATE monthly_expense_months
-      SET income_cents = ?, variable_limit_cents = ?, updated_at = CURRENT_TIMESTAMP
+      SET variable_limit_cents = ?, updated_at = CURRENT_TIMESTAMP
       WHERE id = ? AND user_id = ?
     `,
-    args: [incomeCents, variableLimitCents, monthId, userId]
+    args: [variableLimitCents, monthId, userId]
   });
 
   return getMonthlyExpenseMonthDetail(db, userId, monthId);
@@ -349,6 +353,15 @@ export async function importMonthlyExpenseCsv(db: Client, userId: string, monthI
 
       if (!method) {
         throw new HttpError(400, "metodo_pagamento_nao_cadastrado");
+      }
+
+      const isIncome = isIncomeType(normalized.tipo);
+      if (isIncome !== (category.id === INCOME_CATEGORY_ID)) {
+        throw new HttpError(400, "categoria_incompativel_com_tipo");
+      }
+
+      if (isIncome && normalized.numero_parcelas > 1) {
+        throw new HttpError(400, "entrada_sem_parcelas");
       }
 
       const key = monthlyExpenseDuplicateKey({
@@ -674,7 +687,7 @@ async function findMonthlyExpensePendingById(
 async function findMonthlyExpenseMonth(db: Client, userId: string, monthId: string): Promise<MonthlyExpenseMonthRow | null> {
   const result = await db.execute({
     sql: `
-      SELECT id, user_id, year, month, income_cents, variable_limit_cents, created_at, updated_at
+      SELECT id, user_id, year, month, variable_limit_cents, created_at, updated_at
       FROM monthly_expense_months
       WHERE id = ? AND user_id = ?
       LIMIT 1
@@ -688,7 +701,7 @@ async function findMonthlyExpenseMonth(db: Client, userId: string, monthId: stri
 async function findMonthlyExpenseMonthByPeriod(db: Client, userId: string, year: number, month: number): Promise<MonthlyExpenseMonthRow | null> {
   const result = await db.execute({
     sql: `
-      SELECT id, user_id, year, month, income_cents, variable_limit_cents, created_at, updated_at
+      SELECT id, user_id, year, month, variable_limit_cents, created_at, updated_at
       FROM monthly_expense_months
       WHERE user_id = ? AND year = ? AND month = ?
       LIMIT 1
@@ -702,7 +715,7 @@ async function findMonthlyExpenseMonthByPeriod(db: Client, userId: string, year:
 async function findPreviousMonthlyExpenseMonth(db: Client, userId: string, year: number, month: number): Promise<MonthlyExpenseMonthRow | null> {
   const result = await db.execute({
     sql: `
-      SELECT id, user_id, year, month, income_cents, variable_limit_cents, created_at, updated_at
+      SELECT id, user_id, year, month, variable_limit_cents, created_at, updated_at
       FROM monthly_expense_months
       WHERE user_id = ? AND (year < ? OR (year = ? AND month < ?))
       ORDER BY year DESC, month DESC
@@ -724,10 +737,10 @@ async function ensureMonthlyExpenseMonthByPeriod(db: Client, userId: string, yea
   const monthId = crypto.randomUUID();
   await db.execute({
     sql: `
-      INSERT INTO monthly_expense_months (id, user_id, year, month, income_cents, variable_limit_cents, created_at, updated_at)
-      VALUES (?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+      INSERT INTO monthly_expense_months (id, user_id, year, month, variable_limit_cents, created_at, updated_at)
+      VALUES (?, ?, ?, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
     `,
-    args: [monthId, userId, year, month, previous?.income_cents || 0, previous?.variable_limit_cents || 0]
+    args: [monthId, userId, year, month, previous?.variable_limit_cents || 0]
   });
 
   const created = await findMonthlyExpenseMonth(db, userId, monthId);
@@ -802,7 +815,7 @@ async function copyMonthlySimpleFixedExpenses(db: Client, userId: string, source
       amountCents: item.amount_cents,
       installmentNumber: 1,
       installmentTotal: 1,
-      expenseType: "FIXO",
+      expenseType: item.expense_type,
       installmentGroupId: crypto.randomUUID()
     }));
     targetKeys.add(key);
@@ -815,7 +828,7 @@ async function copyMonthlySimpleFixedExpenses(db: Client, userId: string, source
 }
 
 function isSimpleMonthlyFixedExpense(item: MonthlyExpenseItemRow): boolean {
-  return item.expense_type === "FIXO" && item.installment_number === 1 && item.installment_total === 1;
+  return (item.expense_type === "FIXO" || item.expense_type === "ENTRADA_FIXA") && item.installment_number === 1 && item.installment_total === 1;
 }
 
 function monthlyExpenseSimpleFixedKey(item: MonthlyExpenseItemRow): string {
@@ -840,7 +853,12 @@ async function assertMonthlyExpenseItem(db: Client, userId: string, monthId: str
 }
 
 function sanitizeMonthlyExpenseItemInput(payload: MonthlyExpenseItemInput) {
-  const categoryId = sanitizeRequiredId(payload.categoryId, "missing_category");
+  const expenseType = sanitizeMonthlyExpenseType(payload.expenseType);
+  const isIncome = isIncomeType(expenseType);
+  const categoryId = isIncome ? INCOME_CATEGORY_ID : sanitizeRequiredId(payload.categoryId, "missing_category");
+  if (!isIncome && categoryId === INCOME_CATEGORY_ID) {
+    throw new HttpError(400, "invalid_category");
+  }
   const paymentMethodId = sanitizeRequiredId(payload.paymentMethodId, "missing_payment_method");
   assertMonthlyExpenseCategory(categoryId);
   assertMonthlyExpensePaymentMethod(paymentMethodId);
@@ -850,8 +868,8 @@ function sanitizeMonthlyExpenseItemInput(payload: MonthlyExpenseItemInput) {
     categoryId,
     paymentMethodId,
     totalPurchaseCents: sanitizeAmountCents(payload.totalPurchaseCents),
-    installmentTotal: sanitizeInstallmentTotal(payload.installmentTotal),
-    expenseType: sanitizeMonthlyExpenseType(payload.expenseType)
+    installmentTotal: isIncome ? 1 : sanitizeInstallmentTotal(payload.installmentTotal),
+    expenseType
   };
 }
 
@@ -947,7 +965,6 @@ function buildMonthlyExpenseDetail(
     };
   });
   const summary = calculateMonthlyExpenseSummary({
-    incomeCents: month.income_cents,
     variableLimitCents: month.variable_limit_cents,
     items: detailedItems
   });
@@ -962,10 +979,12 @@ function buildMonthlyExpenseDetail(
 }
 
 export function calculateMonthlyExpenseSummary(input: {
-  incomeCents: number;
   variableLimitCents: number;
   items: Array<{ amountCents: number; expenseType: MonthlyExpenseType }>;
 }) {
+  const incomeCents = input.items
+    .filter((item) => isIncomeType(item.expenseType))
+    .reduce((total, item) => total + item.amountCents, 0);
   const fixedCents = input.items
     .filter((item) => item.expenseType === "FIXO")
     .reduce((total, item) => total + item.amountCents, 0);
@@ -977,14 +996,14 @@ export function calculateMonthlyExpenseSummary(input: {
     .reduce((total, item) => total + item.amountCents, 0);
 
   return {
-    incomeCents: input.incomeCents,
+    incomeCents,
     variableLimitCents: input.variableLimitCents,
     variableSpentCents: variableCents,
     variableRemainingCents: input.variableLimitCents - variableCents,
     fixedTotalCents: fixedCents,
     reserveTotalCents: reserveCents,
     monthTotalCents: fixedCents + variableCents + reserveCents,
-    unallocatedCents: input.incomeCents - fixedCents - input.variableLimitCents
+    unallocatedCents: incomeCents - fixedCents - input.variableLimitCents
   };
 }
 
@@ -1007,7 +1026,6 @@ function mapMonthlyExpenseMonthRow(row: DbRow): MonthlyExpenseMonthRow {
     user_id: readDbString(row, "user_id"),
     year: readDbNumber(row, "year"),
     month: readDbNumber(row, "month"),
-    income_cents: readDbNumber(row, "income_cents"),
     variable_limit_cents: readDbNumber(row, "variable_limit_cents"),
     created_at: readDbString(row, "created_at"),
     updated_at: readDbString(row, "updated_at")
@@ -1020,7 +1038,6 @@ function mapMonthlyExpenseMonth(row: MonthlyExpenseMonthRow) {
     userId: row.user_id,
     year: row.year,
     month: row.month,
-    incomeCents: row.income_cents,
     variableLimitCents: row.variable_limit_cents,
     createdAt: toUtcIsoTimestamp(row.created_at),
     updatedAt: toUtcIsoTimestamp(row.updated_at)
@@ -1074,7 +1091,7 @@ function sanitizeInstallmentTotal(value: unknown): number {
 }
 
 function sanitizeMonthlyExpenseType(value: unknown): MonthlyExpenseType {
-  if (value === "FIXO" || value === "VARIAVEL" || value === "RESERVA") {
+  if (value === "FIXO" || value === "VARIAVEL" || value === "RESERVA" || value === "ENTRADA" || value === "ENTRADA_FIXA") {
     return value;
   }
 

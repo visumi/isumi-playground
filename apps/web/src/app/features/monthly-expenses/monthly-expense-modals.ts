@@ -13,7 +13,11 @@ import {
   LucidePlus,
   LucideReceiptText,
   LucideRefreshCw,
+  LucideRepeat,
   LucideTrash2,
+  LucideTrendingDown,
+  LucideTrendingUp,
+  LucideCalendar,
   LucideX,
   type LucideIconInput
 } from "@lucide/angular";
@@ -54,14 +58,22 @@ export const MONTH_NAMES = [
 export const TYPE_LABELS: Record<MonthlyExpenseType, string> = {
   FIXO: "Fixo",
   VARIAVEL: "Variável",
-  RESERVA: "Reserva"
+  RESERVA: "Reserva",
+  ENTRADA: "Entrada",
+  ENTRADA_FIXA: "Entrada fixa"
 };
 
 export const TYPE_TAG_TONES: Record<MonthlyExpenseType, IsumiTagTone> = {
   FIXO: "rose",
   VARIAVEL: "indigo",
-  RESERVA: "cyan"
+  RESERVA: "cyan",
+  ENTRADA: "emerald",
+  ENTRADA_FIXA: "emerald"
 };
+
+export function isIncomeType(type: MonthlyExpenseType): boolean {
+  return type === "ENTRADA" || type === "ENTRADA_FIXA";
+}
 
 export interface CatalogPaletteOption {
   tone: IsumiTagTone;
@@ -317,9 +329,9 @@ Body: {"merchant":"Mercado Exemplo","amount":"R$ 45,90"}`;
             <span class="grid size-8 place-items-center rounded-md bg-primary/15 text-on-primary">
               <svg lucideReceiptText class="size-4" aria-hidden="true"></svg>
             </span>
-            {{ data?.item ? "Editar gasto" : "Adicionar gasto" }}
+            {{ (data?.item ? "Editar " : "Adicionar ") + (isIncome() ? "entrada" : "gasto") }}
           </h2>
-          <p class="m-0 mt-1 text-sm text-muted-foreground">Valor, categoria e pagamento deste gasto.</p>
+          <p class="m-0 mt-1 text-sm text-muted-foreground">{{ isIncome() ? "Valor, descrição e onde o dinheiro entrou." : "Valor, categoria e pagamento deste gasto." }}</p>
         </div>
         <isumi-button class="max-sm:hidden" variant="ghost" size="sm" iconOnly ariaLabel="Fechar modal" (click)="modalRef.close()">
           <svg icon lucideX class="size-4" aria-hidden="true"></svg>
@@ -328,9 +340,13 @@ Body: {"merchant":"Mercado Exemplo","amount":"R$ 45,90"}`;
       </header>
 
       <div class="grid min-h-0 flex-1 content-start gap-3 overflow-y-auto p-1.5">
+        @if (canChooseKind) {
+        <isumi-choice-chips label="Transação" [options]="kindOptions" [value]="isIncome() ? 'ENTRADA' : 'GASTO'" (valueChange)="setKind($event)" />
+        }
+
         <label class="relative isolate grid gap-1 overflow-hidden rounded-xl bg-secondary px-4 py-3.5 transition-shadow focus-within:ring-4 focus-within:ring-primary-text/20">
           <svg lucideCircleDollarSign class="pointer-events-none absolute -bottom-6 -right-6 -z-10 size-28 text-emerald-500" aria-hidden="true"></svg>
-          <span class="text-xs font-medium text-muted-foreground">Valor total</span>
+          <span class="text-xs font-medium text-muted-foreground">{{ isIncome() ? "Valor" : "Valor total" }}</span>
           <span class="flex items-baseline gap-2">
             <span class="text-lg font-medium text-muted-foreground" aria-hidden="true">R$</span>
             <input #amountInput class="min-w-0 flex-1 border-0 bg-transparent p-0 text-3xl font-semibold tabular-nums text-foreground outline-none placeholder:text-muted-foreground"
@@ -342,9 +358,15 @@ Body: {"merchant":"Mercado Exemplo","amount":"R$ 45,90"}`;
           <span class="text-xs font-medium text-muted-foreground">Descrição</span>
           <input class="min-w-0 border-0 bg-transparent p-0 text-base font-semibold text-foreground outline-none placeholder:font-normal placeholder:text-muted-foreground"
             name="itemDescription" [ngModel]="itemDescription()" (ngModelChange)="itemDescription.set($event.slice(0, 160))"
-            maxlength="160" required placeholder="Mercado, aluguel, academia...">
+            maxlength="160" required [placeholder]="isIncome() ? 'Salário, freela, reembolso...' : 'Mercado, aluguel, academia...'">
         </label>
 
+        @if (isIncome()) {
+        <div class="grid grid-cols-2 items-start gap-3 max-sm:grid-cols-1">
+          <isumi-choice-select label="Recebido em" [options]="paymentOptions()" [(value)]="itemPaymentMethodId" />
+          <isumi-choice-chips label="Repetição" [options]="repeatOptions" [value]="itemType()" (valueChange)="setItemType($event)" />
+        </div>
+        } @else {
         <div class="grid grid-cols-2 gap-3 max-sm:grid-cols-1">
           <isumi-choice-select label="Categoria" [options]="categoryOptions()" [(value)]="itemCategoryId" />
           <isumi-choice-select label="Pagamento" [options]="paymentOptions()" [(value)]="itemPaymentMethodId" />
@@ -372,12 +394,13 @@ Body: {"merchant":"Mercado Exemplo","amount":"R$ 45,90"}`;
           </div>
         </div>
         </div>
+        }
       </div>
 
       <footer class="flex justify-end gap-2 max-sm:grid max-sm:grid-cols-1">
         <isumi-button mobileFull variant="secondary" type="button" [disabled]="modalRef.processing()" (click)="modalRef.close()">Cancelar</isumi-button>
         <isumi-button mobileFull type="submit" [loading]="modalRef.processing()">
-          Salvar gasto
+          {{ isIncome() ? "Salvar entrada" : "Salvar gasto" }}
         </isumi-button>
       </footer>
     </form>
@@ -397,6 +420,17 @@ export class MonthlyExpenseItemModalComponent {
     { value: "RESERVA", label: "Reserva", icon: LucidePiggyBank, color: "#06b6d4" }
   ];
 
+  readonly kindOptions: IsumiChoiceOption[] = [
+    { value: "GASTO", label: "Gasto", icon: LucideTrendingDown, color: "#f43f5e" },
+    { value: "ENTRADA", label: "Entrada", icon: LucideTrendingUp, color: "#10b981" }
+  ];
+  readonly repeatOptions: IsumiChoiceOption[] = [
+    { value: "ENTRADA", label: "Só neste mês", icon: LucideCalendar, color: "#10b981" },
+    { value: "ENTRADA_FIXA", label: "Todo mês", icon: LucideRepeat, color: "#10b981" }
+  ];
+  // Edição e aprovação de compra pendente não trocam entre gasto e entrada.
+  readonly canChooseKind = !this.data?.item && this.data?.initialTotalCents === undefined;
+
   readonly activeCategories = signal(this.data?.activeCategories || []);
   readonly activePaymentMethods = signal(this.data?.activePaymentMethods || []);
   readonly itemDescription = signal(this.data?.item?.description || this.data?.initialDescription || "");
@@ -410,6 +444,7 @@ export class MonthlyExpenseItemModalComponent {
   );
   readonly itemInstallments = signal(1);
   readonly itemType = signal<MonthlyExpenseType>(this.data?.item?.expenseType || "VARIAVEL");
+  readonly isIncome = computed(() => isIncomeType(this.itemType()));
 
   readonly categoryOptions = computed<IsumiChoiceOption[]>(() => this.activeCategories().map((category) => ({
     value: category.id,
@@ -433,6 +468,10 @@ export class MonthlyExpenseItemModalComponent {
 
   setItemType(value: string): void {
     this.itemType.set(value as MonthlyExpenseType);
+  }
+
+  setKind(kind: string): void {
+    this.itemType.set(kind === "ENTRADA" ? "ENTRADA" : "VARIAVEL");
   }
 
   adjustInstallments(delta: number): void {
@@ -461,17 +500,17 @@ export class MonthlyExpenseItemModalComponent {
     const totalPurchaseCents = parseMoneyCents(this.itemTotal(), { allowZero: true });
     const description = this.itemDescription().trim();
 
-    if (!description || !this.itemCategoryId() || !this.itemPaymentMethodId() || totalPurchaseCents === null) {
-      this.toast.error("Preencha descrição, categoria, pagamento e valor.", { id: "monthly-expense-item-invalid" });
+    if (!description || (!this.isIncome() && !this.itemCategoryId()) || !this.itemPaymentMethodId() || totalPurchaseCents === null) {
+      this.toast.error(this.isIncome() ? "Preencha descrição, recebimento e valor." : "Preencha descrição, categoria, pagamento e valor.", { id: "monthly-expense-item-invalid" });
       return null;
     }
 
     return {
       description,
-      categoryId: this.itemCategoryId(),
+      categoryId: this.isIncome() ? "entrada" : this.itemCategoryId(),
       paymentMethodId: this.itemPaymentMethodId(),
       totalPurchaseCents,
-      installmentTotal: Math.max(1, Math.trunc(Number(this.itemInstallments()) || 1)),
+      installmentTotal: this.isIncome() ? 1 : Math.max(1, Math.trunc(Number(this.itemInstallments()) || 1)),
       expenseType: this.itemType()
     };
   }

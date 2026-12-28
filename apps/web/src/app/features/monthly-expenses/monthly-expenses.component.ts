@@ -28,33 +28,34 @@ import {
   LucideTrendingUp,
   LucideCalendar,
   LucideCalendars,
-  LucideBanknoteArrowUp,
-  LucideSave,
   LucideWallet
 } from "@lucide/angular";
 import { MonthlyExpensesService } from "../../core/api/monthly-expenses.service";
 import { MonthlyExpenseDetail, MonthlyExpenseItem, MonthlyExpenseMonth, MonthlyExpensePendingItem, MonthlyExpenseType, UpsertMonthlyExpenseItemRequest } from "../../core/api/api.types";
 import { IsumiButtonComponent, IsumiDownloadService, IsumiEmptyStateComponent, IsumiFilterChipComponent, IsumiInputDirective, IsumiModalService, IsumiSelectDirective, IsumiTabComponent, IsumiTagComponent, IsumiTagTone, IsumiToastService, IsumiTooltipComponent } from "../../shared/ui";
 import { IsumiPageHeaderComponent } from "../../shared/ui/page-header.component";
-import { formatBrl, formatMoneyInput, normalizeDecimalInput, parseMoneyCents } from "../../shared/utils/money";
+import { formatBrl } from "../../shared/utils/money";
 import { tween } from "../../shared/utils/tween";
 import { environment } from "../../../environments/environment";
-import { finalize, firstValueFrom } from "rxjs";
+import { catchError, concatMap, debounceTime, EMPTY, finalize, firstValueFrom, groupBy, map, mergeMap, Subject } from "rxjs";
 
 import { categoryIcon, paymentIcon, paymentTone, typeIcon, PAYMENT_LOGOS } from "./catalog-icons";
 import { sortAndGroup, type SortOrder } from "./group-by-day";
 import { installmentsInProgress } from "./installments-in-progress";
+import { VariableLimitSliderComponent } from "./variable-limit-slider.component";
 import {
   CATALOG_PALETTE,
   MONTH_NAMES,
   TYPE_LABELS,
   TYPE_TAG_TONES,
+  isIncomeType,
   MonthlyExpenseItemModalComponent,
   MonthlyExpenseShortcutModalComponent,
   type MonthlyExpenseItemModalData,
   type MonthlyExpenseShortcutModalData
 } from "./monthly-expense-modals";
 
+const AUTOSAVE_DELAY_MS = 800;
 const MAX_CSV_IMPORT_BYTES = 256 * 1024;
 const MAX_CSV_IMPORT_ROWS = 1_000;
 const MOBILE_SWIPE_LIMIT_PX = 88;
@@ -69,10 +70,10 @@ const CATEGORY_CHART_CIRCUMFERENCE = 2 * Math.PI * CATEGORY_CHART_RADIUS;
 type MonthlyExpenseView = "list" | "insights";
 type MonthlyExpenseInsightMode = "category" | "payment" | "type";
 
-const INSIGHT_LABELS: Record<MonthlyExpenseInsightMode, { title: string; unit: string }> = {
-  category: { title: "Gastos por categoria", unit: "categoria(s)" },
-  payment: { title: "Gastos por forma de pagamento", unit: "forma(s) de pagamento" },
-  type: { title: "Gastos por tipo de gasto", unit: "tipo(s)" }
+const INSIGHT_LABELS: Record<MonthlyExpenseInsightMode, { title: string; unit: string; units: string }> = {
+  category: { title: "Gastos por categoria", unit: "categoria", units: "categorias" },
+  payment: { title: "Gastos por forma de pagamento", unit: "forma de pagamento", units: "formas de pagamento" },
+  type: { title: "Gastos por tipo de gasto", unit: "tipo", units: "tipos" }
 };
 
 interface MonthlyExpenseInsight {
@@ -101,6 +102,7 @@ interface MonthlyExpenseInsight {
     IsumiTabComponent,
     IsumiTagComponent,
     IsumiTooltipComponent,
+    VariableLimitSliderComponent,
     LucideArrowBigRightDash,
     LucideArrowUp,
     LucideCalendarDays,
@@ -126,8 +128,6 @@ interface MonthlyExpenseInsight {
     LucideTrendingUp,
     LucideCalendar,
     LucideCalendars,
-    LucideBanknoteArrowUp,
-    LucideSave,
     LucideWallet
   ],
   templateUrl: "./monthly-expenses.component.html",
@@ -142,6 +142,9 @@ export class MonthlyExpensesComponent implements OnInit {
   private readonly backToTopThreshold = 640;
   private currentDetailRequestId: string | null = null;
   private currentPendingRequestId: string | null = null;
+  private readonly limitEdits = new Subject<{ monthId: string; cents: number }>();
+  /** Limite já mostrado na tela e ainda não confirmado pelo servidor, por mês. */
+  private readonly pendingLimits = new Map<string, number>();
 
   readonly months = signal<MonthlyExpenseMonth[]>([]);
   readonly detail = signal<MonthlyExpenseDetail | null>(null);
@@ -159,14 +162,9 @@ export class MonthlyExpensesComponent implements OnInit {
   readonly showBackToTop = signal(false);
   readonly selectedYear = signal(new Date().getFullYear());
   readonly selectedMonth = signal(new Date().getMonth() + 1);
-  readonly income = signal("");
-  readonly variableLimit = signal("");
-  readonly valuesChanged = computed(() => {
-    const month = this.detail()?.month;
-
-    return !!month && (parseMoneyCents(this.income(), { allowZero: true }) !== month.incomeCents
-      || parseMoneyCents(this.variableLimit(), { allowZero: true }) !== month.variableLimitCents);
-  });
+  readonly variableLimitCents = signal(0);
+  /** A régua do limite só preenche do zero no primeiro mês exibido. */
+  limitIntro = true;
   readonly query = signal("");
   readonly selectedView = signal<MonthlyExpenseView>("list");
   readonly insightMode = signal<MonthlyExpenseInsightMode>("category");
@@ -190,7 +188,7 @@ export class MonthlyExpensesComponent implements OnInit {
   );
   readonly monthLabel = computed(() => `${MONTH_NAMES[this.selectedMonth() - 1]} ${this.selectedYear()}`);
   readonly categories = computed(() => this.detail()?.categories || []);
-  readonly activeCategories = computed(() => this.categories().filter((item) => !item.archived));
+  readonly activeCategories = computed(() => this.categories().filter((item) => !item.archived && item.id !== "entrada"));
   readonly paymentMethods = computed(() => this.detail()?.paymentMethods || []);
   readonly activePaymentMethods = computed(() => this.paymentMethods().filter((item) => !item.archived));
   readonly visiblePendingItems = computed(() =>
@@ -258,7 +256,8 @@ export class MonthlyExpensesComponent implements OnInit {
         item.paymentMethodName,
         this.typeLabel(item.expenseType)
       ].some((value) => value.toLocaleLowerCase("pt-BR").includes(search));
-      const matchesType = this.typeFilter() === "ALL" || item.expenseType === this.typeFilter();
+      const matchesType = this.typeFilter() === "ALL" || item.expenseType === this.typeFilter()
+        || (this.typeFilter() === "ENTRADA" && isIncomeType(item.expenseType));
       const matchesCategory = this.categoryFilter() === "ALL" || item.categoryId === this.categoryFilter();
       const matchesPayment = this.paymentFilter() === "ALL" || item.paymentMethodId === this.paymentFilter();
 
@@ -266,6 +265,24 @@ export class MonthlyExpensesComponent implements OnInit {
     });
   });
   readonly installments = computed(() => installmentsInProgress(this.detail()?.items || []));
+  readonly skeletonTicks = Array.from({ length: 48 });
+  /** Este mês e os próximos; o deste é sempre o maior, então dá a altura cheia. */
+  readonly installmentBars = computed(() => {
+    const { monthCents, nextCents } = this.installments();
+
+    return [monthCents, ...nextCents].map((cents, offset) => ({
+      month: MONTH_NAMES[(this.selectedMonth() - 1 + offset) % 12],
+      cents,
+      tone: ["bg-warning", "bg-warning/65", "bg-warning/45", "bg-warning/30"][offset],
+      height: monthCents ? (cents / monthCents) * 100 : 0
+    }));
+  });
+  readonly installmentsEndLabel = computed(() => {
+    const left = this.installments().monthsLeft;
+    const end = this.selectedYear() * 12 + this.selectedMonth() - 1 + left;
+
+    return left ? `a pagar até ${MONTH_NAMES[end % 12]} ${Math.floor(end / 12)}` : "tudo quitado neste mês";
+  });
   readonly groupedItems = computed(() => sortAndGroup(this.filteredItems(), this.sortOrder()));
   readonly insights = computed<MonthlyExpenseInsight[]>(() => {
     const detail = this.detail();
@@ -276,7 +293,7 @@ export class MonthlyExpensesComponent implements OnInit {
 
     const mode = this.insightMode();
     const insightMap = new Map<string, { name: string; color: string; amountCents: number }>();
-    for (const item of detail.items) {
+    for (const item of detail.items.filter((entry) => !isIncomeType(entry.expenseType))) {
       const group = mode === "category"
         ? { id: item.categoryId, name: item.categoryName || "Categoria", color: this.catalogColor(item.categoryColor) }
         : mode === "payment"
@@ -330,11 +347,31 @@ export class MonthlyExpensesComponent implements OnInit {
   );
   readonly hasMigratableFixedExpenses = computed(() =>
     (this.detail()?.items || []).some((item) =>
-      item.expenseType === "FIXO" &&
+      (item.expenseType === "FIXO" || item.expenseType === "ENTRADA_FIXA") &&
       item.installmentNumber === 1 &&
       item.installmentTotal === 1
     )
   );
+
+  constructor() {
+    // Um fluxo por mês: trocar de mês não descarta o que ainda não foi salvo, e os envios saem em ordem.
+    this.limitEdits.pipe(
+      groupBy((edit) => edit.monthId),
+      mergeMap((month) => month.pipe(
+        debounceTime(AUTOSAVE_DELAY_MS),
+        concatMap(({ monthId, cents }) => this.api.updateMonth(monthId, { variableLimitCents: cents }).pipe(
+          map(() => ({ monthId, cents })),
+          catchError(() => {
+            this.revertVariableLimit(monthId, cents);
+            return EMPTY;
+          })
+        ))
+      ))
+    ).subscribe(({ monthId, cents }) => this.confirmVariableLimit(monthId, cents));
+
+    // Ao sair da tela, o complete faz o debounceTime enviar o que estiver pendente.
+    this.destroyRef.onDestroy(() => this.limitEdits.complete());
+  }
 
   ngOnInit(): void {
     this.updateBackToTopVisibility();
@@ -410,6 +447,7 @@ export class MonthlyExpensesComponent implements OnInit {
   }
 
   shiftMonth(offset: number): void {
+    this.limitIntro = false;
     const total = this.selectedYear() * 12 + this.selectedMonth() - 1 + offset;
     this.selectedYear.set(Math.floor(total / 12));
     this.selectedMonth.set(total % 12 + 1);
@@ -439,35 +477,16 @@ export class MonthlyExpensesComponent implements OnInit {
     this.loadDetail(selected.id);
   }
 
-  saveSettings(): void {
-    const detail = this.detail();
-    if (!detail) {
+  onVariableLimitInput(cents: number): void {
+    const monthId = this.detail()?.month.id;
+    if (!monthId) {
       return;
     }
 
-    const incomeCents = parseMoneyCents(this.income(), { allowZero: true });
-    const variableLimitCents = parseMoneyCents(this.variableLimit(), { allowZero: true });
-
-    if (incomeCents === null || variableLimitCents === null) {
-      this.toast.error("Informe entrada e limite variável válidos.", { id: "monthly-expense-settings-invalid" });
-      return;
-    }
-
-    this.saving.set(true);
-    this.api.updateMonth(detail.month.id, { incomeCents, variableLimitCents }).pipe(
-      finalize(() => this.saving.set(false))
-    ).subscribe({
-      next: (updated) => this.setDetail(updated),
-      error: () => this.toast.error("Não foi possível salvar os valores do mês.", { id: "monthly-expense-settings-save-error" })
-    });
-  }
-
-  setIncome(value: string | number): void {
-    this.income.set(normalizeDecimalInput(value));
-  }
-
-  setVariableLimit(value: string | number): void {
-    this.variableLimit.set(normalizeDecimalInput(value));
+    this.variableLimitCents.set(cents);
+    this.pendingLimits.set(monthId, cents);
+    this.showVariableLimit(monthId, cents);
+    this.limitEdits.next({ monthId, cents });
   }
 
   migrateFixedExpensesToNextMonth(): void {
@@ -490,12 +509,12 @@ export class MonthlyExpensesComponent implements OnInit {
         ].sort((a, b) => b.year - a.year || b.month - a.month));
         this.toast.success(
           result.copied === 1
-            ? "1 gasto fixo migrado para o próximo mês."
-            : `${result.copied} gastos fixos migrados para o próximo mês.`,
+            ? "1 transação fixa migrada para o próximo mês."
+            : `${result.copied} transações fixas migradas para o próximo mês.`,
           { id: "monthly-expense-fixed-migration" }
         );
       },
-      error: () => this.toast.error("Não foi possível migrar os gastos fixos.", { id: "monthly-expense-fixed-migration-error" })
+      error: () => this.toast.error("Não foi possível migrar as transações fixas.", { id: "monthly-expense-fixed-migration-error" })
     });
   }
 
@@ -506,7 +525,7 @@ export class MonthlyExpensesComponent implements OnInit {
         activeCategories: this.activeCategories(),
         activePaymentMethods: this.activePaymentMethods()
       },
-      ariaLabel: item ? "Editar gasto mensal" : "Adicionar gasto mensal",
+      ariaLabel: item ? "Editar transação" : "Adicionar transação",
       panelClass: "w-[min(100%,860px)]",
       onSubmit: (payload) => this.saveExpenseItem(payload, item)
     });
@@ -595,7 +614,7 @@ export class MonthlyExpensesComponent implements OnInit {
       this.setDetail(await firstValueFrom(request));
       this.reloadMonthsOnly();
     } catch (error) {
-      this.toast.error("Não foi possível salvar o gasto.", { id: "monthly-expense-item-save-error" });
+      this.toast.error("Não foi possível salvar a transação.", { id: "monthly-expense-item-save-error" });
       throw error;
     } finally {
       this.saving.set(false);
@@ -613,7 +632,7 @@ export class MonthlyExpensesComponent implements OnInit {
       finalize(() => this.saving.set(false))
     ).subscribe({
       next: () => this.loadDetail(detail.month.id),
-      error: () => this.toast.error("Não foi possível remover o gasto.", { id: "monthly-expense-item-delete-error" })
+      error: () => this.toast.error("Não foi possível remover a transação.", { id: "monthly-expense-item-delete-error" })
     });
   }
 
@@ -791,7 +810,7 @@ export class MonthlyExpensesComponent implements OnInit {
           this.csvErrors.set(result.errors);
           this.setDetail(result.detail);
           if (result.errors.length === 0) {
-            this.toast.success(`${result.imported} gasto(s) importado(s).`, { id: "monthly-expense-csv-imported" });
+            this.toast.success(result.imported === 1 ? "1 transação importada." : `${result.imported} transações importadas.`, { id: "monthly-expense-csv-imported" });
           }
         },
         error: () => this.toast.error("Não foi possível importar este CSV.", { id: "monthly-expense-csv-import-error" })
@@ -890,10 +909,53 @@ export class MonthlyExpensesComponent implements OnInit {
       this.pendingItemsMonthId.set(null);
     }
 
+    const pending = this.pendingLimits.get(detail.month.id);
     this.detail.set(detail);
-    this.income.set(formatMoneyInput(detail.month.incomeCents));
-    this.variableLimit.set(formatMoneyInput(detail.month.variableLimitCents));
+    if (pending !== undefined) {
+      this.showVariableLimit(detail.month.id, pending);
+    }
+    this.variableLimitCents.set(pending ?? detail.month.variableLimitCents);
     this.loadPendingItems(detail.month.id);
+  }
+
+  // Só os campos que dependem do limite: não mexe no controle nem recarrega a tela durante a edição.
+  private showVariableLimit(monthId: string, cents: number): void {
+    this.detail.update((detail) => detail?.month.id !== monthId ? detail : {
+      ...detail,
+      summary: {
+        ...detail.summary,
+        variableLimitCents: cents,
+        variableRemainingCents: cents - detail.summary.variableSpentCents,
+        unallocatedCents: detail.summary.incomeCents - detail.summary.fixedTotalCents - cents
+      }
+    });
+  }
+
+  // month guarda o valor salvo no servidor; summary, o que está na tela.
+  private confirmVariableLimit(monthId: string, cents: number): void {
+    if (this.pendingLimits.get(monthId) === cents) {
+      this.pendingLimits.delete(monthId);
+    }
+
+    this.detail.update((detail) => detail?.month.id !== monthId ? detail : {
+      ...detail,
+      month: { ...detail.month, variableLimitCents: cents }
+    });
+  }
+
+  private revertVariableLimit(monthId: string, cents: number): void {
+    // Se há edição mais nova na fila, ela ainda vai tentar salvar.
+    if (this.pendingLimits.get(monthId) === cents) {
+      this.pendingLimits.delete(monthId);
+
+      const month = this.detail()?.month;
+      if (month?.id === monthId) {
+        this.variableLimitCents.set(month.variableLimitCents);
+        this.showVariableLimit(monthId, month.variableLimitCents);
+      }
+    }
+
+    this.toast.error("Não foi possível salvar o limite variável.", { id: "monthly-expense-settings-save-error" });
   }
 
   private loadPendingItems(monthId: string): void {

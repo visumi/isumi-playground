@@ -1,4 +1,5 @@
 import {
+  LucideBanknoteArrowUp,
   LucideBrickWall,
   LucideCar,
   LucideGoal,
@@ -36,7 +37,8 @@ export const CATEGORY_ICONS = {
   pets: LucidePawPrint,
   viagem: LucidePlane,
   reserva: LucidePiggyBank,
-  outros: LucideEllipsis
+  outros: LucideEllipsis,
+  entrada: LucideBanknoteArrowUp
 } as const;
 
 export const PAYMENT_ICONS = {
@@ -69,7 +71,9 @@ export function paymentTone(id: string): IsumiTagTone {
 export const TYPE_ICONS = {
   FIXO: LucideBrickWall,
   RESERVA: LucidePiggyBank,
-  VARIAVEL: LucideGoal
+  VARIAVEL: LucideGoal,
+  ENTRADA: LucideBanknoteArrowUp,
+  ENTRADA_FIXA: LucideBanknoteArrowUp
 } as const;
 
 export function typeIcon(type: string) {

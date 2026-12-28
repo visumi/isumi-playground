@@ -127,14 +127,13 @@ export interface UpdateExpenseItemPaymentRequest {
   paid: boolean;
 }
 
-export type MonthlyExpenseType = "FIXO" | "VARIAVEL" | "RESERVA";
+export type MonthlyExpenseType = "FIXO" | "VARIAVEL" | "RESERVA" | "ENTRADA" | "ENTRADA_FIXA";
 
 export interface MonthlyExpenseMonth {
   id: string;
   userId: string;
   year: number;
   month: number;
-  incomeCents: number;
   variableLimitCents: number;
   createdAt: string;
   updatedAt: string;
@@ -214,7 +213,6 @@ export interface CreateMonthlyExpenseMonthRequest {
 }
 
 export interface UpdateMonthlyExpenseMonthRequest {
-  incomeCents: number;
   variableLimitCents: number;
 }
 

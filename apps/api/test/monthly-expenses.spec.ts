@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { approveMonthlyExpensePendingItem, createMonthlyExpenseItem, deleteMonthlyExpenseItem, listMonthlyExpensePendingItems } from "../src/monthly-expenses";
+import { approveMonthlyExpensePendingItem, createMonthlyExpenseItem, deleteMonthlyExpenseItem, importMonthlyExpenseCsv, listMonthlyExpensePendingItems } from "../src/monthly-expenses";
 import {
   calculateMonthlyExpenseSummary,
   migrateMonthlyFixedExpensesToNextMonth,
@@ -22,7 +22,7 @@ type MonthlyExpenseItemRow = {
   total_purchase_cents: number;
   installment_number: number;
   installment_total: number;
-  expense_type: "FIXO" | "VARIAVEL" | "RESERVA";
+  expense_type: "FIXO" | "VARIAVEL" | "RESERVA" | "ENTRADA" | "ENTRADA_FIXA";
   installment_group_id: string;
   created_at: string;
   updated_at: string;
@@ -34,7 +34,6 @@ function monthlyExpenseMonth(overrides: Partial<MonthlyExpenseMonthRow>): Monthl
     user_id: "user-1",
     year: 2026,
     month: 6,
-    income_cents: 0,
     variable_limit_cents: 0,
     created_at: "2026-06-01 00:00:00",
     updated_at: "2026-06-01 00:00:00",
@@ -90,13 +89,12 @@ function monthlyExpenseMigrationDb(initialMonths: MonthlyExpenseMonthRow[], init
     }
 
     if (sql.includes("INSERT INTO monthly_expense_months")) {
-      const [id, userId, year, month, incomeCents, variableLimitCents] = args;
+      const [id, userId, year, month, variableLimitCents] = args;
       months.push(monthlyExpenseMonth({
         id: String(id),
         user_id: String(userId),
         year: Number(year),
         month: Number(month),
-        income_cents: Number(incomeCents),
         variable_limit_cents: Number(variableLimitCents)
       }));
       return { rows: [] };
@@ -168,9 +166,10 @@ function monthlyExpenseMigrationDb(initialMonths: MonthlyExpenseMonthRow[], init
 describe("monthly expense calculations", () => {
   it("calculates the monthly summary numbers", () => {
     expect(calculateMonthlyExpenseSummary({
-      incomeCents: 1276307,
       variableLimitCents: 350000,
       items: [
+        { amountCents: 1000000, expenseType: "ENTRADA_FIXA" },
+        { amountCents: 276307, expenseType: "ENTRADA" },
         { amountCents: 722331, expenseType: "FIXO" },
         { amountCents: 151304, expenseType: "VARIAVEL" },
         { amountCents: 62000, expenseType: "RESERVA" }
@@ -305,6 +304,64 @@ describe("monthly expense deletion", () => {
 
     expect(items).toHaveLength(6);
     expect(items.map((item) => item.id)).not.toContain(itemId);
+  });
+});
+
+describe("monthly income", () => {
+  const june = monthlyExpenseMonth({ id: "june-2026" });
+  const base = { description: "Salário", paymentMethodId: "pix", totalPurchaseCents: 500000, installmentTotal: 3 };
+
+  it("forces the income category and a single installment", async () => {
+    const { db, items } = monthlyExpenseMigrationDb([june], []);
+
+    const detail = await createMonthlyExpenseItem(db as never, "user-1", june.id, {
+      ...base, categoryId: "mercado", expenseType: "ENTRADA"
+    });
+
+    expect(items).toHaveLength(1);
+    expect(items[0]).toMatchObject({ category_id: "entrada", installment_total: 1, amount_cents: 500000 });
+    expect(detail.summary).toMatchObject({ incomeCents: 500000, monthTotalCents: 0 });
+  });
+
+  it("rejects an expense using the income category", async () => {
+    const { db } = monthlyExpenseMigrationDb([june], []);
+
+    await expect(createMonthlyExpenseItem(db as never, "user-1", june.id, {
+      ...base, categoryId: "entrada", expenseType: "VARIAVEL"
+    })).rejects.toThrow("invalid_category");
+  });
+
+  it("migrates only the recurring income, keeping its type", async () => {
+    const { db } = monthlyExpenseMigrationDb([june], [
+      monthlyExpenseItem({ id: "salary", month_id: june.id, category_id: "entrada", expense_type: "ENTRADA_FIXA" }),
+      monthlyExpenseItem({ id: "bonus", month_id: june.id, category_id: "entrada", expense_type: "ENTRADA" })
+    ]);
+
+    const result = await migrateMonthlyFixedExpensesToNextMonth(db as never, "user-1", june.id);
+
+    expect(result.detail.items.map((item) => item.expenseType)).toEqual(["ENTRADA_FIXA"]);
+  });
+
+  it.each([
+    ["Entrada", "VARIAVEL", "1", "categoria_incompativel_com_tipo"],
+    ["Mercado", "ENTRADA", "1", "categoria_incompativel_com_tipo"],
+    ["Entrada", "ENTRADA", "2", "entrada_sem_parcelas"]
+  ])("rejects a CSV row with category %s, type %s and %s installment(s)", async (categoria, tipo, parcelas, message) => {
+    const { db, items } = monthlyExpenseMigrationDb([june], []);
+    const csv = serializeMonthlyExpenseCsv([{
+      descricao: "Linha",
+      categoria,
+      valor_total: "10,00",
+      numero_parcelas: parcelas,
+      parcela_atual: "1",
+      metodo_pagamento: "PIX",
+      tipo
+    }]);
+
+    const result = await importMonthlyExpenseCsv(db as never, "user-1", june.id, { csv });
+
+    expect(result.errors).toEqual([{ line: 2, message }]);
+    expect(items).toHaveLength(0);
   });
 });
 
