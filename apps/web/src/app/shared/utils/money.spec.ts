@@ -1,12 +1,6 @@
-import { formatBrl, formatMoneyInput, maskMoney, normalizeDecimalInput, parseMoneyCents } from "./money";
+import { formatBrl, maskMoney, parseMoneyCents } from "./money";
 
 describe("money utils", () => {
-  it("normalizes decimal input to Brazilian cents", () => {
-    expect(normalizeDecimalInput("R$ 1.234,567")).toBe("1234,56");
-    expect(normalizeDecimalInput("12.34")).toBe("12,34");
-    expect(normalizeDecimalInput("1234")).toBe("1234");
-  });
-
   it("parses money strings to cents", () => {
     expect(parseMoneyCents("1.234,56")).toBe(123456);
     expect(parseMoneyCents("12,30")).toBe(1230);
@@ -16,8 +10,7 @@ describe("money utils", () => {
     expect(parseMoneyCents("", { allowZero: true })).toBe(0);
   });
 
-  it("formats cents for inputs and display", () => {
-    expect(formatMoneyInput(123456)).toBe("1234,56");
+  it("formats cents for display", () => {
     expect(formatBrl(123456)).toContain("1.234,56");
   });
 

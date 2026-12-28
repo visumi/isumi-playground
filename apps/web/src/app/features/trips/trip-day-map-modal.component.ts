@@ -73,27 +73,20 @@ const MAP_CATEGORY_LABELS: Record<TripPlaceCategory, string> = {
       </header>
 
       <div class="grid min-h-0 grid-cols-[minmax(0,1fr)_minmax(18rem,24rem)] gap-4 max-lg:grid-cols-1 max-lg:grid-rows-[minmax(18rem,1fr)_minmax(13rem,0.85fr)]">
-        <section class="min-h-0 overflow-hidden rounded-lg bg-background">
+        <section class="min-h-0 overflow-hidden rounded-xl bg-background">
           <isumi-trip-day-map [points]="mapData.points" />
         </section>
 
-        <aside class="grid min-h-0 grid-rows-[auto_minmax(0,1fr)] overflow-hidden rounded-lg bg-secondary/55 max-sm:mb-[calc(1.5rem+env(safe-area-inset-bottom))]">
-          <div class="border-b border-border/70 px-4 py-3">
-            <strong class="inline-flex items-center gap-2 text-sm font-semibold">
-              <span class="grid size-8 shrink-0 place-items-center rounded-md bg-primary/15 text-on-primary">
-                <svg lucideMap class="size-4" aria-hidden="true"></svg>
-              </span>
-              Roteiro no mapa
-            </strong>
-          </div>
+        <aside class="grid min-h-0 grid-rows-[auto_minmax(0,1fr)] overflow-hidden rounded-xl bg-background/45 max-sm:mb-[calc(1.5rem+env(safe-area-inset-bottom))]">
+          <h3 class="m-0 px-4 pt-3 text-base font-semibold">Roteiro no mapa</h3>
 
           <div class="min-h-0 overflow-y-auto px-3 pb-3 pt-3 max-sm:pb-[calc(3.5rem+env(safe-area-inset-bottom))]">
             @if (mapData.points.length > 0) {
-            <ol class="grid gap-2">
+            <ol class="grid gap-1.5">
               @for (entry of mapData.points; track entry.id) {
-              <li class="grid gap-3 rounded-md bg-background/70 px-3 py-2.5 transition-colors duration-150">
+              <li class="rounded-lg bg-secondary px-3 py-2.5">
                 <div class="flex min-w-0 items-start gap-3">
-                  <span class="mt-0.5 grid size-8 shrink-0 place-items-center rounded-sm text-xs font-medium"
+                  <span class="mt-0.5 grid size-8 shrink-0 place-items-center rounded-full text-xs font-medium"
                     [class]="entry.kind === 'lodging' ? 'bg-primary/15 text-on-primary' : categoryVisual(entry.category).classes">
                     @if (entry.kind === "lodging") {
                     <svg lucideBedDouble class="size-4" aria-hidden="true"></svg>
@@ -103,13 +96,13 @@ const MAP_CATEGORY_LABELS: Record<TripPlaceCategory, string> = {
                   </span>
                   <div class="min-w-0 flex-1">
                     <div class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-                      <strong class="block break-words text-sm">{{ entry.name }}</strong>
+                      <strong class="block break-words text-sm font-medium">{{ entry.name }}</strong>
                       @if (entry.kind === "lodging") {
-                      <span class="rounded-full bg-primary/15 px-1.5 py-0.5 text-caption font-semibold text-on-primary">
+                      <span class="rounded-sm bg-primary/15 px-2 py-1 text-caption font-semibold leading-none text-on-primary">
                         Hospedagem
                       </span>
                       } @else {
-                      <span class="rounded-full px-1.5 py-0.5 text-caption font-medium"
+                      <span class="rounded-sm px-2 py-1 text-caption font-semibold leading-none"
                         [class]="categoryVisual(entry.category).classes">
                         {{ categoryLabel(entry.category) }}
                       </span>

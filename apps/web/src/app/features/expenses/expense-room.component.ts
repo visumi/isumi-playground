@@ -4,13 +4,12 @@ import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, computed, inject
 import { FormsModule } from "@angular/forms";
 import { Router } from "@angular/router";
 import { firstValueFrom } from "rxjs";
-import { LucideArrowRight, LucideConciergeBell, LucideDollarSign, LucideMinus, LucidePencil, LucidePlus, LucideFiles, LucideReceiptText, LucideScale, LucideTrash2, LucideUserPlus, LucideUserRound, LucideUsers, LucideX, LucideFrown } from "@lucide/angular";
+import { LucideArrowRight, LucideCalendar, LucideCircleCheck, LucideCircleDollarSign, LucideClock, LucideConciergeBell, LucideMinus, LucidePencil, LucidePlus, LucideFiles, LucideReceiptText, LucideTrash2, LucideUserPlus, LucideUsers, LucideWallet, LucideX, LucideFrown } from "@lucide/angular";
 import { ExpensesService } from "../../core/api/expenses.service";
 import { ExpenseItem, ExpenseItemSplit, ExpenseParticipant, ExpenseParticipantTotal, ExpenseRoomDetail, UpsertExpenseItemRequest } from "../../core/api/api.types";
 import { AuthService } from "../../core/auth/auth.service";
-import { IsumiBreadcrumbComponent } from "../../shared/ui/breadcrumb.component";
-import { IsumiAvatarComponent, IsumiButtonComponent, IsumiCheckboxComponent, IsumiClipboardService, IsumiEmptyStateComponent, IsumiInputDirective, IsumiModalService, IsumiSelectDirective, IsumiTagComponent, IsumiToastService, IsumiTooltipComponent, injectIsumiModalData, injectIsumiModalRef } from "../../shared/ui";
-import { formatBrl, formatMoneyInput, normalizeDecimalInput, parseMoneyCents } from "../../shared/utils/money";
+import { IsumiAvatarComponent, IsumiButtonComponent, IsumiCheckboxComponent, IsumiChoiceOption, IsumiChoiceSelectComponent, IsumiClipboardService, IsumiEmptyStateComponent, IsumiInputDirective, IsumiModalService, IsumiTagComponent, IsumiToastService, IsumiTooltipComponent, injectIsumiModalData, injectIsumiModalRef } from "../../shared/ui";
+import { formatBrl, maskMoney, parseMoneyCents } from "../../shared/utils/money";
 
 interface ExpenseItemModalData {
   participants: ExpenseParticipant[];
@@ -22,11 +21,12 @@ interface DeleteExpenseRoomModalData {
 }
 
 const MAX_SPLIT_UNITS = 99;
+const ITEM_MODAL_PANEL_CLASS = "sm:w-[min(100%,720px)]";
 
 @Component({
   selector: "isumi-expense-item-modal",
   standalone: true,
-  imports: [FormsModule, IsumiAvatarComponent, IsumiButtonComponent, IsumiInputDirective, IsumiSelectDirective, LucideDollarSign, LucideMinus, LucidePlus, LucideReceiptText, LucideUserRound, LucideX, IsumiTagComponent],
+  imports: [FormsModule, IsumiAvatarComponent, IsumiButtonComponent, IsumiInputDirective, IsumiChoiceSelectComponent, LucideCircleDollarSign, LucideMinus, LucidePlus, LucideReceiptText, LucideX, IsumiTagComponent],
   template: `
     <form class="flex max-h-[calc(min(720px,calc(100dvh-32px))-40px)] min-h-0 flex-col gap-5 overflow-hidden max-sm:max-h-[calc(100dvh-112px)]" (ngSubmit)="submit()">
       <header class="flex items-start justify-between gap-4">
@@ -45,77 +45,40 @@ const MAX_SPLIT_UNITS = 99;
         </isumi-button>
       </header>
 
-      <div class="grid gap-4 rounded-lg bg-secondary/55 p-3.5">
-        <div class="grid grid-cols-[minmax(0,1fr)_150px] gap-3 max-sm:grid-cols-1">
-          <label class="grid gap-2">
-            <span class="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground">
-              <svg lucideReceiptText class="size-4" aria-hidden="true"></svg>
-              Item
-            </span>
-            <input
-              isumiInput
-              name="description"
-              [ngModel]="description()"
-              (ngModelChange)="description.set($event.slice(0, 160))"
-              maxlength="160"
-              autocomplete="off"
-              placeholder="Mercado, hospedagem, ingresso..."
-              required
-            >
-          </label>
-          <label class="grid gap-2">
-            <span class="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground">
-              <svg lucideDollarSign class="size-4" aria-hidden="true"></svg>
-              Valor
-            </span>
-            <input
-              isumiInput
-              name="amount"
-              inputmode="decimal"
-              maxlength="14"
-              pattern="[0-9.,]*"
-              autocomplete="off"
-              [ngModel]="amount()"
-              (ngModelChange)="setAmount($event)"
-              placeholder="0,00"
-              aria-label="Valor do item em reais"
-              required
-            >
-          </label>
-        </div>
-
-        <label class="grid gap-2">
-          <span class="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground">
-            <svg lucideUserRound class="size-4" aria-hidden="true"></svg>
-            Quem pagou
+      <div class="grid min-h-0 flex-1 auto-rows-max content-start gap-3 overflow-y-auto overscroll-contain p-1.5">
+        <label class="relative isolate grid gap-1 overflow-hidden rounded-xl bg-secondary px-4 py-3.5 transition-shadow focus-within:ring-4 focus-within:ring-primary-text/20">
+          <svg lucideCircleDollarSign class="pointer-events-none absolute -bottom-6 -right-6 -z-10 size-28 text-emerald-500" aria-hidden="true"></svg>
+          <span class="text-xs font-medium text-muted-foreground">Valor</span>
+          <span class="flex items-baseline gap-2">
+            <span class="text-lg font-medium text-muted-foreground" aria-hidden="true">R$</span>
+            <input class="min-w-0 flex-1 border-0 bg-transparent p-0 text-3xl font-semibold tabular-nums text-foreground outline-none placeholder:text-muted-foreground"
+              inputmode="numeric" name="amount" [value]="amount()" (input)="onAmountInput($event)" placeholder="0,00" required>
           </span>
-          <select
-            isumiSelect
-            name="payer"
-            [ngModel]="payerParticipantId()"
-            (ngModelChange)="payerParticipantId.set($event)"
-          >
-            @for (participant of participants(); track participant.id) {
-              <option [value]="participant.id">{{ participant.name }}</option>
-            }
-          </select>
         </label>
-      </div>
 
-      <section class="grid min-h-0 gap-3 rounded-lg bg-secondary/55 p-3.5" aria-labelledby="split-title">
-        <div class="flex items-end justify-between gap-3">
-          <div>
-            <h3 id="split-title" class="m-0 text-sm font-medium text-muted-foreground">Partes de cada pessoa</h3>
-            <p class="m-0 mt-1 text-xs leading-5 text-subtle">Use 0 para tirar alguem desta divisão.</p>
+        <label class="grid gap-1 rounded-lg bg-secondary px-3.5 py-2.5 transition-shadow focus-within:ring-4 focus-within:ring-primary-text/20">
+          <span class="text-xs font-medium text-muted-foreground">Item</span>
+          <input class="min-w-0 border-0 bg-transparent p-0 text-base font-semibold text-foreground outline-none placeholder:font-normal placeholder:text-muted-foreground"
+            name="description" [ngModel]="description()" (ngModelChange)="description.set($event.slice(0, 160))"
+            maxlength="160" autocomplete="off" placeholder="Mercado, hospedagem, ingresso..." required>
+        </label>
+
+        <isumi-choice-select label="Quem pagou" [options]="payerOptions()" [(value)]="payerParticipantId" />
+
+        <section class="grid gap-2" aria-labelledby="split-title">
+          <div class="flex items-end justify-between gap-3 px-1">
+            <div>
+              <h3 id="split-title" class="m-0 text-sm font-medium text-muted-foreground">Partes de cada pessoa</h3>
+              <p class="m-0 mt-1 text-xs leading-5 text-subtle">Use 0 para tirar alguém desta divisão.</p>
+            </div>
+            <isumi-tag tone="primary">
+              {{ totalSplitUnits() }} parte(s)
+            </isumi-tag>
           </div>
-          <isumi-tag tone="primary">
-            {{ totalSplitUnits() }} parte(s)
-          </isumi-tag>
-        </div>
 
-        <div class="grid min-h-0 max-h-[min(340px,38dvh)] gap-2 overflow-y-auto overscroll-contain rounded-lg bg-background/60 p-2 [scrollbar-gutter:auto] max-sm:max-h-[min(320px,34dvh)]">
+          <div class="grid gap-1.5">
           @for (participant of participants(); track participant.id) {
-            <div class="grid gap-2 rounded-md bg-background/70 p-3">
+            <div class="grid gap-2 rounded-lg bg-secondary px-3 py-2.5">
               <div class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
                 <div class="flex min-w-0 items-center gap-3">
                   <isumi-avatar size="md" [src]="participant.picture" [name]="participant.name" />
@@ -133,7 +96,7 @@ const MAX_SPLIT_UNITS = 99;
                   <input
                     isumiInput
                     size="sm"
-                    class="text-center font-mono font-semibold"
+                    class="text-center font-semibold tabular-nums"
                     type="number"
                     min="0"
                     [max]="maxSplitUnits"
@@ -150,13 +113,14 @@ const MAX_SPLIT_UNITS = 99;
                 </div>
               </div>
 
-              <div class="h-1.5 overflow-hidden rounded-full bg-secondary">
+              <div class="h-1.5 overflow-hidden rounded-full bg-muted">
                 <div class="h-full rounded-full bg-primary transition-[width]" [style.width.%]="splitPercent(participant.id)"></div>
               </div>
             </div>
           }
-        </div>
-      </section>
+          </div>
+        </section>
+      </div>
 
       <footer class="flex justify-end gap-2 max-sm:grid max-sm:grid-cols-1">
         <isumi-button mobileFull variant="secondary" type="button" [disabled]="modalRef.processing()" (click)="modalRef.close()">Cancelar</isumi-button>
@@ -174,10 +138,13 @@ export class ExpenseItemModalComponent {
   private readonly toast = inject(IsumiToastService);
   readonly participants = computed(() => this.data?.participants || []);
   readonly description = signal(this.data?.item?.description || "");
-  readonly amount = signal(this.data?.item ? formatMoneyInput(this.data.item.amountCents) : "");
+  readonly amount = signal(this.data?.item ? maskMoney(String(this.data.item.amountCents)) : "");
   readonly payerParticipantId = signal(this.data?.item?.payerParticipantId || this.participants()[0]?.id || "");
   readonly splitUnits = signal<Record<string, number>>(this.initialSplitUnits());
   readonly maxSplitUnits = MAX_SPLIT_UNITS;
+  readonly payerOptions = computed<IsumiChoiceOption[]>(() =>
+    this.participants().map((participant) => ({ value: participant.id, label: participant.name, picture: participant.picture ?? null }))
+  );
   readonly totalSplitUnits = computed(() =>
     Object.values(this.splitUnits()).reduce((total, shareUnits) => total + Math.max(0, shareUnits), 0)
   );
@@ -194,8 +161,14 @@ export class ExpenseItemModalComponent {
     this.splitUnits.update((units) => ({ ...units, [participantId]: Math.min(MAX_SPLIT_UNITS, Math.max(0, Math.trunc(parsed))) }));
   }
 
-  setAmount(value: string | number): void {
-    this.amount.set(normalizeDecimalInput(value));
+  // Máscara de moeda: os dígitos entram pela direita, como no modal de gasto mensal.
+  onAmountInput(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const digits = input.value.replace(/\D/g, "").replace(/^0+/, "").slice(0, 11);
+    const masked = digits ? maskMoney(digits) : "";
+
+    this.amount.set(masked);
+    input.value = masked;
   }
 
   incrementSplitUnit(participantId: string): void {
@@ -227,9 +200,10 @@ export class ExpenseItemModalComponent {
   private initialSplitUnits(): Record<string, number> {
     const item = this.data?.item;
 
+    // Item novo divide entre todos; item salvo não guarda quem ficou com 0 partes, então ausente é 0.
     return Object.fromEntries(this.participants().map((participant) => [
       participant.id,
-      item?.splits.find((split) => split.participantId === participant.id)?.shareUnits || 1
+      item ? item.splits.find((split) => split.participantId === participant.id)?.shareUnits ?? 0 : 1
     ]));
   }
 
@@ -271,7 +245,7 @@ export class ExpenseItemModalComponent {
             Isto remove a sala "{{ data?.roomName || "esta sala" }}", seus itens, participantes e acertos. Esta ação não pode ser desfeita.
           </p>
         </div>
-        <isumi-button class="max-sm:hidden" variant="ghost" size="sm" iconOnly ariaLabel="Fechar confirmacao" (click)="modalRef.close(false)">
+        <isumi-button class="max-sm:hidden" variant="ghost" size="sm" iconOnly ariaLabel="Fechar confirmação" (click)="modalRef.close(false)">
           <svg icon lucideX class="size-4" aria-hidden="true"></svg>
           Fechar
         </isumi-button>
@@ -296,7 +270,7 @@ export class DeleteExpenseRoomModalComponent {
 @Component({
   selector: "isumi-expense-room",
   standalone: true,
-  imports: [DatePipe, FormsModule, IsumiAvatarComponent, IsumiBreadcrumbComponent, IsumiButtonComponent, IsumiCheckboxComponent, IsumiEmptyStateComponent, IsumiInputDirective, IsumiTagComponent, IsumiTooltipComponent, LucideArrowRight, LucideReceiptText, LucidePencil, LucidePlus, LucideConciergeBell, LucideScale, LucideFiles, LucideTrash2, LucideUserPlus, LucideUsers, LucideFrown],
+  imports: [DatePipe, FormsModule, IsumiAvatarComponent, IsumiButtonComponent, IsumiCheckboxComponent, IsumiEmptyStateComponent, IsumiInputDirective, IsumiTagComponent, IsumiTooltipComponent, LucideArrowRight, LucideCalendar, LucideCircleCheck, LucideClock, LucideWallet, LucideReceiptText, LucidePencil, LucidePlus, LucideConciergeBell, LucideFiles, LucideTrash2, LucideUserPlus, LucideUsers, LucideFrown],
   templateUrl: "./expense-room.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush
 })
@@ -340,10 +314,6 @@ export class ExpenseRoomComponent implements OnInit, OnDestroy {
     const items = this.detail()?.items || [];
     return items.length > 0 && items.every((item) => this.isItemPaid(item));
   });
-  readonly breadcrumbItems = computed(() => [
-    { label: "Salas", link: "/tools/expenses" },
-    { label: "Sala" }
-  ]);
   ngOnInit(): void {
     this.loadRoom();
     document.addEventListener("visibilitychange", this.handleVisibilityChange);
@@ -431,6 +401,7 @@ export class ExpenseRoomComponent implements OnInit, OnDestroy {
     this.modal.open<ExpenseItemModalComponent, ExpenseItemModalData, UpsertExpenseItemRequest>(ExpenseItemModalComponent, {
       data: { participants: this.participants() },
       ariaLabel: "Adicionar item da divisão",
+      panelClass: ITEM_MODAL_PANEL_CLASS,
       onSubmit: (payload) => this.saveItemPayload(payload)
     });
   }
@@ -439,6 +410,7 @@ export class ExpenseRoomComponent implements OnInit, OnDestroy {
     this.modal.open<ExpenseItemModalComponent, ExpenseItemModalData, UpsertExpenseItemRequest>(ExpenseItemModalComponent, {
       data: { participants: this.participants(), item },
       ariaLabel: "Editar item da divisão",
+      panelClass: ITEM_MODAL_PANEL_CLASS,
       onSubmit: (payload) => this.saveItemPayload(payload, item.id)
     });
   }
@@ -538,6 +510,10 @@ export class ExpenseRoomComponent implements OnInit, OnDestroy {
 
   participantName(participantId: string): string {
     return this.participants().find((participant) => participant.id === participantId)?.name || "Pessoa";
+  }
+
+  participantPicture(participantId: string): string | null | undefined {
+    return this.participants().find((participant) => participant.id === participantId)?.picture;
   }
 
   participantRoleLabel(participant: ExpenseParticipant): string {

@@ -8,7 +8,8 @@ import { ExpensesService } from "../../core/api/expenses.service";
 import { ExpenseRoomDetail } from "../../core/api/api.types";
 import { AuthService } from "../../core/auth/auth.service";
 import { IsumiModalService, IsumiToastService } from "../../shared/ui";
-import { ExpenseRoomComponent } from "./expense-room.component";
+import { ISUMI_MODAL_DATA, ISUMI_MODAL_REF } from "../../shared/ui/modal.service";
+import { ExpenseItemModalComponent, ExpenseRoomComponent } from "./expense-room.component";
 
 describe("ExpenseRoomComponent", () => {
   beforeEach(() => {
@@ -66,6 +67,18 @@ describe("ExpenseRoomComponent", () => {
     item.splits[1].paid = true;
     item.splits[2].paid = true;
     expect(fixture.componentInstance.isItemPaid(item)).toBeTrue();
+  });
+
+  it("keeps people left out of an item at zero parts when editing it", () => {
+    const detail = itemRoomDetail();
+    const item = detail.items[0];
+    item.splits = item.splits.filter((split) => split.participantId !== "member");
+    TestBed.overrideProvider(ISUMI_MODAL_DATA, { useValue: { participants: detail.participants, item } });
+    TestBed.overrideProvider(ISUMI_MODAL_REF, { useValue: { processing: signal(false) } });
+    const modal = TestBed.createComponent(ExpenseItemModalComponent).componentInstance;
+
+    expect(modal.splitUnit("member")).toBe(0);
+    expect(modal.splitUnit("guest")).toBe(1);
   });
 
   it("allows the current member to update their own item part and guests", () => {

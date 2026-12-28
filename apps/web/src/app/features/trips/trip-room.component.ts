@@ -40,7 +40,6 @@ import {
   LucideLandmark,
   LucideLink,
   LucideLink2Off,
-  LucideList,
   LucideLocateFixed,
   LucideMap,
   LucideMapPin,
@@ -48,9 +47,7 @@ import {
   LucideMaximize2,
   LucideMinimize2,
   LucideMoonStar,
-  LucideMoveRight,
   LucidePencil,
-  LucidePin,
   LucideDownload,
   LucidePlus,
   LucideRoute,
@@ -60,7 +57,6 @@ import {
   LucideTrash2,
   LucideTrees,
   LucideUtensils,
-  LucideUsers,
   LucideWeightTilde,
   LucideWifiOff,
   LucideX
@@ -81,14 +77,14 @@ import {
 import { TripsService } from "../../core/api/trips.service";
 import {
   IsumiAvatarGroupComponent,
-  IsumiBreadcrumbComponent,
   IsumiButtonComponent,
+  IsumiChoiceChipsComponent,
+  IsumiChoiceOption,
+  IsumiChoiceSelectComponent,
   IsumiClipboardService,
   IsumiEmptyStateComponent,
-  IsumiInputDirective,
   IsumiModalRef,
   IsumiModalService,
-  IsumiSelectDirective,
   IsumiTabComponent,
   IsumiTagComponent,
   IsumiToastService,
@@ -505,11 +501,10 @@ export class DeleteTripPlaceModalComponent {
     CdkDropList,
     CdkDropListGroup,
     IsumiAvatarGroupComponent,
-    IsumiBreadcrumbComponent,
     IsumiButtonComponent,
+    IsumiChoiceChipsComponent,
+    IsumiChoiceSelectComponent,
     IsumiEmptyStateComponent,
-    IsumiInputDirective,
-    IsumiSelectDirective,
     IsumiTabComponent,
     IsumiTagComponent,
     IsumiTooltipComponent,
@@ -525,23 +520,19 @@ export class DeleteTripPlaceModalComponent {
     LucideGripVertical,
     LucideLink,
     LucideLink2Off,
-    LucideList,
     LucideLocateFixed,
     LucideMap,
     LucideMapPin,
     LucideMapPinned,
     LucideMaximize2,
     LucideMinimize2,
-    LucideMoveRight,
     LucidePencil,
-    LucidePin,
     LucideDownload,
     LucidePlus,
     LucideRoute,
     LucideShare2,
     LucideShuffle,
     LucideTrash2,
-    LucideUsers,
     LucideWeightTilde,
     LucideWifiOff,
     LucideX,
@@ -627,11 +618,6 @@ export class TripRoomComponent implements OnInit, OnDestroy {
     this.closeDayOrderMenu();
   }
 
-  readonly breadcrumbItems = computed(() => [
-    { label: "Salas", link: "/tools/trips" },
-    { label: "Sala" }
-  ]);
-
   readonly importUrl = signal("");
   readonly fillingAddresses = signal(false);
   readonly pendingAddresses = computed(() => pendingAddressCount(this.store.places()));
@@ -652,6 +638,22 @@ export class TripRoomComponent implements OnInit, OnDestroy {
   readonly dayOrderMenuDayId = signal<string | null>(null);
 
   readonly routeTransportMode = signal<TripTransportMode | "">("");
+
+  // Mesmas cores das categorias nos cards.
+  readonly categoryOptions: IsumiChoiceOption[] = [
+    { value: "food", label: "Comer e beber", icon: LucideUtensils, color: "#f59e0b" },
+    { value: "culture", label: "Cultura", icon: LucideLandmark, color: "#8b5cf6" },
+    { value: "nightlife", label: "Vida noturna", icon: LucideMoonStar, color: "#ec4899" },
+    { value: "nature", label: "Natureza", icon: LucideTrees, color: "#10b981" },
+    { value: "shopping", label: "Compras", icon: LucideShoppingBag, color: "#3b82f6" },
+    { value: "other", label: "Outro", icon: LucideMapPin, color: "#06b6d4" }
+  ];
+  readonly transportOptions: IsumiChoiceOption[] = [
+    { value: "walk", label: "Caminhada", icon: LucideFootprints, color: "#10b981" },
+    { value: "car", label: "Carro", icon: LucideCar, color: "#3b82f6" },
+    { value: "transit", label: "Transporte público", icon: LucideBus, color: "#f59e0b" },
+    { value: "other", label: "Outro", icon: LucideShuffle, color: "#8b5cf6" }
+  ];
   readonly selectedRoute = computed(() => {
     const fromItemId = this.selectedRouteFromItemId();
     const toItemId = this.selectedRouteToItemId();
@@ -1108,6 +1110,14 @@ export class TripRoomComponent implements OnInit, OnDestroy {
     panel.style.opacity = "";
     panel.style.transform = "";
     panel.style.filter = "";
+  }
+
+  setPlaceCategory(value: string): void {
+    this.placeCategory.set(value as TripPlaceCategory);
+  }
+
+  setRouteTransportMode(value: string): void {
+    this.routeTransportMode.set(value as TripTransportMode);
   }
 
   openCreatePlace(): void {
@@ -1832,7 +1842,7 @@ export class TripRoomComponent implements OnInit, OnDestroy {
       {
         data: { template },
         ariaLabel: this.editorAriaLabel(panel),
-        panelClass: ""
+        panelClass: panel === "place" || panel === "lodging" ? "sm:w-[min(100%,720px)]" : ""
       }
     );
 

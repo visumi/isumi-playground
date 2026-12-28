@@ -33,7 +33,7 @@ function dateOnlyValue(date: string): Date {
     LucideRulerDimensionLine
   ],
   template: `
-    <div class="grid gap-3 rounded-lg bg-card px-4 py-3" aria-label="Navegação pelos dias da viagem">
+    <div class="grid gap-3 rounded-xl bg-card p-5 max-sm:p-4" aria-label="Navegação pelos dias da viagem">
       <div class="flex items-center justify-between gap-3">
         <div>
           @if (focusedDay(); as currentDay) {
@@ -86,18 +86,16 @@ function dateOnlyValue(date: string): Date {
           [attr.aria-hidden]="!isExpanded()"
           [attr.inert]="isExpanded() ? null : ''">
           <div class="min-h-0 overflow-hidden">
-            <div class="relative min-w-0 overflow-hidden rounded-md bg-background/45 px-2 py-2.5">
-              <div class="min-w-0 overflow-x-auto pb-1 pt-0.5">
-                <div class="relative grid snap-x gap-1" aria-label="Escolha rápida de dia"
+            <div class="relative min-w-0 overflow-hidden">
+              <div class="min-w-0 overflow-x-auto p-0.5">
+                <div class="relative grid snap-x gap-1.5" aria-label="Escolha rápida de dia"
                   [style.grid-template-columns]="gridTemplate()"
                   [style.min-width]="minWidth()">
                   @for (timelineDay of days(); track timelineDay.id) {
                   <button
-                    class="relative z-10 grid min-h-[4.75rem] cursor-pointer snap-start content-start justify-items-center gap-1 rounded-md px-2 py-1.5 text-center outline-none transition-[background-color,color,box-shadow] duration-200 hover:bg-accent/70 hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring/70 disabled:cursor-wait disabled:opacity-70"
+                    class="relative z-10 grid min-h-[4.75rem] cursor-pointer snap-start content-start justify-items-center gap-1 rounded-lg px-2 py-2 text-center outline-none transition-[background-color,color,box-shadow] duration-200 hover:bg-accent/70 hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring/70 disabled:cursor-wait disabled:opacity-70"
                     type="button"
-                    [class.bg-secondary]="isFocusedDay(timelineDay)"
-                    [class.text-foreground]="isFocusedDay(timelineDay)"
-                    [class.text-muted-foreground]="!isFocusedDay(timelineDay)"
+                    [ngClass]="isFocusedDay(timelineDay) ? 'bg-primary/15 text-foreground' : 'bg-secondary text-muted-foreground'"
                     [attr.aria-current]="isFocusedDay(timelineDay) ? 'date' : null"
                     [attr.aria-label]="dayNavigatorLabel(timelineDay)"
                     [disabled]="dayAnimating()"

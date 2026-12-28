@@ -33,6 +33,7 @@ import {
   TripTransportMode
 } from "../../core/api/api.types";
 import { TripsService } from "../../core/api/trips.service";
+import { GradientAsciiComponent } from "../login/gradient-ascii.component";
 import { IsumiButtonComponent, IsumiClipboardService, IsumiEmptyStateComponent, IsumiModalService, IsumiTagComponent, IsumiToastService, IsumiTooltipComponent } from "../../shared/ui";
 import { TripDayTimelineComponent } from "./trip-day-timeline.component";
 import { TripDayMapModalComponent, TripDayMapModalData } from "./trip-day-map-modal.component";
@@ -97,6 +98,7 @@ function hasValidCoordinates<T extends { latitude: number | null; longitude: num
   selector: "isumi-trip-public-view",
   standalone: true,
   imports: [
+    GradientAsciiComponent,
     IsumiEmptyStateComponent,
     IsumiTagComponent,
     NgComponentOutlet,
@@ -121,97 +123,54 @@ function hasValidCoordinates<T extends { latitude: number | null; longitude: num
     TripMiniMapComponent
   ],
   template: `
-    <section class="public-trip-page relative min-h-screen overflow-hidden px-4 py-6 text-foreground sm:px-6 lg:px-8">
-      <div class="relative z-10 mx-auto grid w-full max-w-7xl gap-6">
-        <header class="flex flex-wrap items-center justify-between gap-4">
+    <section class="public-trip-page relative isolate min-h-screen bg-background px-4 py-6 text-foreground sm:px-6 lg:px-8">
+      <div class="pointer-events-none fixed inset-0 -z-10" aria-hidden="true">
+        <isumi-gradient-ascii class="absolute inset-0 opacity-50 max-sm:opacity-100 max-sm:[-webkit-mask-image:linear-gradient(to_bottom,#000_45%,transparent_72%)] max-sm:[mask-image:linear-gradient(to_bottom,#000_45%,transparent_72%)]"></isumi-gradient-ascii>
+        <div class="absolute inset-0 bg-background/50"></div>
+      </div>
+      <div class="mx-auto grid w-full max-w-7xl gap-4">
+        <header class="flex flex-wrap items-center justify-between gap-4 pb-2">
           <a class="inline-flex items-center gap-3 text-foreground no-underline" href="/" aria-label="Ir para o Playground">
-            <span class="grid h-10 w-10 place-items-center rounded-sm bg-primary font-slab text-2xl font-semibold text-primary-foreground" aria-hidden="true">泉</span>
-            <strong class="font-slab text-2xl font-semibold text-primary-foreground">playground.</strong>
+            <span class="grid size-14 place-items-center rounded-md bg-primary font-slab text-3xl font-semibold text-on-primary" aria-hidden="true">泉</span>
+            <strong class="font-slab text-3xl font-semibold">playground.</strong>
           </a>
-
         </header>
 
         @if (loading()) {
-        <div class="grid animate-pulse gap-5" aria-label="Carregando visão pública da viagem" aria-busy="true">
-          <section class="rounded-lg bg-card">
-            <div class="flex flex-wrap items-start justify-between gap-5 p-5 sm:p-6">
-              <div class="grid min-w-0 flex-1 gap-3">
-                <span class="h-9 w-[min(28rem,78vw)] rounded-sm bg-secondary"></span>
-                <div class="flex flex-wrap gap-3">
-                  <span class="h-5 w-36 rounded-sm bg-muted"></span>
-                  <span class="h-5 w-44 rounded-sm bg-muted"></span>
-                </div>
-              </div>
-              <div class="flex shrink-0 gap-2">
-                <span class="size-9 rounded-sm bg-secondary"></span>
-                <span class="size-9 rounded-sm bg-secondary"></span>
+        <div class="grid animate-pulse gap-4 motion-reduce:animate-none" aria-label="Carregando visão pública da viagem" aria-busy="true">
+          <section class="flex flex-wrap items-start justify-between gap-5 rounded-xl bg-card p-5 max-sm:p-4">
+            <div class="grid min-w-0 flex-1 gap-3">
+              <span class="h-10 w-[min(28rem,70vw)] rounded-sm bg-secondary"></span>
+              <div class="flex flex-wrap gap-3">
+                <span class="h-5 w-36 rounded-sm bg-secondary"></span>
+                <span class="h-5 w-44 rounded-sm bg-secondary"></span>
               </div>
             </div>
-          </section>
-          <section class="min-w-0 max-w-full rounded-lg bg-card p-5 sm:p-6" aria-label="Carregando lugares pendentes">
-            <div class="grid gap-2">
-              <span class="h-5 w-36 rounded-sm bg-secondary"></span>
-              <span class="h-4 w-28 rounded-sm bg-muted"></span>
-            </div>
-            <div class="mt-3 w-full max-w-full min-w-0 overflow-hidden pb-1">
-              <div class="flex gap-2">
-                @for (pendingSkeleton of [1, 2, 3]; track pendingSkeleton) {
-                <article class="flex w-64 max-w-[76vw] shrink-0 items-center gap-2.5 rounded-md bg-secondary/70 px-3 py-2">
-                  <span class="size-8 shrink-0 rounded-md bg-muted"></span>
-                  <div class="grid min-w-0 flex-1 gap-2">
-                    <span class="h-4 w-36 max-w-full rounded-sm bg-muted"></span>
-                    <span class="h-3.5 w-44 max-w-full rounded-sm bg-muted/70"></span>
-                  </div>
-                </article>
-                }
-              </div>
+            <div class="flex shrink-0 gap-2">
+              <span class="size-9 rounded-md bg-secondary"></span>
+              <span class="size-9 rounded-md bg-secondary"></span>
             </div>
           </section>
           <main class="grid gap-4">
             @for (daySkeleton of [1, 2]; track daySkeleton) {
-            <section class="rounded-lg bg-card">
-              <header class="flex items-start justify-between gap-4 border-b border-dashed border-border px-4 py-4">
-                <div class="flex min-w-0 items-start gap-3.5">
-                  <span class="size-10 rounded-md bg-secondary"></span>
-                  <div class="grid min-w-0 gap-2">
-                    <span class="h-5 w-20 rounded-sm bg-secondary"></span>
-                    <span class="h-4 w-32 rounded-sm bg-muted"></span>
+            <section class="grid gap-4 rounded-xl bg-card p-5 max-sm:p-4">
+              <div class="flex items-center gap-3">
+                <span class="size-10 rounded-full bg-secondary"></span>
+                <div class="grid gap-2">
+                  <span class="h-5 w-20 rounded-sm bg-secondary"></span>
+                  <span class="h-4 w-40 rounded-sm bg-secondary"></span>
+                </div>
+              </div>
+              <div class="grid gap-2 rounded-lg bg-background/65 p-2">
+                @for (itemSkeleton of [1, 2]; track itemSkeleton) {
+                <div class="flex items-center gap-3 rounded-lg bg-secondary px-3 py-2.5">
+                  <span class="size-11 shrink-0 rounded-full bg-muted"></span>
+                  <div class="grid min-w-0 flex-1 gap-2">
+                    <span class="h-4 w-56 max-w-full rounded-sm bg-muted"></span>
+                    <span class="h-3 w-3/4 rounded-sm bg-muted"></span>
                   </div>
                 </div>
-                <span class="h-6 w-20 rounded-full bg-secondary"></span>
-              </header>
-
-              <div class="grid gap-3 px-4 py-4">
-                <div class="grid gap-3 md:grid-cols-[minmax(0,1fr)_10rem] lg:grid-cols-[minmax(0,1fr)_11rem]">
-                  <article class="grid gap-2 rounded-lg bg-secondary/65 p-3">
-                    <div class="flex min-w-0 items-start gap-3">
-                      <span class="size-8 rounded-md bg-muted"></span>
-                      <div class="grid min-w-0 flex-1 gap-2">
-                        <span class="h-4 w-48 max-w-full rounded-sm bg-muted"></span>
-                        <span class="h-3.5 w-36 rounded-sm bg-muted/70"></span>
-                      </div>
-                      <span class="size-9 rounded-sm bg-muted"></span>
-                    </div>
-                    <span class="h-4 w-[min(26rem,72vw)] rounded-sm bg-muted/70"></span>
-                  </article>
-                  <aside class="order-first h-24 rounded-lg bg-secondary/45 md:order-none"></aside>
-                </div>
-
-                <div class="grid gap-2 rounded-lg bg-background/65 p-2">
-                  @for (itemSkeleton of [1, 2]; track itemSkeleton) {
-                  <article class="grid gap-3 rounded-lg bg-secondary/85 p-3.5">
-                    <div class="flex min-w-0 items-start gap-3">
-                      <span class="size-11 rounded-md bg-muted"></span>
-                      <div class="grid min-w-0 flex-1 gap-2">
-                        <span class="h-4 w-56 max-w-full rounded-sm bg-muted"></span>
-                        <span class="h-5 w-24 rounded-full bg-muted/70"></span>
-                      </div>
-                      <span class="size-9 rounded-sm bg-muted"></span>
-                    </div>
-                    <span class="h-4 w-[min(30rem,74vw)] rounded-sm bg-muted/70"></span>
-                  </article>
-                  }
-                </div>
+                }
               </div>
             </section>
             }
@@ -225,12 +184,12 @@ function hasValidCoordinates<T extends { latitude: number | null; longitude: num
           <svg icon lucideShieldCheck class="size-5"></svg>
         </isumi-empty-state>
         } @else if (snapshot(); as trip) {
-        <div class="public-trip-content grid gap-5">
-          <section class="overflow-visible rounded-lg bg-card">
-            <div class="grid gap-5 p-5 sm:p-6">
+        <div class="public-trip-content grid gap-4">
+          <section class="overflow-visible rounded-xl bg-card p-5 max-sm:p-4">
+            <div>
               <div class="flex flex-wrap items-start justify-between gap-5">
                 <div class="min-w-0">
-                  <h1 class="m-0 max-w-4xl text-3xl font-semibold leading-tight text-balance sm:text-4xl">
+                  <h1 class="m-0 max-w-4xl break-words text-4xl font-bold leading-[1.1] text-balance max-sm:text-3xl">
                     {{ trip.room.title }}
                   </h1>
                   <p class="m-0 mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
@@ -270,10 +229,10 @@ function hasValidCoordinates<T extends { latitude: number | null; longitude: num
           </section>
 
           @if (pendingPlaces().length > 0) {
-          <section class="min-w-0 max-w-full rounded-lg bg-card p-5 sm:p-6" aria-label="Lugares pendentes fora dos dias">
+          <section class="min-w-0 max-w-full rounded-xl bg-card p-5 max-sm:p-4" aria-label="Lugares pendentes fora dos dias">
             <div>
-              <strong class="block text-sm font-semibold leading-5">Lugares pendentes</strong>
-              <span class="text-xs font-medium leading-5 text-subtle">
+              <h2 class="m-0 text-xl font-semibold">Lugares pendentes</h2>
+              <span class="text-sm text-muted-foreground">
                 {{ pendingPlaces().length }} {{ pendingPlaces().length === 1 ? "item fora dos dias" : "itens fora dos dias" }}
               </span>
             </div>
@@ -281,12 +240,12 @@ function hasValidCoordinates<T extends { latitude: number | null; longitude: num
             <div class="mt-3 w-full max-w-full min-w-0 overflow-x-auto pb-1">
               <div class="flex min-w-max gap-2">
                 @for (place of pendingPlaces(); track place.id) {
-                <article class="flex w-64 max-w-[76vw] shrink-0 items-center gap-2.5 rounded-md bg-secondary/70 px-3 py-2 text-secondary-foreground">
-                  <span class="grid size-8 shrink-0 place-items-center rounded-md [&_svg]:size-4" [class]="categoryVisual(place.category).classes" aria-hidden="true">
+                <article class="flex w-64 max-w-[76vw] shrink-0 items-center gap-2.5 rounded-lg bg-secondary px-3 py-2.5 text-secondary-foreground">
+                  <span class="grid size-10 shrink-0 place-items-center rounded-full [&_svg]:size-4" [class]="categoryVisual(place.category).classes" aria-hidden="true">
                     <ng-container *ngComponentOutlet="categoryVisual(place.category).icon" />
                   </span>
                   <div class="min-w-0 flex-1">
-                    <strong class="block truncate text-footnote font-semibold leading-5 text-muted-foreground">
+                    <strong class="block truncate text-sm font-medium leading-5">
                       {{ place.name }}
                     </strong>
                     @if (place.address) {
@@ -302,7 +261,7 @@ function hasValidCoordinates<T extends { latitude: number | null; longitude: num
           </section>
           }
 
-          <div class="public-trip-view-stage grid gap-5" [class.public-trip-view-stage--transitioning]="viewTransitioning()">
+          <div class="public-trip-view-stage grid gap-4" [class.public-trip-view-stage--transitioning]="viewTransitioning()">
             @if (viewMode() === 'day') {
             <isumi-trip-day-timeline
               [days]="days()"
@@ -316,11 +275,11 @@ function hasValidCoordinates<T extends { latitude: number | null; longitude: num
 
             <main class="grid min-w-0 gap-4" aria-label="Roteiro público da viagem">
             @for (day of displayedDays(); track day.id) {
-            <section class="overflow-visible rounded-lg bg-card" [id]="dayElementId(day.id)" [attr.aria-labelledby]="'public-day-' + day.id">
+            <section class="grid gap-4 overflow-visible rounded-xl bg-card p-5 max-sm:p-4" [id]="dayElementId(day.id)" [attr.aria-labelledby]="'public-day-' + day.id">
                 @let mapPoints = mapPointsForDay(day);
-                <header class="flex flex-wrap items-start justify-between gap-4 border-b border-dashed border-border px-4 py-4">
+                <header class="flex flex-wrap items-start justify-between gap-4">
                   <div class="flex min-w-0 items-start gap-3.5">
-                    <span class="grid size-10 shrink-0 place-items-center rounded-md bg-primary text-base font-semibold text-primary-foreground">
+                    <span class="grid size-10 shrink-0 place-items-center rounded-full bg-primary/15 text-base font-semibold text-on-primary">
                       {{ day.position + 1 }}
                     </span>
                     <div class="grid min-w-0 gap-0.5">
@@ -332,20 +291,20 @@ function hasValidCoordinates<T extends { latitude: number | null; longitude: num
                       </div>
                     </div>
                   </div>
-                  <isumi-tag tone="primary" size="small">{{ itemsForDay(day.id).length }} paradas</isumi-tag>
+                  <isumi-tag tone="secondary">{{ itemsForDay(day.id).length }} {{ itemsForDay(day.id).length === 1 ? "parada" : "paradas" }}</isumi-tag>
                 </header>
 
-                <div class="grid gap-3 px-4 py-4">
+                <div class="grid gap-3">
                   @if (departureLodgingForDay(day); as lodging) {
                   <section class="grid gap-0" aria-label="Hospedagem de partida">
                     <div class="grid gap-3 md:grid-cols-[minmax(0,1fr)_10rem] lg:grid-cols-[minmax(0,1fr)_11rem]">
-                      <article class="grid w-full rounded-lg bg-secondary/65 p-3 text-secondary-foreground">
+                      <article class="grid w-full rounded-lg bg-secondary px-3 py-2.5 text-secondary-foreground">
                         <div class="flex min-w-0 items-start gap-3">
-                          <span class="grid size-8 shrink-0 place-items-center rounded-md bg-primary/15 text-on-primary">
+                          <span class="grid size-8 shrink-0 place-items-center rounded-full bg-primary/15 text-on-primary">
                             <svg lucideBedDouble class="size-4" aria-hidden="true"></svg>
                           </span>
                           <div class="min-w-0 flex-1">
-                            <strong class="block break-words text-sm font-semibold leading-5 text-muted-foreground">
+                            <strong class="block break-words text-sm font-medium leading-5">
                               {{ lodging.name }}
                             </strong>
                             <span class="mt-0.5 block text-xs font-medium leading-5 text-subtle">
@@ -371,11 +330,11 @@ function hasValidCoordinates<T extends { latitude: number | null; longitude: num
                         }
                         @if (lodging.notes) {
                         <p class="m-0 mt-1.5 flex min-w-0 items-start gap-2 rounded-md bg-background/45 px-2.5 py-2 text-xs leading-5 text-subtle">
-                          <svg lucideAsterisk class="mt-0.5 size-3.5 shrink-0 text-primary" aria-hidden="true"></svg>
+                          <svg lucideAsterisk class="mt-0.5 size-3.5 shrink-0 text-primary-text" aria-hidden="true"></svg>
                           <span class="min-w-0 break-words text-pretty">
                             @for (segment of observationTextSegments(lodging.notes); track $index) {
                             @if (segment.href) {
-                            <a class="font-medium text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60" [href]="segment.href" target="_blank" rel="noopener noreferrer">{{ segment.text }}</a>
+                            <a class="font-medium text-primary-text underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60" [href]="segment.href" target="_blank" rel="noopener noreferrer">{{ segment.text }}</a>
                             } @else {
                             <span>{{ segment.text }}</span>
                             }
@@ -431,10 +390,10 @@ function hasValidCoordinates<T extends { latitude: number | null; longitude: num
                     }
 
                     @if (placeById(item.placeId); as place) {
-                    <article class="relative min-w-0 overflow-visible rounded-lg bg-secondary/85 text-secondary-foreground">
-                      <div class="grid min-w-0 gap-2 p-3.5 md:gap-3">
+                    <article class="relative min-w-0 overflow-visible rounded-lg bg-secondary text-secondary-foreground">
+                      <div class="grid min-w-0 gap-2.5 p-3">
                         <div class="flex min-w-0 items-start gap-3">
-                          <span class="grid size-11 shrink-0 place-items-center rounded-md [&_svg]:size-5" [class]="categoryVisual(place.category).classes" aria-hidden="true">
+                          <span class="grid size-11 shrink-0 place-items-center rounded-full [&_svg]:size-5" [class]="categoryVisual(place.category).classes" aria-hidden="true">
                             <ng-container *ngComponentOutlet="categoryVisual(place.category).icon" />
                           </span>
 
@@ -443,7 +402,7 @@ function hasValidCoordinates<T extends { latitude: number | null; longitude: num
                               <strong class="min-w-0 truncate text-sm font-semibold leading-5">
                                 {{ place.name }}
                               </strong>
-                              <span class="inline-flex w-fit shrink-0 items-center justify-self-start rounded-full px-2 py-0.5 text-caption font-medium leading-4" [class]="categoryVisual(place.category).classes">
+                              <span class="inline-flex w-fit shrink-0 items-center justify-self-start rounded-sm px-2 py-1 text-caption font-semibold leading-none" [class]="categoryVisual(place.category).classes">
                                 {{ categoryLabel(place.category) }}
                               </span>
                             </div>
@@ -469,11 +428,11 @@ function hasValidCoordinates<T extends { latitude: number | null; longitude: num
 
                         @if (place.notes) {
                         <p class="m-0 flex items-start gap-2 rounded-md bg-background/45 px-3 py-2 text-xs leading-5 text-subtle">
-                          <svg lucideAsterisk class="mt-0.5 size-3.5 shrink-0 text-primary" aria-hidden="true"></svg>
+                          <svg lucideAsterisk class="mt-0.5 size-3.5 shrink-0 text-primary-text" aria-hidden="true"></svg>
                           <span class="min-w-0 break-words text-pretty">
                             @for (segment of observationTextSegments(place.notes); track $index) {
                             @if (segment.href) {
-                            <a class="font-medium text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60" [href]="segment.href" target="_blank" rel="noopener noreferrer">{{ segment.text }}</a>
+                            <a class="font-medium text-primary-text underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60" [href]="segment.href" target="_blank" rel="noopener noreferrer">{{ segment.text }}</a>
                             } @else {
                             <span>{{ segment.text }}</span>
                             }
@@ -509,13 +468,13 @@ function hasValidCoordinates<T extends { latitude: number | null; longitude: num
                       <span>{{ routeDisplayLabel(route) }}</span>
                     </div>
 
-                    <article class="grid w-full rounded-lg bg-secondary/65 p-3 text-secondary-foreground">
+                    <article class="grid w-full rounded-lg bg-secondary px-3 py-2.5 text-secondary-foreground">
                       <div class="flex min-w-0 items-start gap-3">
-                        <span class="grid size-8 shrink-0 place-items-center rounded-md bg-primary/15 text-on-primary">
+                        <span class="grid size-8 shrink-0 place-items-center rounded-full bg-primary/15 text-on-primary">
                           <svg lucideBedDouble class="size-4" aria-hidden="true"></svg>
                         </span>
                         <div class="min-w-0 flex-1">
-                          <strong class="block break-words text-sm font-semibold leading-5 text-muted-foreground">
+                          <strong class="block break-words text-sm font-medium leading-5">
                             {{ lodging.name }}
                           </strong>
                           <span class="mt-0.5 block text-xs font-medium leading-5 text-subtle">
@@ -541,11 +500,11 @@ function hasValidCoordinates<T extends { latitude: number | null; longitude: num
                         }
                         @if (lodging.notes) {
                         <p class="m-0 mt-1.5 flex min-w-0 items-start gap-2 rounded-md bg-background/45 px-2.5 py-2 text-xs leading-5 text-subtle">
-                          <svg lucideAsterisk class="mt-0.5 size-3.5 shrink-0 text-primary" aria-hidden="true"></svg>
+                          <svg lucideAsterisk class="mt-0.5 size-3.5 shrink-0 text-primary-text" aria-hidden="true"></svg>
                           <span class="min-w-0 break-words text-pretty">
                             @for (segment of observationTextSegments(lodging.notes); track $index) {
                             @if (segment.href) {
-                            <a class="font-medium text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60" [href]="segment.href" target="_blank" rel="noopener noreferrer">{{ segment.text }}</a>
+                            <a class="font-medium text-primary-text underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60" [href]="segment.href" target="_blank" rel="noopener noreferrer">{{ segment.text }}</a>
                             } @else {
                             <span>{{ segment.text }}</span>
                             }
@@ -582,38 +541,6 @@ function hasValidCoordinates<T extends { latitude: number | null; longitude: num
   styles: [`
     :host {
       display: block;
-    }
-
-    .public-trip-page {
-      background:
-        linear-gradient(180deg, rgb(15 12 22) 0%, rgb(10 8 15) 44%, rgb(8 7 12) 100%);
-      isolation: isolate;
-    }
-
-    .public-trip-page::before {
-      position: absolute;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
-      content: "";
-      background:
-        linear-gradient(rgb(216 180 254 / 0.1) 1px, transparent 1px),
-        linear-gradient(90deg, rgb(216 180 254 / 0.1) 1px, transparent 1px);
-      background-position: -1px -1px;
-      background-size: 72px 72px;
-      opacity: 0.18;
-      mask-image: radial-gradient(circle at 50% 42%, black, transparent 72%);
-    }
-
-    .public-trip-page::after {
-      position: absolute;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
-      content: "";
-      background:
-        linear-gradient(180deg, rgb(8 7 12 / 0.08), rgb(8 7 12 / 0.46)),
-        radial-gradient(ellipse at center, transparent 0%, transparent 54%, rgb(8 7 12 / 0.52) 100%);
     }
 
     .public-trip-content {

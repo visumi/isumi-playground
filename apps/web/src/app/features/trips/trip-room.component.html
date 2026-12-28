@@ -1,169 +1,126 @@
 ﻿<section class="grid gap-4">
-  <isumi-breadcrumb [items]="breadcrumbItems()" />
-
   @if (loading()) {
-  <div class="grid animate-pulse gap-5 motion-reduce:animate-none" aria-label="Carregando planejamento da viagem" aria-busy="true">
-    <header class="grid gap-4 rounded-lg bg-card p-5">
-      <div class="flex flex-wrap items-start justify-between gap-4">
-        <div class="min-w-0">
-          <span class="block h-5 w-24 rounded-sm bg-muted"></span>
-          <span class="mt-1 block h-8 w-64 max-w-full rounded-sm bg-secondary"></span>
-          <span class="mt-2 block h-5 w-80 max-w-full rounded-sm bg-muted"></span>
-        </div>
-        <div class="flex gap-1">
-          @for (action of [1, 2, 3]; track action) {
-          <span class="size-11 rounded-md bg-secondary"></span>
-          }
+  <div class="grid animate-pulse gap-4 motion-reduce:animate-none" aria-label="Carregando planejamento da viagem" aria-busy="true">
+    <div class="flex items-end justify-between gap-4 rounded-xl bg-card p-5 max-md:flex-col max-md:items-start max-sm:p-4">
+      <div class="grid w-full max-w-md">
+        <span class="mb-2 h-5 w-24 rounded-sm bg-secondary"></span>
+        <span class="h-10 w-3/5 rounded-sm bg-secondary max-sm:h-8"></span>
+        <span class="mt-2 h-5 w-72 max-w-full rounded-sm bg-secondary"></span>
+        <div class="mt-3 flex -space-x-2">
+          @for (i of [1, 2, 3]; track i) {
+        <span class="size-8 rounded-full bg-muted ring-2 ring-card"></span>
+        }
         </div>
       </div>
-
-      <div class="flex flex-wrap items-center justify-between gap-3 rounded-md bg-secondary/45 px-3 py-2.5">
-        <div class="flex min-w-0 items-center gap-3">
-          <span class="size-8 shrink-0 rounded-sm bg-muted"></span>
-          <div class="grid gap-1">
-            <span class="h-4 w-20 rounded-sm bg-muted"></span>
-            <span class="h-3 w-36 rounded-sm bg-muted/80"></span>
-          </div>
-        </div>
-        <div class="flex -space-x-2">
-          @for (member of [1, 2, 3]; track member) {
-          <span class="size-8 rounded-full bg-muted ring-2 ring-card"></span>
-          }
-        </div>
+      <div class="flex gap-2">
+        @for (i of [1, 2, 3]; track i) {
+        <span class="size-11 rounded-md bg-secondary"></span>
+        }
       </div>
-    </header>
+    </div>
 
-    <div class="grid grid-cols-[22rem_minmax(0,1fr)] items-start gap-5 max-xl:grid-cols-1">
+    <div class="grid grid-cols-[22rem_minmax(0,1fr)] items-start gap-4 max-xl:grid-cols-1">
       <aside class="grid gap-4">
-        <section class="overflow-hidden rounded-lg bg-card">
-          <header class="flex items-start justify-between gap-2 px-4 pb-3 pt-4">
-            <div class="flex min-w-0 items-center gap-2">
-              <span class="size-8 shrink-0 rounded-md bg-secondary"></span>
-              <span class="h-5 w-28 rounded-sm bg-secondary"></span>
-              <span class="h-5 w-8 shrink-0 rounded-full bg-secondary"></span>
+        <section class="grid gap-4 rounded-xl bg-card p-5 max-sm:p-4">
+          <div class="flex items-center justify-between gap-2">
+            <span class="h-7 w-40 rounded-sm bg-secondary"></span>
+            <div class="flex gap-1">
+              @for (i of [1, 2, 3]; track i) {
+        <span class="size-9 rounded-md bg-secondary"></span>
+        }
             </div>
-            <div class="flex shrink-0 gap-1">
-              @for (action of [1, 2, 3]; track action) {
-              <span class="size-9 rounded-md bg-secondary"></span>
-              }
-            </div>
-          </header>
-
-          <div class="grid gap-3 border-t border-border px-4 py-4">
-            <div class="grid grid-cols-2 gap-1 rounded-md bg-background/65 p-1">
-              <span class="h-9 rounded-[0.625rem] bg-secondary"></span>
-              <span class="h-9 rounded-[0.625rem] bg-muted/60"></span>
-            </div>
-            <div class="grid gap-2">
-              @for (placeCard of [1, 2, 3]; track placeCard) {
-              <div class="grid gap-3 rounded-md bg-secondary p-3">
-                <div class="flex items-start gap-2.5">
-                  <span class="size-10 shrink-0 rounded-md bg-muted"></span>
-                  <span class="grid min-w-0 flex-1 gap-2">
-                    <span class="h-4 w-32 max-w-full rounded-sm bg-muted"></span>
-                    <span class="h-3 w-20 rounded-sm bg-muted/80"></span>
-                  </span>
-                  <span class="size-9 shrink-0 rounded-md bg-muted/60"></span>
-                  <span class="size-9 shrink-0 rounded-md bg-muted/60"></span>
-                </div>
-                <span class="h-3 w-full rounded-sm bg-muted/80"></span>
-                <div class="flex items-center gap-2 border-t border-border/70 pt-2">
-                  <span class="size-9 rounded-md bg-muted/60"></span>
-                  <span class="h-3 w-44 max-w-full rounded-sm bg-muted/80"></span>
-                </div>
+          </div>
+          <div class="grid grid-cols-2 gap-1 rounded-md bg-secondary p-1">
+            <span class="h-9 rounded-[0.625rem] bg-muted"></span>
+            <span class="h-9 rounded-[0.625rem]"></span>
+          </div>
+          <div class="grid gap-2">
+            @for (place of [1, 2, 3]; track place) {
+            <div class="flex items-center gap-2.5 rounded-lg bg-secondary px-3 py-2.5">
+              <span class="size-10 shrink-0 rounded-full bg-muted"></span>
+              <div class="grid min-w-0 flex-1 gap-2">
+                <span class="h-4 w-3/5 rounded-sm bg-muted"></span>
+                <span class="h-3 w-2/5 rounded-sm bg-muted"></span>
               </div>
-              }
+              <span class="size-9 shrink-0 rounded-md bg-muted"></span>
             </div>
+            }
           </div>
         </section>
 
-        <section class="overflow-hidden rounded-lg bg-card">
-          <header class="grid gap-2 px-4 pb-3 pt-4">
-            <div class="flex items-start justify-between gap-3">
-              <div class="flex min-w-0 items-center gap-2">
-                <span class="size-8 shrink-0 rounded-md bg-secondary"></span>
-                <span class="h-5 w-28 rounded-sm bg-secondary"></span>
-                <span class="h-5 w-6 rounded-full bg-secondary"></span>
-              </div>
-              <span class="size-9 shrink-0 rounded-md bg-secondary"></span>
+        <section class="grid gap-4 rounded-xl bg-card p-5 max-sm:p-4">
+          <div class="flex items-start justify-between gap-3">
+            <div class="grid flex-1 gap-2">
+              <span class="h-7 w-36 rounded-sm bg-secondary"></span>
+              <span class="h-4 w-full rounded-sm bg-secondary"></span>
+              <span class="h-4 w-2/3 rounded-sm bg-secondary"></span>
             </div>
-            <span class="h-3 w-full rounded-sm bg-muted"></span>
-            <span class="h-3 w-2/5 rounded-sm bg-muted"></span>
-          </header>
-
-          <div class="border-t border-border px-4 py-4">
-            <div class="grid gap-3 rounded-md bg-secondary p-3">
-              <div class="flex items-start gap-2.5">
-                <span class="size-10 shrink-0 rounded-md bg-muted"></span>
-                <span class="grid min-w-0 flex-1 gap-2">
-                  <span class="h-4 w-32 max-w-full rounded-sm bg-muted"></span>
-                  <span class="h-3 w-36 max-w-full rounded-sm bg-muted/80"></span>
-                </span>
-                <span class="size-9 shrink-0 rounded-md bg-muted/60"></span>
-                <span class="size-9 shrink-0 rounded-md bg-muted/60"></span>
-              </div>
-              <span class="h-3 w-full rounded-sm bg-muted/80"></span>
-            </div>
+            <span class="size-9 shrink-0 rounded-md bg-secondary"></span>
           </div>
+          <div class="flex items-center gap-2.5 rounded-lg bg-secondary px-3 py-2.5">
+              <span class="size-10 shrink-0 rounded-full bg-muted"></span>
+              <div class="grid min-w-0 flex-1 gap-2">
+                <span class="h-4 w-3/5 rounded-sm bg-muted"></span>
+                <span class="h-3 w-2/5 rounded-sm bg-muted"></span>
+              </div>
+              <span class="size-9 shrink-0 rounded-md bg-muted"></span>
+              <span class="size-9 shrink-0 rounded-md bg-muted"></span>
+            </div>
         </section>
       </aside>
 
       <main class="grid min-w-0 gap-4">
-        <div class="grid gap-3 rounded-lg bg-card px-4 py-3">
+        <div class="grid gap-3 rounded-xl bg-card p-5 max-sm:p-4">
           <div class="flex items-center justify-between gap-3">
             <div class="grid gap-1.5">
-              <span class="h-3 w-28 rounded-sm bg-muted"></span>
+              <span class="h-3 w-28 rounded-sm bg-secondary"></span>
               <span class="h-4 w-20 rounded-sm bg-secondary"></span>
             </div>
-            <div class="flex flex-wrap justify-end gap-1">
-              @for (action of [1, 2, 3]; track action) {
-              <span class="size-9 rounded-md bg-secondary"></span>
-              }
+            <div class="flex gap-1">
+              @for (i of [1, 2, 3]; track i) {
+        <span class="size-9 rounded-md bg-secondary"></span>
+        }
             </div>
           </div>
           <span class="h-2 rounded-full bg-secondary"></span>
         </div>
 
-        <section class="relative grid min-w-0 gap-5 rounded-lg bg-card p-5 shadow-md">
-          <span class="absolute inset-0 overflow-hidden rounded-lg">
-            <span class="block h-1 bg-primary/30"></span>
-          </span>
-          <header class="flex items-start justify-between gap-4">
+        <section class="grid min-w-0 gap-4 rounded-xl bg-card p-5 max-sm:p-4">
+          <div class="flex items-start justify-between gap-4">
             <div class="grid min-w-0 gap-2">
-              <span class="h-5 w-16 rounded-sm bg-secondary"></span>
-              <span class="h-5 w-56 max-w-full rounded-sm bg-muted"></span>
+              <span class="h-4 w-12 rounded-sm bg-secondary"></span>
+              <span class="h-6 w-56 max-w-full rounded-sm bg-secondary"></span>
             </div>
-            <div class="flex shrink-0 gap-1">
-              <span class="size-9 rounded-md bg-secondary"></span>
-              <span class="size-9 rounded-md bg-secondary"></span>
+            <div class="flex gap-1">
+              @for (i of [1, 2]; track i) {
+        <span class="size-9 rounded-md bg-secondary"></span>
+        }
             </div>
-          </header>
-
-          <div class="flex items-start gap-3 rounded-lg bg-secondary/65 p-3">
-            <span class="size-8 shrink-0 rounded-md bg-muted"></span>
-            <span class="grid min-w-0 flex-1 gap-2">
-              <span class="h-4 w-44 max-w-full rounded-sm bg-muted"></span>
-              <span class="h-3 w-36 rounded-sm bg-muted/80"></span>
-            </span>
           </div>
-
+          <div class="flex items-center gap-2.5 rounded-lg bg-secondary px-3 py-2.5">
+              <span class="size-10 shrink-0 rounded-full bg-muted"></span>
+              <div class="grid min-w-0 flex-1 gap-2">
+                <span class="h-4 w-3/5 rounded-sm bg-muted"></span>
+                <span class="h-3 w-2/5 rounded-sm bg-muted"></span>
+              </div>
+              <span class="size-9 shrink-0 rounded-md bg-muted"></span>
+            </div>
           <div class="grid gap-2 rounded-lg bg-background/65 p-2">
             @for (stop of [1, 2, 3]; track stop) {
             @if (!$first) {
             <div class="mx-2 flex min-h-10 items-center gap-2.5 px-3">
               <span class="size-6 shrink-0 rounded-full bg-secondary"></span>
-              <span class="h-3 w-24 rounded-sm bg-muted/80"></span>
+              <span class="h-3 w-24 rounded-sm bg-secondary"></span>
             </div>
             }
-            <div class="flex items-start gap-3 rounded-lg bg-secondary/85 p-3.5">
-              <span class="size-9 shrink-0 rounded-md bg-muted/60"></span>
-              <span class="size-11 shrink-0 rounded-md bg-muted"></span>
-              <span class="grid min-w-0 flex-1 gap-2">
-                <span class="h-4 w-44 max-w-full rounded-sm bg-muted"></span>
-                <span class="h-3 w-3/4 rounded-sm bg-muted/80 max-md:hidden"></span>
-              </span>
-              <span class="size-9 shrink-0 rounded-md bg-muted/60 max-md:hidden"></span>
-              <span class="size-9 shrink-0 rounded-md bg-muted/60"></span>
+            <div class="flex items-center gap-2.5 rounded-lg bg-secondary px-3 py-2.5">
+              <span class="size-10 shrink-0 rounded-full bg-muted"></span>
+              <div class="grid min-w-0 flex-1 gap-2">
+                <span class="h-4 w-3/5 rounded-sm bg-muted"></span>
+                <span class="h-3 w-2/5 rounded-sm bg-muted"></span>
+              </div>
+              <span class="size-9 shrink-0 rounded-md bg-muted"></span>
+              <span class="size-9 shrink-0 rounded-md bg-muted"></span>
             </div>
             }
           </div>
@@ -172,98 +129,75 @@
     </div>
   </div>
   } @else if (store.snapshot(); as snapshot) {
-  <div class="grid gap-5" cdkDropListGroup aria-labelledby="trip-title">
-    <header class="grid gap-4 rounded-lg bg-card p-5">
-      <div class="flex flex-wrap items-start justify-between gap-4">
-        <div class="min-w-0">
-          <p class="m-0 text-sm font-medium text-primary">Planejar viagem</p>
-          <h1 id="trip-title" class="m-0 mt-1 text-2xl font-semibold text-balance">{{ snapshot.room.title }}</h1>
-          <p class="m-0 mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
-            <span class="inline-flex items-center gap-1.5"><svg lucideMapPin class="size-4"></svg>{{
-              snapshot.room.destination }}</span>
-            <span class="inline-flex items-center gap-1.5"><svg lucideCalendarDays class="size-4"></svg>{{
-              formatDateOnly(snapshot.room.startDate) }} – {{ formatDateOnly(snapshot.room.endDate) }}</span>
-          </p>
-        </div>
-
-        <div class="flex gap-1">
-          @if (snapshot.currentMemberRole === "owner") {
-          <isumi-tooltip label="Excluir sala">
-            <isumi-button variant="secondary-destructive" iconOnly ariaLabel="Excluir sala" [loading]="deletingRoom()"
-              (click)="openDeleteRoomModal()">
-              <svg icon lucideTrash2 class="size-4" aria-hidden="true"></svg>
-              Excluir sala
-            </isumi-button>
-          </isumi-tooltip>
-          }
-          <isumi-tooltip label="Copiar link de convite">
-            <isumi-button variant="secondary" iconOnly type="button" ariaLabel="Copiar link de convite"
-              (click)="copyInviteUrl()">
-              <svg icon lucideFiles class="size-4" aria-hidden="true"></svg>
-              Copiar link de convite
-            </isumi-button>
-          </isumi-tooltip>
-          <isumi-tooltip label="Copiar visão pública">
-            <isumi-button variant="secondary" iconOnly type="button" ariaLabel="Copiar visão pública da viagem"
-              [loading]="sharingPublicLink()" (click)="copyPublicTripUrl()">
-              <svg icon lucideShare2 class="size-4" aria-hidden="true"></svg>
-              Copiar visão pública
-            </isumi-button>
-          </isumi-tooltip>
-          @if (snapshot.room.publicShareToken) {
-          <isumi-tooltip label="Desativar visão pública">
-            <isumi-button variant="secondary-destructive" iconOnly type="button" ariaLabel="Desativar visão pública da viagem"
-              (click)="openDisablePublicLinkModal()">
-              <svg icon lucideLink2Off class="size-4" aria-hidden="true"></svg>
-              Desativar visão pública
-            </isumi-button>
-          </isumi-tooltip>
-          }
-        </div>
-      </div>
-
-      <div class="flex flex-wrap items-center justify-between gap-3 rounded-md bg-secondary/45 px-3 py-2.5">
-        <div class="flex min-w-0 items-center gap-3">
-          <span class="grid size-8 shrink-0 place-items-center rounded-sm bg-primary/15 text-on-primary">
-            <svg lucideUsers class="size-4" aria-hidden="true"></svg>
-          </span>
-          <div class="min-w-0">
-            <strong class="block text-sm">Viajantes</strong>
-            <span class="block text-xs text-subtle">
-              {{ snapshot.members.length }} {{ snapshot.members.length === 1 ? "pessoa organizando" : "pessoas
-              organizando" }}
-            </span>
-          </div>
-        </div>
-        <isumi-avatar-group
+  <div class="grid gap-4" cdkDropListGroup aria-labelledby="trip-title">
+    <header class="flex items-end justify-between gap-4 rounded-xl bg-card p-5 max-md:flex-col max-md:items-start max-sm:p-4">
+      <div class="min-w-0">
+        <p class="m-0 mb-2 text-sm font-medium text-primary-text">Planejar viagem</p>
+        <h1 id="trip-title" class="m-0 break-words text-4xl font-bold leading-[1.1] text-balance max-sm:text-3xl">{{ snapshot.room.title }}</h1>
+        <p class="m-0 mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
+          <span class="inline-flex items-center gap-1.5"><svg lucideMapPin class="size-4" aria-hidden="true"></svg>{{
+            snapshot.room.destination }}</span>
+          <span class="inline-flex items-center gap-1.5"><svg lucideCalendarDays class="size-4" aria-hidden="true"></svg>{{
+            formatDateOnly(snapshot.room.startDate) }} – {{ formatDateOnly(snapshot.room.endDate) }}</span>
+        </p>
+        <isumi-avatar-group class="mt-3"
           [items]="snapshot.members"
           [maxVisible]="4"
           [ariaLabel]="snapshot.members.length === 1 ? '1 participante nesta sala' : snapshot.members.length + ' participantes nesta sala'"
         />
       </div>
 
+      <div class="flex gap-2">
+        @if (snapshot.currentMemberRole === "owner") {
+        <isumi-tooltip label="Excluir sala">
+          <isumi-button variant="secondary-destructive" iconOnly ariaLabel="Excluir sala" [loading]="deletingRoom()"
+            (click)="openDeleteRoomModal()">
+            <svg icon lucideTrash2 class="size-5" aria-hidden="true"></svg>
+            Excluir sala
+          </isumi-button>
+        </isumi-tooltip>
+        }
+        <isumi-tooltip label="Copiar link de convite">
+          <isumi-button variant="secondary" iconOnly type="button" ariaLabel="Copiar link de convite"
+            (click)="copyInviteUrl()">
+            <svg icon lucideFiles class="size-5" aria-hidden="true"></svg>
+            Copiar link de convite
+          </isumi-button>
+        </isumi-tooltip>
+        <isumi-tooltip label="Copiar visão pública">
+          <isumi-button variant="secondary" iconOnly type="button" ariaLabel="Copiar visão pública da viagem"
+            [loading]="sharingPublicLink()" (click)="copyPublicTripUrl()">
+            <svg icon lucideShare2 class="size-5" aria-hidden="true"></svg>
+            Copiar visão pública
+          </isumi-button>
+        </isumi-tooltip>
+        @if (snapshot.room.publicShareToken) {
+        <isumi-tooltip label="Desativar visão pública">
+          <isumi-button variant="secondary-destructive" iconOnly type="button" ariaLabel="Desativar visão pública da viagem"
+            (click)="openDisablePublicLinkModal()">
+            <svg icon lucideLink2Off class="size-5" aria-hidden="true"></svg>
+            Desativar visão pública
+          </isumi-button>
+        </isumi-tooltip>
+        }
+      </div>
     </header>
 
     @if (store.connection() !== "online") {
-    <div class="flex items-center gap-3 rounded-md bg-secondary px-4 py-3 text-sm" role="status">
+    <div class="flex items-center gap-3 rounded-xl bg-card px-4 py-3 text-sm" role="status">
       <svg lucideWifiOff class="size-4 text-muted-foreground" aria-hidden="true"></svg>
       As alterações por arraste serão liberadas quando a conexão voltar.
     </div>
     }
 
-    <div class="grid grid-cols-[22rem_minmax(0,1fr)] items-start gap-5 max-xl:grid-cols-1">
+    <div class="grid grid-cols-[22rem_minmax(0,1fr)] items-start gap-4 max-xl:grid-cols-1">
       <aside class="grid gap-4 xl:sticky xl:top-6 xl:self-start">
-        <section class="overflow-visible rounded-lg bg-card" aria-labelledby="places-library-title">
-          <header class="grid gap-2 px-4 pb-3 pt-4">
-            <div class="flex items-start justify-between gap-2">
+        <section class="grid gap-4 overflow-visible rounded-xl bg-card p-5 max-sm:p-4" aria-labelledby="places-library-title">
+          <header class="grid gap-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex min-w-0 items-center gap-2">
-                <span class="grid size-8 shrink-0 place-items-center rounded-md bg-primary/15 text-on-primary">
-                  <svg lucideMapPin class="size-4" aria-hidden="true"></svg>
-                </span>
-                <h2 id="places-library-title" class="m-0 truncate text-base font-semibold">Lugares salvos</h2>
-                <span class="shrink-0 rounded-full bg-secondary px-2 py-0.5 text-caption font-semibold text-subtle">
-                  {{ store.places().length }}
-                </span>
+                <h2 id="places-library-title" class="m-0 truncate text-xl font-semibold">Lugares salvos</h2>
+                <isumi-tag class="shrink-0" tone="secondary">{{ store.places().length }}</isumi-tag>
               </div>
               <div class="flex shrink-0 gap-1">
                 <isumi-tooltip
@@ -297,8 +231,8 @@
             }
           </header>
 
-          <div class="grid gap-3 border-t border-border px-4 py-4">
-            <div class="grid grid-cols-2 gap-1 rounded-md bg-background/65 p-1" role="tablist"
+          <div class="grid gap-3">
+            <div class="grid grid-cols-2 gap-1 rounded-md bg-secondary p-1" role="tablist"
               aria-label="Filtrar lugares salvos">
               <isumi-tab fullWidth [selected]="placeTab() === 'unscheduled'"
                 (click)="placeTab.set('unscheduled')">
@@ -327,7 +261,7 @@
               (cdkDropListDropped)="dropInPlaceLibrary($event)">
               @if (dragKind() !== null && libraryVisuallyEmpty()) {
               <div
-                class="pointer-events-none grid min-h-36 place-content-center justify-items-center gap-2 rounded-md border-2 border-dashed border-primary/45 px-5 text-center text-primary"
+                class="pointer-events-none grid min-h-36 place-content-center justify-items-center gap-2 rounded-md border-2 border-dashed border-primary/45 px-5 text-center text-primary-text"
                 aria-hidden="true">
                 <span class="grid size-9 place-items-center rounded-md bg-primary/15 text-on-primary">
                   <svg lucideMapPin class="size-4"></svg>
@@ -341,25 +275,22 @@
               @for (place of visiblePlaces(); track place.id) {
               <article
                 data-place-card
-                class="w-full shrink-0 rounded-md bg-secondary transition-opacity duration-200"
+                class="w-full shrink-0 rounded-lg bg-secondary transition-opacity duration-200"
                 [class.opacity-30]="draggingEntityId() === place.id" cdkDrag
                 [cdkDragDisabled]="placeTab() === 'scheduled'" [cdkDragData]="{ kind: 'place', place: place }"
                 (pointerdown)="preparePlaceDrag($event)"
                 (pointerup)="cancelPreparedPlaceDrag()"
                 (pointercancel)="cancelPreparedPlaceDrag()"
                 (cdkDragStarted)="startPlaceDrag(place)" (cdkDragEnded)="finishDrag()">
-                <div class="grid gap-3 p-3">
-                  <div class="flex min-w-0 items-start gap-2.5">
+                <div class="grid gap-2.5 px-3 py-2.5">
+                  <div class="flex min-w-0 items-center gap-2.5">
                     <span
-                      class="grid size-10 shrink-0 place-items-center rounded-md [&_svg]:size-4"
+                      class="grid size-10 shrink-0 place-items-center rounded-full [&_svg]:size-4"
                       [class]="categoryVisual(place.category).classes">
                       <ng-container *ngComponentOutlet="categoryVisual(place.category).icon" />
                     </span>
                     <button type="button" class="min-w-0 flex-1 text-left" (click)="openEditPlace(place)">
-                      <strong class="block break-words text-sm leading-5">{{ place.name }}</strong>
-                      <span class="mt-1 block text-caption font-medium leading-4 text-subtle">
-                        {{ categoryLabel(place.category) }}
-                      </span>
+                      <strong class="block break-words text-sm font-medium leading-5">{{ place.name }}</strong>
                     </button>
                     <div class="flex shrink-0 gap-0.5">
                       <isumi-button variant="ghost" size="sm" iconOnly
@@ -389,11 +320,11 @@
 
                   @if (place.notes) {
                   <p class="m-0 flex min-w-0 items-start gap-2 rounded-md bg-background/45 px-2.5 py-2 text-xs leading-5 text-subtle">
-                    <svg lucideAsterisk class="mt-0.5 size-3.5 shrink-0 text-primary" aria-hidden="true"></svg>
+                    <svg lucideAsterisk class="mt-0.5 size-3.5 shrink-0 text-primary-text" aria-hidden="true"></svg>
                     <span class="min-w-0 break-words">
                       @for (segment of observationTextSegments(place.notes); track $index) {
                       @if (segment.href) {
-                      <a class="font-medium text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
+                      <a class="font-medium text-primary-text underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
                         [href]="segment.href" target="_blank" rel="noopener noreferrer">{{ segment.text }}</a>
                       } @else {
                       <span>{{ segment.text }}</span>
@@ -469,7 +400,7 @@
               </article>
               } @empty {
               @if (dragKind() === null) {
-              <isumi-empty-state
+              <isumi-empty-state class="!bg-secondary"
                 [title]="placeTab() === 'unscheduled' ? 'Tudo já está no roteiro' : 'Nenhum lugar planejado'"
                 [description]="placeTab() === 'unscheduled' ? 'Salve outra ideia para continuar montando a viagem.' : 'Arraste um lugar salvo para um dos dias.'">
                 <svg icon lucideMapPin class="size-5"></svg>
@@ -480,41 +411,34 @@
           </div>
         </section>
 
-        <section class="overflow-hidden rounded-lg bg-card" aria-labelledby="lodgings-title">
-          <header class="grid gap-2 px-4 pb-3 pt-4">
-            <div class="flex items-start justify-between gap-3">
-              <div class="flex min-w-0 flex-wrap items-center gap-2">
-                <span class="grid size-8 shrink-0 place-items-center rounded-md bg-primary/15 text-on-primary">
-                  <svg lucideBedDouble class="size-4" aria-hidden="true"></svg>
-                </span>
-                <h2 id="lodgings-title" class="m-0 text-base font-semibold">Hospedagens</h2>
-                <span class="rounded-full bg-secondary px-2 py-0.5 text-caption font-semibold text-subtle">
-                  {{ store.lodgings().length }}
-                </span>
+        <section class="grid gap-4 rounded-xl bg-card p-5 max-sm:p-4" aria-labelledby="lodgings-title">
+          <header class="flex items-start justify-between gap-3">
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <h2 id="lodgings-title" class="m-0 text-xl font-semibold">Hospedagens</h2>
+                <isumi-tag class="shrink-0" tone="secondary">{{ store.lodgings().length }}</isumi-tag>
               </div>
-              <div class="shrink-0">
-                <isumi-button variant="secondary" size="sm" iconOnly ariaLabel="Adicionar hospedagem" type="button"
-                  (click)="openCreateLodging()">
-                  <svg icon lucidePlus class="size-4"></svg>
-                  Adicionar hospedagem
-                </isumi-button>
-              </div>
+              <p class="m-0 mt-1 text-sm text-muted-foreground">
+                Onde o grupo ficará em cada trecho, com período e informações úteis.
+              </p>
             </div>
-            <p class="m-0 text-xs leading-5 text-subtle">
-              Onde o grupo ficará em cada trecho, com período e informações úteis.
-            </p>
+            <isumi-button class="shrink-0" variant="secondary" size="sm" iconOnly ariaLabel="Adicionar hospedagem" type="button"
+              (click)="openCreateLodging()">
+              <svg icon lucidePlus class="size-4"></svg>
+              Adicionar hospedagem
+            </isumi-button>
           </header>
 
-          <div class="border-t border-border px-4 py-4">
-            <div class="grid max-h-[min(24rem,calc(100dvh-18rem))] gap-2.5 overflow-y-auto overscroll-contain pb-1 max-xl:max-h-[36dvh]">
+          <div>
+            <div class="grid max-h-[min(24rem,calc(100dvh-18rem))] gap-1.5 overflow-y-auto overscroll-contain max-xl:max-h-[36dvh]">
               @for (lodging of store.lodgings(); track lodging.id) {
-              <article class="grid w-full gap-3 rounded-md bg-secondary p-3">
+              <article class="grid w-full gap-2.5 rounded-lg bg-secondary px-3 py-2.5">
                 <div class="flex min-w-0 items-start gap-2.5">
-                  <span class="grid size-10 shrink-0 place-items-center rounded-md bg-primary/15 text-on-primary">
+                  <span class="grid size-10 shrink-0 place-items-center rounded-full bg-primary/15 text-on-primary">
                     <svg lucideBedDouble class="size-4" aria-hidden="true"></svg>
                   </span>
                   <button type="button" class="min-w-0 flex-1 text-left" (click)="openEditLodging(lodging)">
-                    <strong class="block break-words text-sm leading-5">{{ lodging.name }}</strong>
+                    <strong class="block break-words text-sm font-medium leading-5">{{ lodging.name }}</strong>
                     <span class="mt-1 block text-xs font-medium leading-5 text-subtle">
                       {{ formatDateOnly(lodging.checkInDate) }} → {{ formatDateOnly(lodging.checkOutDate) }}
                     </span>
@@ -540,11 +464,11 @@
                 }
                 @if (lodging.notes) {
                 <p class="m-0 flex min-w-0 items-start gap-2 rounded-md bg-background/45 px-2.5 py-2 text-xs leading-5 text-subtle">
-                  <svg lucideAsterisk class="mt-0.5 size-3.5 shrink-0 text-primary" aria-hidden="true"></svg>
+                  <svg lucideAsterisk class="mt-0.5 size-3.5 shrink-0 text-primary-text" aria-hidden="true"></svg>
                   <span class="min-w-0 break-words">
                     @for (segment of observationTextSegments(lodging.notes); track $index) {
                     @if (segment.href) {
-                    <a class="font-medium text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
+                    <a class="font-medium text-primary-text underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
                       [href]="segment.href" target="_blank" rel="noopener noreferrer">{{ segment.text }}</a>
                     } @else {
                     <span>{{ segment.text }}</span>
@@ -555,7 +479,7 @@
                 }
               </article>
               } @empty {
-              <isumi-empty-state title="Nenhuma hospedagem"
+              <isumi-empty-state class="!bg-secondary" title="Nenhuma hospedagem"
                 description="Registre onde o grupo ficará em cada trecho da viagem.">
                 <svg icon lucideBedDouble class="size-5"></svg>
               </isumi-empty-state>
@@ -576,16 +500,12 @@
           (dayFocused)="focusDay($event)" />
         @if (focusedDay(); as day) {
         <section #dayPanel
-          class="relative grid min-w-0 gap-5 overflow-visible rounded-lg bg-card p-5 shadow-md will-change-[transform,opacity,filter]"
+          class="relative grid min-w-0 gap-4 overflow-visible rounded-xl bg-card p-5 will-change-[transform,opacity,filter] max-sm:p-4"
           [attr.aria-labelledby]="'day-new-' + day.id" (pointerdown)="focusDay(day.id)">
-          <!-- A moldura recorta a barra na curva do card; o card não pode ter overflow-hidden por causa dos menus. -->
-          <span class="pointer-events-none absolute inset-0 overflow-hidden rounded-lg" aria-hidden="true">
-            <span class="block h-1 bg-primary/80"></span>
-          </span>
           <header class="flex items-start justify-between gap-4">
             <div class="min-w-0">
-              <strong class="text-xl font-semibold leading-none text-primary">Dia {{ dayNumber(day) }}</strong>
-              <h2 [id]="'day-new-' + day.id" class="m-0 mt-1 text-base font-semibold text-balance">
+              <p class="m-0 text-sm font-medium text-primary-text">Dia {{ dayNumber(day) }}</p>
+              <h2 [id]="'day-new-' + day.id" class="m-0 mt-1 text-xl font-semibold text-balance first-letter:uppercase">
                 {{ formatDateOnlyLong(day.date) }}
               </h2>
             </div>
@@ -656,16 +576,16 @@
           @if (departureLodgingForDay(day); as lodging) {
           <section class="grid gap-0" aria-label="Hospedagem do dia">
             <article
-              class="grid w-full rounded-lg bg-secondary/65 p-3 text-secondary-foreground outline-none focus-within:ring-2 focus-within:ring-primary/65"
+              class="grid w-full rounded-lg bg-secondary px-3 py-2.5 text-secondary-foreground outline-none focus-within:ring-2 focus-within:ring-primary/65"
               aria-label="Hospedagem deste dia">
               <div class="flex min-w-0 items-start gap-3">
                 <div class="min-w-0 flex-1">
                   <div class="flex min-w-0 items-center gap-2">
-                    <span class="grid size-8 shrink-0 place-items-center rounded-md bg-primary/15 text-on-primary">
+                    <span class="grid size-8 shrink-0 place-items-center rounded-full bg-primary/15 text-on-primary">
                       <svg lucideBedDouble class="size-4" aria-hidden="true"></svg>
                     </span>
                     <div class="min-w-0">
-                      <strong class="block break-words text-sm font-semibold leading-5 text-muted-foreground">
+                      <strong class="block break-words text-sm font-medium leading-5">
                         {{ lodging.name }}
                       </strong>
                       <span class="mt-0.5 block text-xs font-medium leading-5 text-subtle">
@@ -704,19 +624,19 @@
                 aria-hidden="true"></span>
               @switch (lodgingRoute?.transportMode) {
               @case ("walk") { <svg lucideFootprints
-                class="absolute left-2.5 z-10 box-content size-4 rounded-full bg-card p-1 text-muted-foreground transition-colors group-hover/route:text-primary"
+                class="absolute left-2.5 z-10 box-content size-4 rounded-full bg-card p-1 text-muted-foreground transition-colors group-hover/route:text-primary-text"
                 aria-hidden="true"></svg> }
               @case ("car") { <svg lucideCar
-                class="absolute left-2.5 z-10 box-content size-4 rounded-full bg-card p-1 text-muted-foreground transition-colors group-hover/route:text-primary"
+                class="absolute left-2.5 z-10 box-content size-4 rounded-full bg-card p-1 text-muted-foreground transition-colors group-hover/route:text-primary-text"
                 aria-hidden="true"></svg> }
               @case ("transit") { <svg lucideBus
-                class="absolute left-2.5 z-10 box-content size-4 rounded-full bg-card p-1 text-muted-foreground transition-colors group-hover/route:text-primary"
+                class="absolute left-2.5 z-10 box-content size-4 rounded-full bg-card p-1 text-muted-foreground transition-colors group-hover/route:text-primary-text"
                 aria-hidden="true"></svg> }
               @case ("other") { <svg lucideShuffle
-                class="absolute left-2.5 z-10 box-content size-4 rounded-full bg-card p-1 text-muted-foreground transition-colors group-hover/route:text-primary"
+                class="absolute left-2.5 z-10 box-content size-4 rounded-full bg-card p-1 text-muted-foreground transition-colors group-hover/route:text-primary-text"
                 aria-hidden="true"></svg> }
               @default { <svg lucideLink
-                class="absolute left-2.5 z-10 box-content size-4 rounded-full bg-card p-1 text-muted-foreground transition-colors group-hover/route:text-primary"
+                class="absolute left-2.5 z-10 box-content size-4 rounded-full bg-card p-1 text-muted-foreground transition-colors group-hover/route:text-primary-text"
                 aria-hidden="true"></svg> }
               }
               <span>
@@ -726,9 +646,9 @@
             }
           </section>
           } @else {
-          <div class="flex w-full flex-wrap items-center justify-between gap-4 rounded-md bg-secondary/45 px-4 py-3">
+          <div class="flex w-full flex-wrap items-center justify-between gap-4 rounded-lg bg-secondary px-3 py-2.5">
             <div class="flex min-w-0 items-center gap-3">
-              <span class="grid size-10 shrink-0 place-items-center rounded-sm bg-muted text-muted-foreground">
+              <span class="grid size-10 shrink-0 place-items-center rounded-full bg-muted text-muted-foreground">
                 <svg lucideBedDouble class="size-5" aria-hidden="true"></svg>
               </span>
               <div>
@@ -775,23 +695,23 @@
                 aria-hidden="true"></span>
               @switch (route?.transportMode) {
               @case ("walk") { <svg lucideFootprints
-                class="absolute left-2.5 z-10 box-content size-4 rounded-full bg-background p-1 text-muted-foreground transition-colors group-hover/route:text-primary"
+                class="absolute left-2.5 z-10 box-content size-4 rounded-full bg-background p-1 text-muted-foreground transition-colors group-hover/route:text-primary-text"
                 [class.!text-muted-foreground]="dragKind() !== null"></svg>
               }
               @case ("car") { <svg lucideCar
-                class="absolute left-2.5 z-10 box-content size-4 rounded-full bg-background p-1 text-muted-foreground transition-colors group-hover/route:text-primary"
+                class="absolute left-2.5 z-10 box-content size-4 rounded-full bg-background p-1 text-muted-foreground transition-colors group-hover/route:text-primary-text"
                 [class.!text-muted-foreground]="dragKind() !== null"></svg>
               }
               @case ("transit") { <svg lucideBus
-                class="absolute left-2.5 z-10 box-content size-4 rounded-full bg-background p-1 text-muted-foreground transition-colors group-hover/route:text-primary"
+                class="absolute left-2.5 z-10 box-content size-4 rounded-full bg-background p-1 text-muted-foreground transition-colors group-hover/route:text-primary-text"
                 [class.!text-muted-foreground]="dragKind() !== null"></svg>
               }
               @case ("other") { <svg lucideShuffle
-                class="absolute left-2.5 z-10 box-content size-4 rounded-full bg-background p-1 text-muted-foreground transition-colors group-hover/route:text-primary"
+                class="absolute left-2.5 z-10 box-content size-4 rounded-full bg-background p-1 text-muted-foreground transition-colors group-hover/route:text-primary-text"
                 [class.!text-muted-foreground]="dragKind() !== null"></svg>
               }
               @default { <svg lucideLink
-                class="absolute left-2.5 z-10 box-content size-4 rounded-full bg-background p-1 text-muted-foreground transition-colors group-hover/route:text-primary"
+                class="absolute left-2.5 z-10 box-content size-4 rounded-full bg-background p-1 text-muted-foreground transition-colors group-hover/route:text-primary-text"
                 [class.!text-muted-foreground]="dragKind() !== null"></svg>
               }
               }
@@ -801,13 +721,13 @@
             </button>
             }
             <article
-              class="trip-itinerary-drag-item relative min-w-0 overflow-hidden rounded-lg bg-secondary/85 text-secondary-foreground outline-none transition-[box-shadow] duration-200 ease-out focus-within:ring-2 focus-within:ring-primary/65"
+              class="trip-itinerary-drag-item relative min-w-0 overflow-hidden rounded-lg bg-secondary text-secondary-foreground outline-none transition-[box-shadow] duration-200 ease-out focus-within:ring-2 focus-within:ring-primary/65"
               [class.opacity-25]="draggingEntityId() === item.id"
               [class.ring-2]="editorForItem(item.id)" [class.ring-primary]="editorForItem(item.id)"
               cdkDrag [cdkDragData]="{ kind: 'item', item: item }"
               (cdkDragStarted)="startItemDrag(item)" (cdkDragEnded)="finishDrag()">
               @if (placeById(item.placeId); as itemPlace) {
-              <div class="grid min-w-0 gap-3 p-3.5">
+              <div class="grid min-w-0 gap-2.5 p-3">
                 <div class="flex min-w-0 items-start gap-3">
                   <isumi-button class="shrink-0 [&_button]:!cursor-grab [&_button]:active:!cursor-grabbing"
                     cdkDragHandle variant="ghost-primary" size="sm" iconOnly ariaLabel="Arrastar parada"
@@ -820,7 +740,7 @@
                   </isumi-button>
 
                   <span
-                    class="grid size-11 shrink-0 place-items-center rounded-md [&_svg]:size-5"
+                    class="grid size-11 shrink-0 place-items-center rounded-full [&_svg]:size-5"
                     [class]="categoryVisual(itemPlace.category).classes"
                     aria-hidden="true">
                     <ng-container *ngComponentOutlet="categoryVisual(itemPlace.category).icon" />
@@ -832,7 +752,7 @@
                         {{ itemPlace.name }}
                       </strong>
                       <span
-                        class="inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-caption font-medium leading-4"
+                        class="inline-flex shrink-0 items-center rounded-sm px-2 py-1 text-caption font-semibold leading-none"
                         [class]="categoryVisual(itemPlace.category).classes">
                         {{ categoryLabel(itemPlace.category) }}
                       </span>
@@ -874,11 +794,11 @@
                 @if (itemPlace.notes) {
                 <p
                   class="m-0 flex items-start gap-2 rounded-md bg-background/45 px-3 py-2 text-xs leading-5 text-subtle">
-                  <svg lucideAsterisk class="mt-0.5 size-3.5 shrink-0 text-primary" aria-hidden="true"></svg>
+                  <svg lucideAsterisk class="mt-0.5 size-3.5 shrink-0 text-primary-text" aria-hidden="true"></svg>
                   <span class="min-w-0 break-words text-pretty">
                     @for (segment of observationTextSegments(itemPlace.notes); track $index) {
                     @if (segment.href) {
-                    <a class="font-medium text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
+                    <a class="font-medium text-primary-text underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
                       [href]="segment.href" target="_blank" rel="noopener noreferrer">{{ segment.text }}</a>
                     } @else {
                     <span>{{ segment.text }}</span>
@@ -889,10 +809,7 @@
                 }
 
                 @if (editorForItem(item.id); as editorName) {
-                <span
-                  class="inline-flex w-fit items-center gap-1.5 rounded-full bg-primary/15 px-2 py-1 text-caption font-semibold text-on-primary">
-                  {{ editorName }} está editando
-                </span>
+                <isumi-tag tone="primary" size="small">{{ editorName }} está editando</isumi-tag>
                 }
 
                 <div class="hidden items-center justify-start gap-1 border-t border-border/70 pt-2.5 max-md:flex">
@@ -971,19 +888,19 @@
                 aria-hidden="true"></span>
               @switch (arrivalRoute?.transportMode) {
               @case ("walk") { <svg lucideFootprints
-                class="absolute left-2.5 z-10 box-content size-4 rounded-full bg-card p-1 text-muted-foreground transition-colors group-hover/route:text-primary"
+                class="absolute left-2.5 z-10 box-content size-4 rounded-full bg-card p-1 text-muted-foreground transition-colors group-hover/route:text-primary-text"
                 aria-hidden="true"></svg> }
               @case ("car") { <svg lucideCar
-                class="absolute left-2.5 z-10 box-content size-4 rounded-full bg-card p-1 text-muted-foreground transition-colors group-hover/route:text-primary"
+                class="absolute left-2.5 z-10 box-content size-4 rounded-full bg-card p-1 text-muted-foreground transition-colors group-hover/route:text-primary-text"
                 aria-hidden="true"></svg> }
               @case ("transit") { <svg lucideBus
-                class="absolute left-2.5 z-10 box-content size-4 rounded-full bg-card p-1 text-muted-foreground transition-colors group-hover/route:text-primary"
+                class="absolute left-2.5 z-10 box-content size-4 rounded-full bg-card p-1 text-muted-foreground transition-colors group-hover/route:text-primary-text"
                 aria-hidden="true"></svg> }
               @case ("other") { <svg lucideShuffle
-                class="absolute left-2.5 z-10 box-content size-4 rounded-full bg-card p-1 text-muted-foreground transition-colors group-hover/route:text-primary"
+                class="absolute left-2.5 z-10 box-content size-4 rounded-full bg-card p-1 text-muted-foreground transition-colors group-hover/route:text-primary-text"
                 aria-hidden="true"></svg> }
               @default { <svg lucideLink
-                class="absolute left-2.5 z-10 box-content size-4 rounded-full bg-card p-1 text-muted-foreground transition-colors group-hover/route:text-primary"
+                class="absolute left-2.5 z-10 box-content size-4 rounded-full bg-card p-1 text-muted-foreground transition-colors group-hover/route:text-primary-text"
                 aria-hidden="true"></svg> }
               }
               <span>
@@ -1000,19 +917,19 @@
                 aria-hidden="true"></span>
               @switch (transferRoute?.transportMode) {
               @case ("walk") { <svg lucideFootprints
-                class="absolute left-2.5 z-10 box-content size-4 rounded-full bg-card p-1 text-muted-foreground transition-colors group-hover/route:text-primary"
+                class="absolute left-2.5 z-10 box-content size-4 rounded-full bg-card p-1 text-muted-foreground transition-colors group-hover/route:text-primary-text"
                 aria-hidden="true"></svg> }
               @case ("car") { <svg lucideCar
-                class="absolute left-2.5 z-10 box-content size-4 rounded-full bg-card p-1 text-muted-foreground transition-colors group-hover/route:text-primary"
+                class="absolute left-2.5 z-10 box-content size-4 rounded-full bg-card p-1 text-muted-foreground transition-colors group-hover/route:text-primary-text"
                 aria-hidden="true"></svg> }
               @case ("transit") { <svg lucideBus
-                class="absolute left-2.5 z-10 box-content size-4 rounded-full bg-card p-1 text-muted-foreground transition-colors group-hover/route:text-primary"
+                class="absolute left-2.5 z-10 box-content size-4 rounded-full bg-card p-1 text-muted-foreground transition-colors group-hover/route:text-primary-text"
                 aria-hidden="true"></svg> }
               @case ("other") { <svg lucideShuffle
-                class="absolute left-2.5 z-10 box-content size-4 rounded-full bg-card p-1 text-muted-foreground transition-colors group-hover/route:text-primary"
+                class="absolute left-2.5 z-10 box-content size-4 rounded-full bg-card p-1 text-muted-foreground transition-colors group-hover/route:text-primary-text"
                 aria-hidden="true"></svg> }
               @default { <svg lucideLink
-                class="absolute left-2.5 z-10 box-content size-4 rounded-full bg-card p-1 text-muted-foreground transition-colors group-hover/route:text-primary"
+                class="absolute left-2.5 z-10 box-content size-4 rounded-full bg-card p-1 text-muted-foreground transition-colors group-hover/route:text-primary-text"
                 aria-hidden="true"></svg> }
               }
               <span>
@@ -1022,16 +939,16 @@
             }
 
             <article
-              class="grid w-full rounded-lg bg-secondary/65 p-3 text-secondary-foreground outline-none focus-within:ring-2 focus-within:ring-primary/65"
+              class="grid w-full rounded-lg bg-secondary px-3 py-2.5 text-secondary-foreground outline-none focus-within:ring-2 focus-within:ring-primary/65"
               aria-label="Hospedagem de chegada deste dia">
               <div class="flex min-w-0 items-start gap-3">
                 <div class="min-w-0 flex-1">
                   <div class="flex min-w-0 items-center gap-2">
-                    <span class="grid size-8 shrink-0 place-items-center rounded-md bg-primary/15 text-on-primary">
+                    <span class="grid size-8 shrink-0 place-items-center rounded-full bg-primary/15 text-on-primary">
                       <svg lucideBedDouble class="size-4" aria-hidden="true"></svg>
                     </span>
                     <div class="min-w-0">
-                      <strong class="block break-words text-sm font-semibold leading-5 text-muted-foreground">
+                      <strong class="block break-words text-sm font-medium leading-5">
                         {{ arrivalLodging.name }}
                       </strong>
                       <span class="mt-0.5 block text-xs font-medium leading-5 text-subtle">
@@ -1069,8 +986,7 @@
 
     <ng-template #editorModal>
       @if (panel(); as activePanel) {
-      <div
-        class="grid max-h-[calc(min(820px,calc(100dvh-32px))-40px)] min-h-0 grid-rows-[auto_minmax(0,1fr)] gap-5 overflow-x-hidden overflow-y-auto overscroll-contain max-sm:max-h-[calc(100dvh-112px)]">
+      <div class="flex max-h-[calc(min(720px,calc(100dvh-32px))-40px)] min-h-0 flex-col gap-4 overflow-hidden max-sm:max-h-[calc(100dvh-112px)]">
         <header class="flex items-start justify-between gap-4">
           <div class="min-w-0">
             <h2 class="m-0 inline-flex items-center gap-2 text-xl font-semibold">
@@ -1104,15 +1020,12 @@
 
         @switch (activePanel) {
         @case ("import") {
-        <form class="grid gap-4" (ngSubmit)="importPlaces()">
-          <div class="grid gap-4 rounded-lg bg-secondary/55 p-3.5">
-            <label class="grid gap-2">
-              <span class="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground">
-                <svg lucideMap class="size-4" aria-hidden="true"></svg>
-                Link da lista
-              </span>
-              <input isumiInput name="importUrl" type="url" [ngModel]="importUrl()"
-                (ngModelChange)="importUrl.set($event)" required placeholder="https://maps.app.goo.gl/...">
+        <form class="flex min-h-0 flex-1 flex-col gap-4" (ngSubmit)="importPlaces()">
+          <div class="grid min-h-0 flex-1 auto-rows-max content-start gap-3 overflow-y-auto p-1.5">
+            <label class="field-tile">
+              <span class="text-xs font-medium text-muted-foreground">Link da lista</span>
+              <input class="field-input" name="importUrl" [ngModel]="importUrl()"
+                (ngModelChange)="importUrl.set($event)" type="url" required placeholder="https://maps.app.goo.gl/...">
             </label>
           </div>
 
@@ -1123,60 +1036,34 @@
         </form>
         }
         @case ("place") {
-        <form class="grid gap-4" (ngSubmit)="savePlace()">
-          <div class="grid gap-4 rounded-lg bg-secondary/55 p-3.5">
-            <label class="grid gap-2">
-              <span class="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground">
-                <svg lucidePin class="size-4" aria-hidden="true"></svg>
-                Nome
-              </span>
-              <input isumiInput name="placeName" [ngModel]="placeName()"
+        <form class="flex min-h-0 flex-1 flex-col gap-4" (ngSubmit)="savePlace()">
+          <div class="grid min-h-0 flex-1 auto-rows-max content-start gap-3 overflow-y-auto p-1.5">
+            <label class="field-tile">
+              <span class="text-xs font-medium text-muted-foreground">Nome</span>
+              <input class="field-input" name="placeName" [ngModel]="placeName()"
                 (ngModelChange)="placeName.set($event)" required placeholder="Café Tortoni">
             </label>
 
-            <label class="grid gap-2">
-              <span class="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground">
-                <svg lucideList class="size-4" aria-hidden="true"></svg>
-                Categoria
-              </span>
-              <select isumiSelect name="category" [ngModel]="placeCategory()"
-                (ngModelChange)="placeCategory.set($event)">
-                <option value="food">Comer e beber</option>
-                <option value="culture">Cultura</option>
-                <option value="nightlife">Vida noturna</option>
-                <option value="nature">Natureza</option>
-                <option value="shopping">Compras</option>
-                <option value="other">Outro</option>
-              </select>
+            <div class="grid grid-cols-2 gap-3 max-sm:grid-cols-1">
+              <isumi-choice-select label="Categoria" [options]="categoryOptions" [value]="placeCategory()"
+                (valueChange)="setPlaceCategory($event)" />
+            <label class="field-tile">
+              <span class="text-xs font-medium text-muted-foreground">Coordenadas</span>
+              <input class="field-input" name="placeCoordinates" [ngModel]="placeCoordinates()"
+                (ngModelChange)="placeCoordinates.set($event)" inputmode="decimal" required placeholder="-22.90074812189194, -47.07999569988155">
             </label>
+            </div>
 
-            <label class="grid gap-2">
-              <span class="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground">
-                <svg lucideMapPin class="size-4" aria-hidden="true"></svg>
-                Endereço
-              </span>
-              <input isumiInput name="placeAddress" [ngModel]="placeAddress()"
+            <label class="field-tile">
+              <span class="text-xs font-medium text-muted-foreground">Endereço</span>
+              <input class="field-input" name="placeAddress" [ngModel]="placeAddress()"
                 (ngModelChange)="placeAddress.set($event)" placeholder="Rua, número e bairro">
             </label>
 
-            <label class="grid gap-2">
-              <span class="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground">
-                <svg lucideLocateFixed class="size-4" aria-hidden="true"></svg>
-                Coordenadas
-              </span>
-              <input isumiInput name="placeCoordinates" inputmode="decimal" [ngModel]="placeCoordinates()"
-                (ngModelChange)="placeCoordinates.set($event)"
-                placeholder="-22.90074812189194, -47.07999569988155" required>
-            </label>
-
-            <label class="grid gap-2">
-              <span class="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground">
-                <svg lucideAsterisk class="size-4" aria-hidden="true"></svg>
-                Observações
-              </span>
-              <textarea isumiInput name="placeNotes" rows="3" [ngModel]="placeNotes()"
-                (ngModelChange)="placeNotes.set($event)"
-                placeholder="Reserva, horário de funcionamento, dicas..."></textarea>
+            <label class="field-tile">
+              <span class="text-xs font-medium text-muted-foreground">Observações</span>
+              <textarea class="field-input resize-none" name="placeNotes" rows="3" [ngModel]="placeNotes()"
+                (ngModelChange)="placeNotes.set($event)" placeholder="Reserva, horário de funcionamento, dicas..."></textarea>
             </label>
           </div>
 
@@ -1189,93 +1076,56 @@
         </form>
         }
         @case ("route") {
-        <form class="grid gap-4" (ngSubmit)="saveRoute()">
-          <div class="grid gap-4 rounded-lg bg-secondary/55 p-3.5">
-            <label class="grid gap-2">
-              <span class="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground">
-                <svg lucideMoveRight class="size-4" aria-hidden="true"></svg>
-                Como chegar
-              </span>
-              <select isumiSelect name="routeTransportMode" [ngModel]="routeTransportMode()"
-                (ngModelChange)="routeTransportMode.set($event)" required>
-                <option value="" disabled>Selecione...</option>
-                <option value="walk">Caminhada</option>
-                <option value="car">Carro</option>
-                <option value="transit">Transporte público</option>
-                <option value="other">Outro</option>
-              </select>
-            </label>
-
+        <form class="flex min-h-0 flex-1 flex-col gap-4" (ngSubmit)="saveRoute()">
+          <div class="grid min-h-0 flex-1 auto-rows-max content-start gap-3 overflow-y-auto p-1.5">
+            <isumi-choice-chips tiles label="Como chegar" [options]="transportOptions" [value]="routeTransportMode()"
+              (valueChange)="setRouteTransportMode($event)" />
           </div>
 
-          <footer class="flex justify-end gap-2 max-sm:grid">
-            <div class="flex gap-2 max-sm:grid max-sm:grid-cols-1">
-              <isumi-button mobileFull variant="secondary" type="button" [disabled]="savingPanel()" (click)="closePanel()">Cancelar</isumi-button>
-              <isumi-button mobileFull type="submit" [loading]="savingPanel()">
-                Salvar trajeto
-              </isumi-button>
-            </div>
+          <footer class="flex justify-end gap-2 max-sm:grid max-sm:grid-cols-1">
+            <isumi-button mobileFull variant="secondary" type="button" [disabled]="savingPanel()" (click)="closePanel()">Cancelar</isumi-button>
+            <isumi-button mobileFull type="submit" [loading]="savingPanel()" [disabled]="!routeTransportMode()">Salvar trajeto</isumi-button>
           </footer>
         </form>
         }
         @case ("lodging") {
-        <form class="grid gap-4" (ngSubmit)="saveLodging()">
-          <div class="grid gap-4 rounded-lg bg-secondary/55 p-3.5">
-            <label class="grid gap-2">
-              <span class="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground">
-                <svg lucideBedDouble class="size-4" aria-hidden="true"></svg>
-                Hospedagem
-              </span>
-              <input isumiInput name="lodgingName" [ngModel]="lodgingName()"
-                (ngModelChange)="lodgingName.set($event)" placeholder="Hotel ou apartamento" required>
+        <form class="flex min-h-0 flex-1 flex-col gap-4" (ngSubmit)="saveLodging()">
+          <div class="grid min-h-0 flex-1 auto-rows-max content-start gap-3 overflow-y-auto p-1.5">
+            <label class="field-tile">
+              <span class="text-xs font-medium text-muted-foreground">Hospedagem</span>
+              <input class="field-input" name="lodgingName" [ngModel]="lodgingName()"
+                (ngModelChange)="lodgingName.set($event)" required placeholder="Hotel ou apartamento">
             </label>
 
-            <label class="grid gap-2">
-              <span class="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground">
-                <svg lucideMapPin class="size-4" aria-hidden="true"></svg>
-                Endereço
-              </span>
-              <input isumiInput name="lodgingAddress" [ngModel]="lodgingAddress()"
+            <label class="field-tile">
+              <span class="text-xs font-medium text-muted-foreground">Endereço</span>
+              <input class="field-input" name="lodgingAddress" [ngModel]="lodgingAddress()"
                 (ngModelChange)="lodgingAddress.set($event)" placeholder="Rua, número e bairro">
             </label>
 
-            <label class="grid gap-2">
-              <span class="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground">
-                <svg lucideLocateFixed class="size-4" aria-hidden="true"></svg>
-                Coordenadas
-              </span>
-              <input isumiInput name="lodgingCoordinates" inputmode="decimal" [ngModel]="lodgingCoordinates()"
-                (ngModelChange)="lodgingCoordinates.set($event)"
-                placeholder="-22.90074812189194, -47.07999569988155" required>
+            <label class="field-tile">
+              <span class="text-xs font-medium text-muted-foreground">Coordenadas</span>
+              <input class="field-input" name="lodgingCoordinates" [ngModel]="lodgingCoordinates()"
+                (ngModelChange)="lodgingCoordinates.set($event)" inputmode="decimal" required placeholder="-22.90074812189194, -47.07999569988155">
             </label>
 
             <div class="grid grid-cols-2 gap-3 max-sm:grid-cols-1">
-              <label class="grid gap-2">
-                <span class="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground">
-                  <svg lucideCalendarDays class="size-4" aria-hidden="true"></svg>
-                  Check-in
-                </span>
-                <input isumiInput type="date" name="checkIn" [ngModel]="checkInDate()"
-                  (ngModelChange)="checkInDate.set($event)" required>
-              </label>
-              <label class="grid gap-2">
-                <span class="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground">
-                  <svg lucideCalendarDays class="size-4" aria-hidden="true"></svg>
-                  Check-out
-                </span>
-                <input isumiInput type="date" name="checkOut" [ngModel]="checkOutDate()"
-                  (ngModelChange)="checkOutDate.set($event)" required>
-              </label>
+            <label class="field-tile">
+              <span class="text-xs font-medium text-muted-foreground">Check-in</span>
+              <input class="field-input" name="checkIn" [ngModel]="checkInDate()"
+                (ngModelChange)="checkInDate.set($event)" type="date" required>
+            </label>
+            <label class="field-tile">
+              <span class="text-xs font-medium text-muted-foreground">Check-out</span>
+              <input class="field-input" name="checkOut" [ngModel]="checkOutDate()"
+                (ngModelChange)="checkOutDate.set($event)" type="date" required>
+            </label>
             </div>
 
-            <label class="grid gap-2">
-              <span class="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground">
-                <svg lucideAsterisk class="size-4" aria-hidden="true"></svg>
-                Observações
-              </span>
-              <textarea isumiInput name="lodgingNotes" rows="3" [ngModel]="lodgingNotes()"
-                (ngModelChange)="lodgingNotes.set($event)"
-                placeholder="Horário de recepção, código de acesso..."></textarea>
+            <label class="field-tile">
+              <span class="text-xs font-medium text-muted-foreground">Observações</span>
+              <textarea class="field-input resize-none" name="lodgingNotes" rows="3" [ngModel]="lodgingNotes()"
+                (ngModelChange)="lodgingNotes.set($event)" placeholder="Horário de recepção, código de acesso..."></textarea>
             </label>
           </div>
 
