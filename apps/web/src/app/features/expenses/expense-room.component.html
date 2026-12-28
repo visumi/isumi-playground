@@ -197,12 +197,7 @@
                   <time class="whitespace-nowrap" [dateTime]="item.createdAt">{{ item.createdAt | date: "dd/MM/yyyy HH:mm" }}</time>
                 </p>
               </div>
-              <div class="grid justify-items-end gap-1">
-                <strong class="text-sm tabular-nums">{{ money(item.amountCents) }}</strong>
-                @if (isItemPaid(item)) {
-                <isumi-tag size="small" tone="emerald">Pago</isumi-tag>
-                }
-              </div>
+              <strong class="text-right text-sm tabular-nums">{{ money(item.amountCents) }}</strong>
               <span class="flex justify-end gap-1 max-sm:col-span-3">
                 <isumi-button variant="ghost" size="sm" iconOnly ariaLabel="Editar item"
                   [disabled]="deletingItemId() === item.id" (click)="editItem(item)">
@@ -225,7 +220,8 @@
                 <div class="flex min-w-[13rem] items-center justify-end gap-2 max-sm:min-w-0">
                   <span class="tabular-nums">{{ money(split.amountCents) }}</span>
                   @if (isItemSplitAutomaticallyPaid(item, split)) {
-                  <isumi-tag size="small" tone="emerald">Pago automático</isumi-tag>
+                  <isumi-checkbox variant="success" checked readonly
+                    [ariaLabel]="'Parte de ' + participantName(split.participantId) + ' paga automaticamente'" />
                   } @else if (canUpdateItemSplitPayment(item, split)) {
                   <isumi-checkbox variant="success" [checked]="split.paid"
                     [disabled]="saving() && !isItemPaymentSaving(item, split)" [loading]="isItemPaymentSaving(item, split)"
@@ -233,8 +229,12 @@
                     (checkedChange)="updateItemSplitPaid(item, split, $event)">
                     <span class="sr-only">{{ split.paid ? "Desmarcar" : "Marcar" }} parte de {{ participantName(split.participantId) }} como paga</span>
                   </isumi-checkbox>
+                  } @else if (split.paid) {
+                  <isumi-checkbox variant="success" checked readonly
+                    [ariaLabel]="'Parte de ' + participantName(split.participantId) + ' paga'" />
                   } @else {
-                  <isumi-tag size="small" [tone]="split.paid ? 'emerald' : 'amber'">{{ split.paid ? "Pago" : "Pendente" }}</isumi-tag>
+                  <isumi-checkbox waiting readonly
+                    [ariaLabel]="'Parte de ' + participantName(split.participantId) + ' pendente'" />
                   }
                 </div>
               </div>

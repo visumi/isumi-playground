@@ -66,11 +66,8 @@ const ITEM_MODAL_PANEL_CLASS = "sm:w-[min(100%,720px)]";
         <isumi-choice-select label="Quem pagou" [options]="payerOptions()" [(value)]="payerParticipantId" />
 
         <section class="grid gap-2" aria-labelledby="split-title">
-          <div class="flex items-end justify-between gap-3 px-1">
-            <div>
-              <h3 id="split-title" class="m-0 text-sm font-medium text-muted-foreground">Partes de cada pessoa</h3>
-              <p class="m-0 mt-1 text-xs leading-5 text-subtle">Use 0 para tirar alguém desta divisão.</p>
-            </div>
+          <div class="flex items-center justify-between gap-3 px-1">
+            <h3 id="split-title" class="m-0 text-sm font-medium text-muted-foreground">Partes de cada pessoa</h3>
             <isumi-tag tone="primary">
               {{ totalSplitUnits() }} parte(s)
             </isumi-tag>
