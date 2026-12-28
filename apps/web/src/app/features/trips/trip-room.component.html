@@ -283,7 +283,7 @@
                 (pointercancel)="cancelPreparedPlaceDrag()"
                 (cdkDragStarted)="startPlaceDrag(place)" (cdkDragEnded)="finishDrag()">
                 <div class="grid gap-2.5 px-3 py-2.5">
-                  <div class="flex min-w-0 items-start gap-2.5">
+                  <div class="flex min-w-0 items-center gap-2.5">
                     <span
                       class="grid size-10 shrink-0 place-items-center rounded-full [&_svg]:size-4"
                       [class]="categoryVisual(place.category).classes">
@@ -291,9 +291,6 @@
                     </span>
                     <button type="button" class="min-w-0 flex-1 text-left" (click)="openEditPlace(place)">
                       <strong class="block break-words text-sm font-medium leading-5">{{ place.name }}</strong>
-                      <span class="mt-1 block text-caption font-medium leading-4 text-subtle">
-                        {{ categoryLabel(place.category) }}
-                      </span>
                     </button>
                     <div class="flex shrink-0 gap-0.5">
                       <isumi-button variant="ghost" size="sm" iconOnly
