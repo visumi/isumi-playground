@@ -1,6 +1,7 @@
 import { NgTemplateOutlet } from "@angular/common";
 import { ChangeDetectionStrategy, Component, ElementRef, OnDestroy, computed, input, model, signal, viewChild } from "@angular/core";
 import { LucideCheck, LucideChevronDown, LucideDynamicIcon } from "@lucide/angular";
+import { IsumiAvatarComponent } from "./avatar.component";
 import type { IsumiChoiceOption } from "./choice-chips.component";
 import { positionPopover } from "./popover-position";
 
@@ -13,7 +14,7 @@ let nextChoiceSelectId = 0;
 @Component({
   selector: "isumi-choice-select",
   standalone: true,
-  imports: [NgTemplateOutlet, LucideCheck, LucideChevronDown, LucideDynamicIcon],
+  imports: [NgTemplateOutlet, IsumiAvatarComponent, LucideCheck, LucideChevronDown, LucideDynamicIcon],
   host: { class: "block" },
   template: `
     <button
@@ -66,6 +67,9 @@ let nextChoiceSelectId = 0;
     </div>
 
     <ng-template #badge let-option>
+      @if (option.picture !== undefined) {
+      <isumi-avatar size="sm" [src]="option.picture" [name]="option.label" aria-hidden="true" />
+      } @else {
       <span
         class="grid size-7 shrink-0 place-items-center rounded-full bg-secondary"
         [style.background-color]="tint(option.color)"
@@ -77,6 +81,7 @@ let nextChoiceSelectId = 0;
         <svg [lucideIcon]="option.icon" class="size-4"></svg>
         }
       </span>
+      }
     </ng-template>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush

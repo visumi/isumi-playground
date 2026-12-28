@@ -106,6 +106,15 @@ html {
   text-rendering: optimizeLegibility;
 }
 
+/* Campo de formulário em bloco: rótulo dentro, controle sem moldura. */
+@utility field-tile {
+  @apply grid gap-1 rounded-lg bg-secondary px-3.5 py-2.5 transition-shadow focus-within:ring-4 focus-within:ring-primary-text/20;
+}
+
+@utility field-input {
+  @apply w-full min-w-0 border-0 bg-transparent p-0 text-base font-semibold text-foreground outline-none placeholder:font-normal placeholder:text-muted-foreground;
+}
+
 body {
   @apply min-h-screen bg-background font-sans text-foreground antialiased;
 }

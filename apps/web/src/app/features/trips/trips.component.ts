@@ -10,7 +10,6 @@ import {
   IsumiAvatarGroupComponent,
   IsumiButtonComponent,
   IsumiEmptyStateComponent,
-  IsumiInputDirective,
   IsumiModalService,
   IsumiPageHeaderComponent,
   IsumiTagComponent,
@@ -24,14 +23,11 @@ import {
   imports: [
     FormsModule,
     IsumiButtonComponent,
-    IsumiInputDirective,
-    LucideCalendarDays,
-    LucideMapPin,
     LucideRoute,
     LucideX
   ],
   template: `
-    <form class="flex flex-col gap-5" (ngSubmit)="submit()">
+    <form class="flex max-h-[calc(min(720px,calc(100dvh-32px))-40px)] min-h-0 flex-col gap-4 overflow-hidden max-sm:max-h-[calc(100dvh-112px)]" (ngSubmit)="submit()">
       <header class="flex items-start justify-between gap-4">
         <div class="min-w-0">
           <h2 class="m-0 inline-flex items-center gap-2 text-xl font-semibold">
@@ -50,58 +46,28 @@ import {
         </isumi-button>
       </header>
 
-      <div class="grid gap-4 rounded-lg bg-secondary/55 p-3.5">
-        <label class="grid gap-2">
-          <span class="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground">
-            <svg lucideRoute class="size-4" aria-hidden="true"></svg>
-            Nome da viagem
-          </span>
-          <input
-            #titleInput
-            isumiInput
-            name="title"
-            [ngModel]="title()"
-            (ngModelChange)="title.set($event.slice(0, 120))"
-            maxlength="120"
-            autocomplete="off"
-            placeholder="Férias em Buenos Aires"
-            required
-          >
+      <div class="grid min-h-0 flex-1 auto-rows-max content-start gap-3 overflow-y-auto p-1.5">
+        <label class="field-tile">
+          <span class="text-xs font-medium text-muted-foreground">Nome da viagem</span>
+          <input #titleInput class="field-input" name="title" [ngModel]="title()" (ngModelChange)="title.set($event.slice(0, 120))"
+            maxlength="120" autocomplete="off" placeholder="Férias em Buenos Aires" required>
         </label>
 
-        <label class="grid gap-2">
-          <span class="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground">
-            <svg lucideMapPin class="size-4" aria-hidden="true"></svg>
-            Destino
-          </span>
-          <input
-            isumiInput
-            name="destination"
-            [ngModel]="destination()"
-            (ngModelChange)="destination.set($event.slice(0, 160))"
-            maxlength="160"
-            autocomplete="off"
-            placeholder="Buenos Aires, Argentina"
-            required
-          >
+        <label class="field-tile">
+          <span class="text-xs font-medium text-muted-foreground">Destino</span>
+          <input class="field-input" name="destination" [ngModel]="destination()" (ngModelChange)="destination.set($event.slice(0, 160))"
+            maxlength="160" autocomplete="off" placeholder="Buenos Aires, Argentina" required>
         </label>
 
         <div class="grid grid-cols-2 gap-3 max-sm:grid-cols-1">
-          <label class="grid gap-2">
-            <span class="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground">
-              <svg lucideCalendarDays class="size-4" aria-hidden="true"></svg>
-              Primeiro dia
-            </span>
-            <input isumiInput type="date" name="startDate" [ngModel]="startDate()" (ngModelChange)="startDate.set($event)" required>
-          </label>
-
-          <label class="grid gap-2">
-            <span class="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground">
-              <svg lucideCalendarDays class="size-4" aria-hidden="true"></svg>
-              Último dia
-            </span>
-            <input isumiInput type="date" name="endDate" [ngModel]="endDate()" (ngModelChange)="endDate.set($event)" required>
-          </label>
+        <label class="field-tile">
+          <span class="text-xs font-medium text-muted-foreground">Primeiro dia</span>
+          <input class="field-input" type="date" name="startDate" [ngModel]="startDate()" (ngModelChange)="startDate.set($event)" required>
+        </label>
+        <label class="field-tile">
+          <span class="text-xs font-medium text-muted-foreground">Último dia</span>
+          <input class="field-input" type="date" name="endDate" [ngModel]="endDate()" (ngModelChange)="endDate.set($event)" required>
+        </label>
         </div>
       </div>
 

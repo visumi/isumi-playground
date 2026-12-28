@@ -2,6 +2,10 @@ import {
   TestBed
 } from "@angular/core/testing";
 import { signal } from "@angular/core";
+import { provideRouter } from "@angular/router";
+import { of } from "rxjs";
+import { TripsService } from "../../core/api/trips.service";
+import { TripRoomStore } from "./trip-room.store";
 import {
   LucideLandmark,
   LucideMapPin,
@@ -12,6 +16,7 @@ import {
 } from "@lucide/angular";
 import {
   PLACE_CATEGORY_VISUALS,
+  TripRoomComponent,
   arrivalLodgingForDate,
   buildTripGeneralMapPoints,
   departureLodgingForDate,
@@ -24,8 +29,8 @@ import {
   tripDayMapMarkerClass
 } from "./trip-room.component";
 import { TripGeneralMapModalComponent, TripGeneralMapModalData } from "./trip-general-map-modal.component";
-import { ISUMI_MODAL_DATA, ISUMI_MODAL_REF, IsumiModalRef } from "../../shared/ui";
-import { TripDay, TripDayItem, TripLodging, TripPlace, TripRoom } from "../../core/api/api.types";
+import { ISUMI_MODAL_DATA, ISUMI_MODAL_REF, IsumiModalHostComponent, IsumiModalRef } from "../../shared/ui";
+import { TripDay, TripDayItem, TripLodging, TripPlace, TripRoom, TripSnapshot } from "../../core/api/api.types";
 
 describe("PLACE_CATEGORY_VISUALS", () => {
   it("assigns a unique icon and color treatment to every category", () => {
@@ -38,6 +43,49 @@ describe("PLACE_CATEGORY_VISUALS", () => {
 
     expect(new Set(Object.values(PLACE_CATEGORY_VISUALS).map((visual) => visual.icon)).size).toBe(6);
     expect(new Set(Object.values(PLACE_CATEGORY_VISUALS).map((visual) => visual.classes)).size).toBe(6);
+  });
+});
+
+describe("trip route editor", () => {
+  it("only allows saving a route after a transport is chosen", async () => {
+    const snapshot = {
+      room: { id: "trip-1", title: "Viagem", destination: "Destino", startDate: "2026-10-12", endDate: "2026-10-13" },
+      currentMemberRole: "owner",
+      members: [],
+      days: [],
+      places: [],
+      items: [],
+      routes: [],
+      lodgings: []
+    } as unknown as TripSnapshot;
+    const trips = jasmine.createSpyObj<TripsService>("TripsService", ["get"]);
+    trips.get.and.returnValue(of(snapshot));
+    spyOn(TripRoomStore.prototype, "connect").and.resolveTo();
+    TestBed.configureTestingModule({
+      providers: [provideRouter([]), { provide: TripsService, useValue: trips }]
+    });
+
+    const room = TestBed.createComponent(TripRoomComponent);
+    room.componentRef.setInput("roomId", "trip-1");
+    room.detectChanges();
+    await room.whenStable();
+    room.detectChanges();
+    const host = TestBed.createComponent(IsumiModalHostComponent);
+
+    room.componentInstance.openRoute({ id: "a" } as TripDayItem, { id: "b" } as TripDayItem);
+    host.detectChanges();
+    const save = () => (host.nativeElement as HTMLElement).querySelector<HTMLButtonElement>("button[type='submit']")!;
+    expect(save().disabled).toBeTrue();
+
+    (host.nativeElement as HTMLElement).querySelector<HTMLInputElement>("input[type='radio'][value='car']")!.click();
+    room.detectChanges();
+    host.detectChanges();
+    expect(save().disabled).toBeFalse();
+
+    room.componentInstance.closePanel();
+    // O modal só libera a rolagem da página depois da animação de saída.
+    await new Promise((resolve) => setTimeout(resolve, 250));
+    room.destroy();
   });
 });
 

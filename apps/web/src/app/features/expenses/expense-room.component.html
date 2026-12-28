@@ -1,140 +1,122 @@
 <section class="grid gap-4" aria-labelledby="expense-room-title">
-  <isumi-breadcrumb [items]="breadcrumbItems()" />
-
   @if (detail(); as state) {
-  <header class="rounded-lg bg-card p-5 text-card-foreground">
-    <div class="grid gap-5">
-      <div class="flex items-start justify-between gap-4 max-lg:flex-col">
-        <div class="min-w-0">
-          <p class="m-0 text-sm font-medium text-primary">Dividir gastos</p>
-          <h1 id="expense-room-title"
-            class="m-0 mt-1 text-4xl font-semibold leading-tight text-balance max-sm:text-3xl">
-            {{ state.room.name }}
-          </h1>
-          <p class="m-0 mt-2 max-w-[62ch] text-sm leading-6 text-muted-foreground">
-            Confira a nota, acompanhe os acertos e marque o que já foi pago.
-          </p>
-        </div>
-        <div class="flex gap-2 max-md:w-full">
-          @if (isOwner()) {
-          <isumi-tooltip label="Excluir sala">
-            <isumi-button iconOnly variant="secondary-destructive" ariaLabel="Excluir sala" [loading]="deletingRoom()"
-              (click)="openDeleteRoomModal()">
-              <svg icon lucideTrash2 class="size-5" aria-hidden="true"></svg>
-              Excluir sala
-            </isumi-button>
-          </isumi-tooltip>
-          }
-          <isumi-tooltip label="Copiar link de convite">
-            <isumi-button iconOnly variant="secondary" ariaLabel="Copiar link de convite" (click)="copyInviteUrl()">
-              <svg icon lucideFiles class="size-5" aria-hidden="true"></svg>
-              Copiar link de convite
-            </isumi-button>
-          </isumi-tooltip>
-          <isumi-button mobileFull [loading]="saving()" [disabled]="state.participants.length === 0"
-            (click)="openNewItemModal()">
-            <svg icon lucidePlus class="size-4" aria-hidden="true"></svg>
-            Adicionar item
-          </isumi-button>
-        </div>
-      </div>
-
-      <div
-        class="grid grid-cols-[1.25fr_repeat(3,1fr)] overflow-hidden rounded-md bg-secondary text-sm max-md:grid-cols-2 max-sm:grid-cols-1">
-        <div class="grid gap-1 border-r border-border p-3 max-md:border-b max-sm:border-r-0">
-          <span class="text-xs font-medium text-subtle">Criada em</span>
-          <strong>{{ state.room.createdAt | date: "dd/MM/yyyy" }}</strong>
-        </div>
-        <div class="grid gap-1 border-r border-border p-3 max-md:border-b max-md:border-r-0">
-          <span class="text-xs font-medium text-subtle">Pessoas</span>
-          <strong>{{ state.participants.length }}</strong>
-        </div>
-        <div class="grid gap-1 border-r border-border p-3 max-sm:border-b max-sm:border-r-0">
-          <span class="text-xs font-medium text-subtle">Itens</span>
-          <strong>{{ state.items.length }}</strong>
-        </div>
-        <div class="grid gap-1 p-3">
-          <span class="text-xs font-medium text-subtle">Total da sala</span>
-          <strong>{{ money(state.totalCents) }}</strong>
-        </div>
-      </div>
+  <header class="flex items-end justify-between gap-4 pb-2 max-md:flex-col max-md:items-start">
+    <div class="min-w-0">
+      <p class="m-0 mb-2 text-sm font-medium text-primary-text">Dividir gastos</p>
+      <h1 id="expense-room-title" class="m-0 break-words text-4xl font-bold leading-[1.1] text-balance max-sm:text-3xl">
+        {{ state.room.name }}
+      </h1>
+    </div>
+    <div class="flex gap-2">
+      @if (isOwner()) {
+      <isumi-tooltip label="Excluir sala">
+        <isumi-button iconOnly variant="secondary-destructive" ariaLabel="Excluir sala" [loading]="deletingRoom()"
+          (click)="openDeleteRoomModal()">
+          <svg icon lucideTrash2 class="size-5" aria-hidden="true"></svg>
+          Excluir sala
+        </isumi-button>
+      </isumi-tooltip>
+      }
+      <isumi-tooltip label="Copiar link de convite">
+        <isumi-button iconOnly variant="secondary" ariaLabel="Copiar link de convite" (click)="copyInviteUrl()">
+          <svg icon lucideFiles class="size-5" aria-hidden="true"></svg>
+          Copiar link de convite
+        </isumi-button>
+      </isumi-tooltip>
+      <span class="max-sm:hidden">
+        <isumi-button [loading]="saving()" [disabled]="state.participants.length === 0" (click)="openNewItemModal()">
+          <svg icon lucidePlus class="size-4" aria-hidden="true"></svg>
+          Adicionar item
+        </isumi-button>
+      </span>
     </div>
   </header>
 
+  <section class="grid grid-cols-2 gap-3 max-sm:gap-2 lg:grid-cols-4" aria-label="Resumo da sala">
+    <article class="relative isolate grid gap-1 overflow-hidden rounded-xl bg-card p-4 max-sm:p-3">
+      <svg lucideWallet class="pointer-events-none absolute -bottom-5 -right-5 -z-10 size-24 text-[color-mix(in_oklab,var(--color-emerald-500)_20%,var(--card))] max-sm:size-16" aria-hidden="true"></svg>
+      <span class="text-footnote font-medium text-muted-foreground">Total da sala</span>
+      <strong class="truncate text-base tabular-nums max-sm:text-sm">{{ money(state.totalCents) }}</strong>
+    </article>
+    <article class="relative isolate grid gap-1 overflow-hidden rounded-xl bg-card p-4 max-sm:p-3">
+      <svg lucideReceiptText class="pointer-events-none absolute -bottom-5 -right-5 -z-10 size-24 text-[color-mix(in_oklab,var(--orange)_20%,var(--card))] max-sm:size-16" aria-hidden="true"></svg>
+      <span class="text-footnote font-medium text-muted-foreground">Itens</span>
+      <strong class="truncate text-base tabular-nums max-sm:text-sm">{{ state.items.length }}</strong>
+    </article>
+    <article class="relative isolate grid gap-1 overflow-hidden rounded-xl bg-card p-4 max-sm:p-3">
+      <svg lucideUsers class="pointer-events-none absolute -bottom-5 -right-5 -z-10 size-24 text-[color-mix(in_oklab,var(--color-cyan-500)_20%,var(--card))] max-sm:size-16" aria-hidden="true"></svg>
+      <span class="text-footnote font-medium text-muted-foreground">Pessoas</span>
+      <strong class="truncate text-base tabular-nums max-sm:text-sm">{{ state.participants.length }}</strong>
+    </article>
+    <article class="relative isolate grid gap-1 overflow-hidden rounded-xl bg-card p-4 max-sm:p-3">
+      <svg lucideCalendar class="pointer-events-none absolute -bottom-5 -right-5 -z-10 size-24 text-[color-mix(in_oklab,var(--color-rose-500)_20%,var(--card))] max-sm:size-16" aria-hidden="true"></svg>
+      <span class="text-footnote font-medium text-muted-foreground">Criada em</span>
+      <strong class="truncate text-base tabular-nums max-sm:text-sm">{{ state.room.createdAt | date: "dd/MM/yyyy" }}</strong>
+    </article>
+  </section>
+
   <div class="grid grid-cols-[minmax(340px,380px)_minmax(0,1fr)] gap-4 max-lg:grid-cols-1">
     <aside class="grid content-start gap-4 max-lg:order-2">
-      <section class="rounded-lg bg-card p-5" aria-labelledby="settlements-title">
-        <div class="mb-4 grid gap-3">
-          <div class="flex items-center justify-between gap-3">
-            <h2 id="settlements-title" class="m-0 inline-flex items-center gap-2 text-xl font-semibold">
-              <svg lucideScale class="size-4" aria-hidden="true"></svg>
-              Quem paga quem
-            </h2>
-            @if (pendingSettlements().length > 0) {
-            <isumi-tag tone="secondary">{{ pendingSettlements().length }} pendente(s)</isumi-tag>
-            } @else if (allItemsPaid()) {
-            <span
-              class="inline-flex w-fit items-center rounded-full bg-success/15 px-2.5 py-1.5 text-xs font-semibold text-on-success">
-              PAGO
-            </span>
-            } @else {
-            <isumi-tag tone="secondary">Sem pendências</isumi-tag>
-            }
-          </div>
-
-          <div class="grid grid-cols-2 overflow-hidden rounded-md bg-secondary text-sm">
-            <div class="grid gap-1 bg-destructive/10 p-3">
-              <span class="text-xs font-medium text-destructive">Resta pagar</span>
-              <strong class="text-base text-on-destructive">{{ money(unpaidSettlementCents()) }}</strong>
-            </div>
-            <div class="grid gap-1 bg-success/15 p-3">
-              <span class="text-xs font-medium text-success">Partes pagas</span>
-              <strong class="text-base text-on-success">{{ money(paidItemShareCents()) }}</strong>
-            </div>
-          </div>
+      <section class="grid gap-4 rounded-xl bg-card p-5 max-sm:p-4" aria-labelledby="settlements-title">
+        <div class="flex items-center justify-between gap-3">
+          <h2 id="settlements-title" class="m-0 text-xl font-semibold">Quem paga quem</h2>
+          @if (pendingSettlements().length > 0) {
+          <isumi-tag class="shrink-0" tone="secondary">{{ pendingSettlements().length }} {{ pendingSettlements().length === 1 ? "pendente" : "pendentes" }}</isumi-tag>
+          } @else if (allItemsPaid()) {
+          <isumi-tag class="shrink-0" tone="emerald">Pago</isumi-tag>
+          } @else {
+          <isumi-tag class="shrink-0" tone="secondary">Sem pendências</isumi-tag>
+          }
         </div>
 
+        <dl class="m-0 grid grid-cols-2 gap-3">
+          <div class="grid gap-0.5 rounded-lg bg-destructive/10 px-4 py-2.5">
+            <dt class="inline-flex items-center gap-1.5 text-xs font-medium text-destructive">
+              <svg lucideClock class="size-3.5" aria-hidden="true"></svg>
+              Resta pagar
+            </dt>
+            <dd class="m-0 text-base font-semibold tabular-nums text-on-destructive">{{ money(unpaidSettlementCents()) }}</dd>
+          </div>
+          <div class="grid gap-0.5 rounded-lg bg-success/10 px-4 py-2.5">
+            <dt class="inline-flex items-center gap-1.5 text-xs font-medium text-success">
+              <svg lucideCircleCheck class="size-3.5" aria-hidden="true"></svg>
+              Partes pagas
+            </dt>
+            <dd class="m-0 text-base font-semibold tabular-nums text-on-success">{{ money(paidItemShareCents()) }}</dd>
+          </div>
+        </dl>
+
         @if (state.settlements.length === 0) {
-        <p class="m-0 rounded-md bg-secondary p-3 text-sm leading-6 text-muted-foreground">
+        <p class="m-0 rounded-lg bg-secondary p-3 text-sm leading-6 text-muted-foreground">
           {{ allItemsPaid() ? "Todas as partes dos itens já foram pagas." : "Tudo acertado por enquanto." }}
         </p>
         } @else {
-        <div class="grid gap-2">
+        <div class="grid gap-1.5">
           @for (settlement of state.settlements; track settlement.fromParticipantId + settlement.toParticipantId) {
-          <div class="grid gap-2 rounded-md bg-secondary p-3 text-sm transition-colors">
-            <div class="flex items-start justify-between gap-3">
-              <strong class="text-base text-warning">{{ money(settlement.amountCents) }}</strong>
-            </div>
-
+          <article class="grid gap-2 rounded-lg bg-secondary px-3 py-2.5 text-sm">
             <div class="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2">
-              <strong class="truncate">{{ participantName(settlement.fromParticipantId) }}</strong>
-              <span class="grid size-7 place-items-center rounded-full text-muted-foreground">
-                <svg lucideArrowRight class="size-4" aria-hidden="true"></svg>
-              </span>
-              <strong class="truncate text-right">{{ participantName(settlement.toParticipantId) }}</strong>
+              <strong class="truncate font-medium">{{ participantName(settlement.fromParticipantId) }}</strong>
+              <svg lucideArrowRight class="size-4 text-muted-foreground" aria-label="paga para"></svg>
+              <strong class="truncate text-right font-medium">{{ participantName(settlement.toParticipantId) }}</strong>
             </div>
-
-            <div class="flex items-center justify-between gap-3 text-xs font-medium">
-              <span class="text-muted-foreground">Acerto entre pessoas</span>
-              <span class="text-warning">Pendente</span>
+            <div class="flex items-center justify-between gap-3">
+              <strong class="text-base tabular-nums">{{ money(settlement.amountCents) }}</strong>
+              <isumi-tag size="small" tone="amber">Pendente</isumi-tag>
             </div>
-          </div>
+          </article>
           }
         </div>
         }
       </section>
 
-      <section class="rounded-lg bg-card p-5" aria-labelledby="participants-title">
-        <div class="mb-4 flex items-center justify-between gap-3">
-          <h2 id="participants-title" class="m-0 inline-flex items-center gap-2 text-xl font-semibold">
-            <svg lucideUsers class="size-4" aria-hidden="true"></svg>
-            Participantes
-          </h2>
-          <isumi-tag tone="secondary">{{ state.participants.length }}</isumi-tag>
+      <section class="grid gap-4 rounded-xl bg-card p-5 max-sm:p-4" aria-labelledby="participants-title">
+        <div class="flex items-center justify-between gap-3">
+          <h2 id="participants-title" class="m-0 text-xl font-semibold">Participantes</h2>
+          <isumi-tag class="shrink-0" tone="secondary">{{ state.participants.length }}</isumi-tag>
         </div>
 
         @if (isOwner()) {
-        <form class="mb-3 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2" (ngSubmit)="addGuest()">
+        <form class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2" (ngSubmit)="addGuest()">
           <input isumiInput size="sm" name="guestName" [ngModel]="guestName()"
             (ngModelChange)="guestName.set($event.slice(0, 80))" maxlength="80" autocomplete="off"
             placeholder="Convidado sem login" aria-label="Nome do convidado" required>
@@ -146,53 +128,39 @@
         </form>
         }
 
-        <div class="divide-y divide-border">
+        <div class="grid gap-1.5">
           @for (participant of participants(); track participant.id) {
-          <div class="py-4 text-sm">
-            <div
-              class="grid grid-cols-[minmax(0,1fr)_auto_32px] items-start gap-3 max-[380px]:grid-cols-[minmax(0,1fr)_32px]">
-              <div class="flex min-w-0 items-center gap-3">
-                <isumi-avatar size="sm" [src]="participant.picture" [name]="participant.name" />
-                <div class="min-w-0">
-                  <strong class="block truncate text-sm">{{ participant.name }}</strong>
-                  <span class="text-xs text-subtle">{{ participantRoleLabel(participant) }}</span>
-                </div>
-              </div>
-
-              <div
-                class="grid justify-items-end gap-0.5 max-[380px]:col-start-1 max-[380px]:row-start-2 max-[380px]:mt-2 max-[380px]:justify-items-start">
-                <strong class="whitespace-nowrap text-right text-base">{{
-                  money(participantTotal(participant.id).totalCents) }}</strong>
-              </div>
-
-              <div class="flex size-8 items-start justify-end max-[380px]:col-start-2 max-[380px]:row-span-2">
-                @if (canRemoveParticipant(participant)) {
-                <isumi-button variant="ghost-destructive" size="sm" iconOnly ariaLabel="Remover participante"
-                  [loading]="saving()" (click)="removeParticipant(participant)">
-                  <svg icon lucideTrash2 class="size-4" aria-hidden="true"></svg>
-                  Remover
-                </isumi-button>
-                }
-              </div>
+          <article class="grid grid-cols-[auto_minmax(0,1fr)_auto_auto] items-center gap-3 rounded-lg bg-secondary px-3 py-2.5">
+            <isumi-avatar size="lg" [src]="participant.picture" [name]="participant.name" />
+            <div class="min-w-0">
+              <strong class="block truncate text-sm font-medium">{{ participant.name }}</strong>
+              <span class="text-xs text-muted-foreground">{{ participantRoleLabel(participant) }}</span>
             </div>
-          </div>
+            <strong class="whitespace-nowrap text-sm tabular-nums">{{ money(participantTotal(participant.id).totalCents) }}</strong>
+            <span class="flex w-9 justify-end">
+              @if (canRemoveParticipant(participant)) {
+              <isumi-button variant="ghost-destructive" size="sm" iconOnly ariaLabel="Remover participante"
+                [loading]="saving()" (click)="removeParticipant(participant)">
+                <svg icon lucideTrash2 class="size-4" aria-hidden="true"></svg>
+                Remover
+              </isumi-button>
+              }
+            </span>
+          </article>
           }
         </div>
       </section>
     </aside>
 
     <section
-      class="relative flex min-h-[360px] flex-col self-start overflow-hidden rounded-lg bg-popover text-popover-foreground before:pointer-events-none before:absolute before:left-0 before:top-0 before:h-2 before:w-full before:-translate-y-1 before:bg-[radial-gradient(circle_at_8px_8px,var(--color-background)_0_5px,transparent_5.5px)] before:bg-[length:16px_8px] after:pointer-events-none after:absolute after:bottom-0 after:left-0 after:h-2 after:w-full after:translate-y-1 after:rotate-180 after:bg-[radial-gradient(circle_at_8px_8px,var(--color-background)_0_5px,transparent_5.5px)] after:bg-[length:16px_8px] max-lg:order-1 max-sm:min-h-[320px]"
+      class="relative flex min-h-[360px] flex-col self-start overflow-hidden rounded-xl bg-card before:pointer-events-none before:absolute before:left-0 before:top-0 before:h-2 before:w-full before:-translate-y-1 before:bg-[radial-gradient(circle_at_8px_8px,var(--color-background)_0_5px,transparent_5.5px)] before:bg-[length:16px_8px] after:pointer-events-none after:absolute after:bottom-0 after:left-0 after:h-2 after:w-full after:translate-y-1 after:rotate-180 after:bg-[radial-gradient(circle_at_8px_8px,var(--color-background)_0_5px,transparent_5.5px)] after:bg-[length:16px_8px] max-lg:order-1 max-sm:min-h-[320px]"
       aria-labelledby="receipt-title" aria-live="polite">
-      <div class="flex items-start justify-between gap-4 border-b border-dashed border-border p-5 max-sm:flex-col">
-        <div>
-          <h2 id="receipt-title" class="m-0 inline-flex items-center gap-2 text-xl font-semibold">
-            <svg lucideReceiptText class="size-5" aria-hidden="true"></svg>
-            Nota
-          </h2>
-          <p class="m-0 mt-1 text-sm leading-6 text-muted-foreground">Registre os gastos e adicione quem pagou.</p>
+      <div class="flex items-start justify-between gap-3 border-b border-dashed border-border p-5 max-sm:p-4">
+        <div class="min-w-0">
+          <h2 id="receipt-title" class="m-0 text-xl font-semibold">Nota</h2>
+          <p class="m-0 mt-1 text-sm text-muted-foreground">Registre os gastos e adicione quem pagou.</p>
         </div>
-        <isumi-tag tone="secondary">{{ state.items.length }} item(s)</isumi-tag>
+        <isumi-tag class="shrink-0" tone="secondary">{{ state.items.length }} {{ state.items.length === 1 ? "item" : "itens" }}</isumi-tag>
       </div>
 
       @if (state.items.length === 0 && !savingItemId()) {
@@ -203,289 +171,198 @@
         </isumi-empty-state>
       </div>
       } @else {
-      <div class="px-5 py-4 font-mono text-footnote leading-6">
-        <div class="divide-y divide-dashed divide-border">
+      <div class="grid gap-4 p-5 max-sm:p-4">
+        <div class="grid gap-1.5">
           @for (item of state.items; track item.id) {
           @if (savingItemId() === item.id) {
-          <article class="grid gap-2 py-3" aria-label="Salvando alteracoes do item">
-            <div class="grid grid-cols-[minmax(0,1fr)_auto] gap-3">
+          <article aria-label="Salvando alterações do item">
+            <div class="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-lg bg-secondary px-3 py-2.5">
+              <div class="size-10 animate-pulse rounded-full bg-muted"></div>
               <div class="grid min-w-0 gap-2">
                 <div class="h-4 w-2/5 animate-pulse rounded-sm bg-muted"></div>
                 <div class="h-3 w-3/5 animate-pulse rounded-sm bg-muted"></div>
               </div>
               <div class="h-5 w-20 animate-pulse rounded-sm bg-muted"></div>
             </div>
-
-            <div class="grid gap-2">
-              <div class="grid grid-cols-[minmax(0,1fr)_60px_90px] gap-2 max-sm:grid-cols-[minmax(0,1fr)_auto]">
-                <div class="h-3 w-1/2 animate-pulse rounded-sm bg-muted"></div>
-                <div class="h-3 w-8 animate-pulse rounded-sm bg-muted max-sm:hidden"></div>
-                <div class="h-3 w-16 animate-pulse rounded-sm bg-muted justify-self-end"></div>
-              </div>
-              <div class="grid grid-cols-[minmax(0,1fr)_60px_90px] gap-2 max-sm:grid-cols-[minmax(0,1fr)_auto]">
-                <div class="h-3 w-2/3 animate-pulse rounded-sm bg-muted"></div>
-                <div class="h-3 w-8 animate-pulse rounded-sm bg-muted max-sm:hidden"></div>
-                <div class="h-3 w-14 animate-pulse rounded-sm bg-muted justify-self-end"></div>
-              </div>
-            </div>
           </article>
           } @else {
-          <article class="grid gap-2 py-3 transition-opacity" [class.opacity-50]="deletingItemId() === item.id"
+          <article class="grid gap-2 rounded-lg bg-secondary px-3 py-2.5 transition-opacity" [class.opacity-50]="deletingItemId() === item.id"
             [attr.aria-busy]="deletingItemId() === item.id ? true : null">
-            <div class="grid grid-cols-[minmax(0,1fr)_auto] gap-3">
+            <div class="grid grid-cols-[auto_minmax(0,1fr)_auto_auto] items-center gap-3 max-sm:grid-cols-[auto_minmax(0,1fr)_auto]">
+              <isumi-avatar size="lg" [src]="participantPicture(item.payerParticipantId)" [name]="participantName(item.payerParticipantId)" />
               <div class="min-w-0">
-                <div class="flex min-w-0 items-center gap-2">
-                  <h3 class="m-0 truncate font-sans text-sm font-medium">{{ item.description }}</h3>
-                  @if (isItemPaid(item)) {
-                  <span class="shrink-0 rounded-full bg-success/15 px-2 py-0.5 font-sans text-caption font-semibold tracking-wide text-on-success">
-                    PAGO
-                  </span>
-                  }
-                </div>
-                <p class="m-0 min-w-0 text-muted-foreground">
-                  <span class="block truncate sm:inline">Pago por {{ participantName(item.payerParticipantId) }}</span>
-                  <span class="hidden sm:inline"> em </span>
-                  <time class="block whitespace-nowrap sm:inline" [dateTime]="item.createdAt">
-                    {{ item.createdAt | date: "dd/MM/yyyy HH:mm" }}
-                  </time>
+                <h3 class="m-0 truncate text-sm font-medium">{{ item.description }}</h3>
+                <p class="m-0 text-xs text-muted-foreground">
+                  Pago por {{ participantName(item.payerParticipantId) }} em
+                  <time class="whitespace-nowrap" [dateTime]="item.createdAt">{{ item.createdAt | date: "dd/MM/yyyy HH:mm" }}</time>
                 </p>
               </div>
-              <strong class="text-right font-sans text-base">{{ money(item.amountCents) }}</strong>
+              <div class="grid justify-items-end gap-1">
+                <strong class="text-sm tabular-nums">{{ money(item.amountCents) }}</strong>
+                @if (isItemPaid(item)) {
+                <isumi-tag size="small" tone="emerald">Pago</isumi-tag>
+                }
+              </div>
+              <span class="flex justify-end gap-1 max-sm:col-span-3">
+                <isumi-button variant="ghost" size="sm" iconOnly ariaLabel="Editar item"
+                  [disabled]="deletingItemId() === item.id" (click)="editItem(item)">
+                  <svg icon lucidePencil class="size-4" aria-hidden="true"></svg>
+                  Editar
+                </isumi-button>
+                <isumi-button variant="ghost-destructive" size="sm" iconOnly ariaLabel="Remover item"
+                  [loading]="deletingItemId() === item.id" (click)="deleteItem(item)">
+                  <svg icon lucideTrash2 class="size-4" aria-hidden="true"></svg>
+                  Remover
+                </isumi-button>
+              </span>
             </div>
 
-            <div class="grid gap-1 text-muted-foreground">
+            <div class="grid gap-1.5 text-footnote text-muted-foreground">
               @for (split of item.splits; track split.participantId) {
-              <div class="grid grid-cols-[minmax(0,1fr)_60px_minmax(100px,auto)] items-center gap-2 max-sm:grid-cols-[minmax(0,1fr)_auto]"
-                [class.opacity-60]="split.paid">
+              <div class="grid grid-cols-[minmax(0,1fr)_3rem_auto] items-center gap-2 max-sm:grid-cols-[minmax(0,1fr)_auto]">
                 <span class="truncate">{{ participantName(split.participantId) }}</span>
-                <span class="text-right max-sm:hidden">{{ split.shareUnits }}x</span>
-                <div class="flex items-center justify-end gap-2">
-                  <span class="text-right">{{ money(split.amountCents) }}</span>
+                <span class="text-right tabular-nums max-sm:hidden">{{ split.shareUnits }}x</span>
+                <div class="flex min-w-[13rem] items-center justify-end gap-2 max-sm:min-w-0">
+                  <span class="tabular-nums">{{ money(split.amountCents) }}</span>
                   @if (isItemSplitAutomaticallyPaid(item, split)) {
-                  <span class="text-caption font-medium text-success">Pago automático</span>
+                  <isumi-tag size="small" tone="emerald">Pago automático</isumi-tag>
                   } @else if (canUpdateItemSplitPayment(item, split)) {
-                  <isumi-checkbox variant="secondary" [checked]="split.paid"
+                  <isumi-checkbox variant="success" [checked]="split.paid"
                     [disabled]="saving() && !isItemPaymentSaving(item, split)" [loading]="isItemPaymentSaving(item, split)"
                     [ariaLabel]="(split.paid ? 'Desmarcar' : 'Marcar') + ' parte de ' + participantName(split.participantId) + ' como paga'"
                     (checkedChange)="updateItemSplitPaid(item, split, $event)">
                     <span class="sr-only">{{ split.paid ? "Desmarcar" : "Marcar" }} parte de {{ participantName(split.participantId) }} como paga</span>
                   </isumi-checkbox>
                   } @else {
-                  <span class="text-caption font-medium" [class.text-success]="split.paid"
-                    [class.text-warning]="!split.paid">
-                    {{ split.paid ? "Pago" : "Pendente" }}
-                  </span>
+                  <isumi-tag size="small" [tone]="split.paid ? 'emerald' : 'amber'">{{ split.paid ? "Pago" : "Pendente" }}</isumi-tag>
                   }
                 </div>
               </div>
               }
             </div>
-
-            <footer class="flex justify-end gap-1">
-              <isumi-button variant="ghost" size="sm" iconOnly ariaLabel="Editar item"
-                [disabled]="deletingItemId() === item.id" (click)="editItem(item)">
-                <svg icon lucidePencil class="size-4" aria-hidden="true"></svg>
-                Editar
-              </isumi-button>
-              <isumi-button variant="ghost-destructive" size="sm" iconOnly ariaLabel="Remover item"
-                [loading]="deletingItemId() === item.id" (click)="deleteItem(item)">
-                <svg icon lucideTrash2 class="size-4" aria-hidden="true"></svg>
-                Remover
-              </isumi-button>
-            </footer>
           </article>
           }
           }
 
           @if (savingItemId() === "new") {
-          <article class="grid gap-2 py-3" aria-label="Salvando item na nota">
-            <div class="grid grid-cols-[minmax(0,1fr)_auto] gap-3">
+          <article aria-label="Salvando item na nota">
+            <div class="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-lg bg-secondary px-3 py-2.5">
+              <div class="size-10 animate-pulse rounded-full bg-muted"></div>
               <div class="grid min-w-0 gap-2">
                 <div class="h-4 w-2/5 animate-pulse rounded-sm bg-muted"></div>
                 <div class="h-3 w-3/5 animate-pulse rounded-sm bg-muted"></div>
               </div>
               <div class="h-5 w-20 animate-pulse rounded-sm bg-muted"></div>
             </div>
-
-            <div class="grid gap-2">
-              <div class="grid grid-cols-[minmax(0,1fr)_60px_90px] gap-2 max-sm:grid-cols-[minmax(0,1fr)_auto]">
-                <div class="h-3 w-1/2 animate-pulse rounded-sm bg-muted"></div>
-                <div class="h-3 w-8 animate-pulse rounded-sm bg-muted max-sm:hidden"></div>
-                <div class="h-3 w-16 animate-pulse rounded-sm bg-muted justify-self-end"></div>
-              </div>
-              <div class="grid grid-cols-[minmax(0,1fr)_60px_90px] gap-2 max-sm:grid-cols-[minmax(0,1fr)_auto]">
-                <div class="h-3 w-2/3 animate-pulse rounded-sm bg-muted"></div>
-                <div class="h-3 w-8 animate-pulse rounded-sm bg-muted max-sm:hidden"></div>
-                <div class="h-3 w-14 animate-pulse rounded-sm bg-muted justify-self-end"></div>
-              </div>
-            </div>
           </article>
           }
         </div>
 
         @if (state.items.length > 0) {
-        <footer class="grid gap-3 border-t border-dashed border-border pt-4 font-sans">
-          <div class="grid grid-cols-[minmax(0,1fr)_auto] gap-3">
-            <span class="font-medium">Total</span>
-            <strong class="text-xl">{{ money(state.totalCents) }}</strong>
-          </div>
+        <footer class="flex items-baseline justify-between gap-3 border-t border-dashed border-border pt-4">
+          <span class="text-sm font-medium">Total</span>
+          <strong class="text-xl tabular-nums">{{ money(state.totalCents) }}</strong>
         </footer>
         }
       </div>
       }
     </section>
   </div>
-  } @else if (loading()) {
-  <div class="grid gap-4" aria-label="Carregando sala">
-    <header class="rounded-lg bg-card p-5 text-card-foreground">
-      <div class="grid gap-5">
-        <div class="flex items-start justify-between gap-4 max-lg:flex-col">
-          <div class="grid w-full max-w-xl gap-2">
-            <div class="h-4 w-24 animate-pulse rounded-sm bg-muted"></div>
-            <div class="mt-1 h-9 w-3/5 animate-pulse rounded-sm bg-muted max-sm:h-8"></div>
-            <div class="mt-1 h-4 w-full animate-pulse rounded-sm bg-muted"></div>
-            <div class="h-4 w-4/5 animate-pulse rounded-sm bg-muted"></div>
-          </div>
-          <div class="flex gap-2 max-md:w-full">
-            <div class="size-10 shrink-0 animate-pulse rounded-sm bg-muted"></div>
-            <div class="size-10 shrink-0 animate-pulse rounded-sm bg-muted"></div>
-            <div class="h-10 w-36 shrink-0 animate-pulse rounded-sm bg-muted max-md:flex-1"></div>
-          </div>
-        </div>
 
-        <div
-          class="grid grid-cols-[1.25fr_repeat(3,1fr)] overflow-hidden rounded-md bg-secondary text-sm max-md:grid-cols-2 max-sm:grid-cols-1">
-          <div class="grid gap-2 border-r border-border p-3 max-md:border-b max-sm:border-r-0">
-            <div class="h-3 w-20 animate-pulse rounded-sm bg-muted"></div>
-            <div class="h-5 w-24 animate-pulse rounded-sm bg-muted"></div>
-          </div>
-          <div class="grid gap-2 border-r border-border p-3 max-md:border-b max-md:border-r-0">
-            <div class="h-3 w-20 animate-pulse rounded-sm bg-muted"></div>
-            <div class="h-5 w-24 animate-pulse rounded-sm bg-muted"></div>
-          </div>
-          <div class="grid gap-2 border-r border-border p-3 max-sm:border-b max-sm:border-r-0">
-            <div class="h-3 w-20 animate-pulse rounded-sm bg-muted"></div>
-            <div class="h-5 w-24 animate-pulse rounded-sm bg-muted"></div>
-          </div>
-          <div class="grid gap-2 p-3">
-            <div class="h-3 w-20 animate-pulse rounded-sm bg-muted"></div>
-            <div class="h-5 w-24 animate-pulse rounded-sm bg-muted"></div>
-          </div>
-        </div>
+  <button type="button"
+    class="fab-autohide fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] right-4 z-40 hidden size-12 items-center justify-center rounded-full border-0 bg-primary/85 text-primary-foreground shadow-2xl shadow-black/15 backdrop-blur-md transition-colors hover:bg-primary focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 disabled:saturate-50 max-sm:inline-flex"
+    aria-label="Adicionar item" [disabled]="saving() || state.participants.length === 0" (click)="openNewItemModal()">
+    <svg lucidePlus class="size-5" aria-hidden="true"></svg>
+  </button>
+  } @else if (loading()) {
+  <div class="grid gap-4" aria-label="Carregando sala" aria-busy="true">
+    <div class="flex items-end justify-between gap-4 pb-2 max-md:flex-col max-md:items-start">
+      <div class="grid w-full max-w-md gap-2">
+        <div class="h-4 w-24 animate-pulse rounded-sm bg-secondary"></div>
+        <div class="h-10 w-3/5 animate-pulse rounded-sm bg-secondary max-sm:h-8"></div>
       </div>
-    </header>
+      <div class="flex gap-2">
+        <div class="size-10 animate-pulse rounded-md bg-secondary"></div>
+        <div class="size-10 animate-pulse rounded-md bg-secondary"></div>
+        <div class="h-10 w-36 animate-pulse rounded-md bg-secondary max-sm:hidden"></div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-2 gap-3 max-sm:gap-2 lg:grid-cols-4">
+      @for (card of [1, 2, 3, 4]; track card) {
+      <span class="h-[4.25rem] animate-pulse rounded-xl bg-card max-sm:h-16"></span>
+      }
+    </div>
 
     <div class="grid grid-cols-[minmax(340px,380px)_minmax(0,1fr)] gap-4 max-lg:grid-cols-1">
       <aside class="grid content-start gap-4 max-lg:order-2">
-        <section class="rounded-lg bg-card p-5">
-          <div class="mb-4 flex items-center justify-between gap-3">
-            <div class="h-5 w-40 animate-pulse rounded-sm bg-muted"></div>
-            <div class="h-7 w-28 animate-pulse rounded-full bg-muted"></div>
+        <section class="grid gap-4 rounded-xl bg-card p-5 max-sm:p-4">
+          <div class="flex items-center justify-between gap-3">
+            <div class="h-6 w-40 animate-pulse rounded-sm bg-secondary"></div>
+            <div class="h-7 w-24 animate-pulse rounded-md bg-secondary"></div>
           </div>
-          <div class="mb-4 grid grid-cols-2 overflow-hidden rounded-md bg-secondary">
-            <div class="grid gap-2 p-3">
-              <div class="h-3 w-20 animate-pulse rounded-sm bg-muted"></div>
-              <div class="h-6 w-28 animate-pulse rounded-sm bg-muted"></div>
-            </div>
-            <div class="grid gap-2 p-3">
-              <div class="h-3 w-14 animate-pulse rounded-sm bg-muted"></div>
-              <div class="h-5 w-24 animate-pulse rounded-sm bg-muted"></div>
-            </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div class="h-[3.75rem] animate-pulse rounded-lg bg-secondary"></div>
+            <div class="h-[3.75rem] animate-pulse rounded-lg bg-secondary"></div>
           </div>
-          <div class="grid gap-2">
+          <div class="grid gap-1.5">
             @for (row of [1, 2, 3]; track row) {
-            <div class="grid gap-3 rounded-md bg-secondary p-3">
-              <div class="flex items-start justify-between gap-3">
-                <div class="size-5 animate-pulse rounded-sm bg-muted"></div>
-                <div class="h-5 w-28 animate-pulse rounded-sm bg-muted"></div>
+            <div class="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-lg bg-secondary px-3 py-2.5">
+              <div class="size-10 animate-pulse rounded-full bg-muted"></div>
+              <div class="grid min-w-0 gap-2">
+                <div class="h-4 w-2/5 animate-pulse rounded-sm bg-muted"></div>
+                <div class="h-3 w-3/5 animate-pulse rounded-sm bg-muted"></div>
               </div>
-              <div class="grid grid-cols-[minmax(0,1fr)_28px_minmax(0,1fr)] items-center gap-2">
-                <div class="h-4 w-full animate-pulse rounded-sm bg-muted"></div>
-                <div class="size-7 animate-pulse rounded-full bg-muted"></div>
-                <div class="h-4 w-full animate-pulse rounded-sm bg-muted"></div>
-              </div>
-              <div class="flex items-center justify-between gap-3">
-                <div class="h-3 w-32 animate-pulse rounded-sm bg-muted"></div>
-                <div class="h-3 w-16 animate-pulse rounded-sm bg-muted"></div>
-              </div>
+              <div class="h-5 w-20 animate-pulse rounded-sm bg-muted"></div>
             </div>
             }
           </div>
         </section>
 
-        <section class="rounded-lg bg-card p-5">
-          <div class="mb-4 flex items-center justify-between gap-3">
-            <div class="h-5 w-32 animate-pulse rounded-sm bg-muted"></div>
-            <div class="h-6 w-10 animate-pulse rounded-full bg-muted"></div>
+        <section class="grid gap-4 rounded-xl bg-card p-5 max-sm:p-4">
+          <div class="flex items-center justify-between gap-3">
+            <div class="h-6 w-40 animate-pulse rounded-sm bg-secondary"></div>
+            <div class="h-7 w-24 animate-pulse rounded-md bg-secondary"></div>
           </div>
-          <div class="mb-3 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
-            <div class="h-9 animate-pulse rounded-sm bg-muted"></div>
-            <div class="size-9 animate-pulse rounded-sm bg-muted"></div>
-          </div>
-          <div class="divide-y divide-border">
+          <div class="h-9 animate-pulse rounded-sm bg-secondary"></div>
+          <div class="grid gap-1.5">
             @for (row of [1, 2, 3]; track row) {
-            <div class="py-4">
-              <div
-                class="grid grid-cols-[minmax(0,1fr)_auto_32px] items-start gap-3 max-[380px]:grid-cols-[minmax(0,1fr)_32px]">
-                <div class="flex min-w-0 items-center gap-3">
-                  <div class="size-8 animate-pulse rounded-full bg-muted"></div>
-                  <div class="grid min-w-0 gap-2">
-                    <div class="h-4 w-28 animate-pulse rounded-sm bg-muted"></div>
-                    <div class="h-3 w-16 animate-pulse rounded-sm bg-muted"></div>
-                  </div>
-                </div>
-                <div
-                  class="grid justify-items-end gap-2 max-[380px]:col-start-1 max-[380px]:row-start-2 max-[380px]:mt-2 max-[380px]:justify-items-start">
-                  <div class="h-5 w-24 animate-pulse rounded-sm bg-muted"></div>
-                  <div class="h-3 w-28 animate-pulse rounded-sm bg-muted"></div>
-                </div>
-                <div class="size-8 animate-pulse rounded-sm bg-muted"></div>
+            <div class="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-lg bg-secondary px-3 py-2.5">
+              <div class="size-10 animate-pulse rounded-full bg-muted"></div>
+              <div class="grid min-w-0 gap-2">
+                <div class="h-4 w-2/5 animate-pulse rounded-sm bg-muted"></div>
+                <div class="h-3 w-3/5 animate-pulse rounded-sm bg-muted"></div>
               </div>
+              <div class="h-5 w-20 animate-pulse rounded-sm bg-muted"></div>
             </div>
             }
           </div>
         </section>
       </aside>
 
-      <section class="relative overflow-hidden rounded-lg bg-popover text-popover-foreground before:pointer-events-none before:absolute before:left-0 before:top-0 before:h-2 before:w-full before:-translate-y-1 before:bg-[radial-gradient(circle_at_8px_8px,var(--color-background)_0_5px,transparent_5.5px)] before:bg-[length:16px_8px] after:pointer-events-none after:absolute after:bottom-0 after:left-0 after:h-2 after:w-full after:translate-y-1 after:rotate-180 after:bg-[radial-gradient(circle_at_8px_8px,var(--color-background)_0_5px,transparent_5.5px)] after:bg-[length:16px_8px] max-lg:order-1">
-        <div class="flex items-start justify-between gap-4 border-b border-dashed border-border p-5 max-sm:flex-col">
-          <div class="grid w-full max-w-md gap-2">
-            <div class="h-6 w-40 animate-pulse rounded-sm bg-muted"></div>
-            <div class="h-4 w-full animate-pulse rounded-sm bg-muted"></div>
-          </div>
-          <div class="h-6 w-20 animate-pulse rounded-sm bg-muted"></div>
+      <section class="relative self-start overflow-hidden rounded-xl bg-card before:pointer-events-none before:absolute before:left-0 before:top-0 before:h-2 before:w-full before:-translate-y-1 before:bg-[radial-gradient(circle_at_8px_8px,var(--color-background)_0_5px,transparent_5.5px)] before:bg-[length:16px_8px] after:pointer-events-none after:absolute after:bottom-0 after:left-0 after:h-2 after:w-full after:translate-y-1 after:rotate-180 after:bg-[radial-gradient(circle_at_8px_8px,var(--color-background)_0_5px,transparent_5.5px)] after:bg-[length:16px_8px] max-lg:order-1">
+        <div class="grid gap-2 border-b border-dashed border-border p-5 max-sm:p-4">
+          <div class="h-6 w-24 animate-pulse rounded-sm bg-secondary"></div>
+          <div class="h-4 w-64 max-w-full animate-pulse rounded-sm bg-secondary"></div>
         </div>
-
-        <div class="px-5 py-4 font-mono text-footnote leading-6">
-          <div class="divide-y divide-dashed divide-border">
-            @for (item of [1, 2, 3, 4]; track item) {
-            <article class="grid gap-2 py-3">
-              <div class="grid grid-cols-[minmax(0,1fr)_90px] gap-3">
-                <div class="grid gap-2">
-                  <div class="h-4 w-3/5 animate-pulse rounded-sm bg-muted"></div>
-                  <div class="h-3 w-4/5 animate-pulse rounded-sm bg-muted"></div>
-                </div>
-                <div class="h-5 w-20 animate-pulse rounded-sm bg-muted justify-self-end"></div>
-              </div>
-              <div class="grid gap-1">
-                <div class="h-3 w-full animate-pulse rounded-sm bg-muted"></div>
-                <div class="h-3 w-5/6 animate-pulse rounded-sm bg-muted"></div>
-              </div>
-            </article>
-            }
+        <div class="grid gap-1.5 p-5 max-sm:p-4">
+          @for (row of [1, 2, 3, 4]; track row) {
+          <div class="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-lg bg-secondary px-3 py-2.5">
+            <div class="size-10 animate-pulse rounded-full bg-muted"></div>
+            <div class="grid min-w-0 gap-2">
+              <div class="h-4 w-2/5 animate-pulse rounded-sm bg-muted"></div>
+              <div class="h-3 w-3/5 animate-pulse rounded-sm bg-muted"></div>
+            </div>
+            <div class="h-5 w-20 animate-pulse rounded-sm bg-muted"></div>
           </div>
-          <footer class="grid gap-3 border-t border-dashed border-border pt-4">
-            <div class="h-4 w-full animate-pulse rounded-sm bg-muted"></div>
-            <div class="h-4 w-4/5 animate-pulse rounded-sm bg-muted"></div>
-            <div class="h-6 w-2/3 animate-pulse rounded-sm bg-muted"></div>
-          </footer>
+          }
         </div>
       </section>
     </div>
   </div>
   } @else if (error()) {
   <isumi-empty-state title="Não foi possível abrir esta sala"
-    description="O link pode estar incorreto, a sala pode ter sido removida ou talvez voce nao tenha acesso a ela. Tente carregar novamente ou volte para suas salas.">
+    description="O link pode estar incorreto, a sala pode ter sido removida ou talvez você não tenha acesso a ela. Tente carregar novamente ou volte para suas salas.">
     <svg icon lucideFrown class="size-5" aria-hidden="true"></svg>
   </isumi-empty-state>
   }

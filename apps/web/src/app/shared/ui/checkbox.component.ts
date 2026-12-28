@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, booleanAttribute, computed, input, output } from "@angular/core";
 
-export type IsumiCheckboxVariant = "primary" | "secondary";
+export type IsumiCheckboxVariant = "primary" | "secondary" | "success";
 
 @Component({
   selector: "isumi-checkbox",
@@ -19,7 +19,7 @@ export type IsumiCheckboxVariant = "primary" | "secondary";
         @if (loading()) {
           <span class="size-3 animate-spin rounded-full border-2 border-current border-t-transparent text-muted-foreground" aria-hidden="true"></span>
         } @else if (checked()) {
-          <svg class="size-3.5 text-primary-foreground" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <svg class="size-3.5" [class]="variant() === 'success' ? 'text-on-success' : 'text-primary-foreground'" viewBox="0 0 16 16" fill="none" aria-hidden="true">
             <path d="M3.5 8.5 6.5 11.5 12.5 4.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
           </svg>
         }
@@ -46,7 +46,8 @@ export class IsumiCheckboxComponent {
   readonly boxClasses = computed(() => {
     const checkedClasses: Record<IsumiCheckboxVariant, string> = {
       primary: "border-primary bg-primary",
-      secondary: "border-border bg-card"
+      secondary: "border-border bg-card",
+      success: "border-transparent bg-success/15"
     };
 
     if (this.disabled() || this.loading()) {

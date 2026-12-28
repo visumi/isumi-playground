@@ -1,6 +1,5 @@
-import { DatePipe, NgClass, NgComponentOutlet } from "@angular/common";
+import { NgClass, NgComponentOutlet } from "@angular/common";
 import { ChangeDetectionStrategy, Component, Signal, Type, computed, signal } from "@angular/core";
-import { FormsModule } from "@angular/forms";
 import {
   LucideBedDouble,
   LucideCalendarDays,
@@ -17,7 +16,8 @@ import { TripDay, TripPlaceCategory } from "../../core/api/api.types";
 import {
   IsumiButtonComponent,
   IsumiCheckboxComponent,
-  IsumiSelectDirective,
+  IsumiChoiceOption,
+  IsumiChoiceSelectComponent,
   injectIsumiModalData,
   injectIsumiModalRef
 } from "../../shared/ui";
@@ -52,15 +52,12 @@ const MAP_CATEGORY_VISUALS: Record<TripPlaceCategory, {
   selector: "isumi-trip-general-map-modal",
   standalone: true,
   imports: [
-    DatePipe,
-    FormsModule,
     NgClass,
     NgComponentOutlet,
     IsumiButtonComponent,
     IsumiCheckboxComponent,
-    IsumiSelectDirective,
+    IsumiChoiceSelectComponent,
     LucideBedDouble,
-    LucideCalendarDays,
     LucideMap,
     LucideMapPin,
     LucideX,
@@ -89,38 +86,19 @@ const MAP_CATEGORY_VISUALS: Record<TripPlaceCategory, {
       </header>
 
       <div class="grid min-h-0 grid-cols-[minmax(0,1fr)_minmax(19rem,26rem)] gap-4 max-lg:grid-cols-1 max-lg:grid-rows-[minmax(18rem,1fr)_minmax(16rem,0.95fr)] max-sm:grid-rows-[minmax(16rem,1fr)_minmax(13rem,0.85fr)] max-sm:pb-4">
-        <section class="min-h-0 overflow-hidden rounded-lg bg-background">
+        <section class="min-h-0 overflow-hidden rounded-xl bg-background">
           <isumi-trip-day-map [points]="mapData.points()" [highlightedPlaceIds]="selectedPlaceIds()"
             (pointSelected)="togglePoint($event)" />
         </section>
 
-        <aside class="grid min-h-0 overflow-hidden rounded-lg bg-secondary/55"
+        <aside class="grid min-h-0 overflow-hidden rounded-xl bg-background/45"
           [ngClass]="readOnly() ? 'grid-rows-[auto_minmax(0,1fr)]' : 'grid-rows-[auto_auto_minmax(0,1fr)] max-sm:grid-rows-[auto_auto]'">
-          <div class="border-b border-border/70 px-4 py-3">
-            <strong class="inline-flex items-center gap-2 text-sm font-semibold">
-              <span class="grid size-8 shrink-0 place-items-center rounded-md bg-primary/15 text-on-primary">
-                <svg lucideMapPin class="size-4" aria-hidden="true"></svg>
-              </span>
-              Pontos no mapa
-            </strong>
-          </div>
+          <h3 class="m-0 px-4 pt-3 text-base font-semibold">Pontos no mapa</h3>
 
           @if (!readOnly()) {
-          <form class="grid gap-3 border-b border-border/70 px-4 py-3 max-sm:border-b-0" (submit)="submitAllocation($event)">
-            <label class="grid gap-2">
-              <span class="inline-flex items-center gap-2 text-xs font-medium text-subtle">
-                <svg lucideCalendarDays class="size-3.5" aria-hidden="true"></svg>
-                Enviar selecionados para o dia
-              </span>
-              <select isumiSelect name="generalMapDay" [ngModel]="selectedDayId()"
-                [disabled]="busy()"
-                (ngModelChange)="selectedDayId.set($event)">
-                <option value="">Escolha um dia</option>
-                @for (day of mapData.days; track day.id) {
-                <option [value]="day.id">Dia {{ day.position + 1 }} · {{ day.date | date:"dd/MM" }}</option>
-                }
-              </select>
-            </label>
+          <form class="grid gap-3 p-3" (submit)="submitAllocation($event)">
+            <isumi-choice-select label="Enviar selecionados para o dia" [options]="dayOptions" [disabled]="busy()"
+              [(value)]="selectedDayId" />
 
             <div class="grid gap-2.5">
               <isumi-button fullWidth variant="primary" size="md" type="submit"
@@ -140,12 +118,13 @@ const MAP_CATEGORY_VISUALS: Record<TripPlaceCategory, {
           </form>
           }
 
-          <div class="min-h-0 overflow-y-auto overscroll-contain px-3 pb-3 pt-3"
+          <div class="min-h-0 overflow-y-auto overscroll-contain px-3 pb-3"
+            [class.pt-3]="readOnly()"
             [ngClass]="readOnly() ? '' : 'max-sm:hidden'">
             @if (mapData.points().length > 0) {
-            <ol class="grid gap-2">
+            <ol class="grid gap-1.5">
               @for (entry of mapData.points(); track entry.id) {
-              <li class="grid gap-3 rounded-md bg-background/70 px-3 py-2.5 transition-colors duration-150">
+              <li class="rounded-lg bg-secondary px-3 py-2.5">
                 <div class="flex min-w-0 items-start gap-3">
                   @if (!readOnly() && entry.kind === "place" && entry.placeId) {
                   <isumi-checkbox class="mt-1" [checked]="isSelected(entry.placeId)"
@@ -156,7 +135,7 @@ const MAP_CATEGORY_VISUALS: Record<TripPlaceCategory, {
                   </isumi-checkbox>
                   }
 
-                  <span class="mt-0.5 grid size-8 shrink-0 place-items-center rounded-sm text-xs font-medium"
+                  <span class="mt-0.5 grid size-8 shrink-0 place-items-center rounded-full text-xs font-medium"
                     [ngClass]="badgeClasses(entry)">
                     @if (entry.kind === "lodging") {
                     <svg lucideBedDouble class="size-4" aria-hidden="true"></svg>
@@ -171,7 +150,7 @@ const MAP_CATEGORY_VISUALS: Record<TripPlaceCategory, {
 
                   <div class="min-w-0 flex-1">
                     <div class="flex min-w-0 items-center">
-                      <strong class="block break-words text-sm">{{ entry.name }}</strong>
+                      <strong class="block break-words text-sm font-medium">{{ entry.name }}</strong>
                     </div>
                     <span class="mt-1 flex min-w-0 items-start gap-1.5 break-words text-xs leading-5 text-subtle">
                       <svg lucideMapPin class="mt-0.5 size-3.5 shrink-0 text-subtle" aria-hidden="true"></svg>
@@ -206,6 +185,11 @@ export class TripGeneralMapModalComponent {
   readonly readOnly = computed(() => !!this.data?.readOnly);
   readonly selectedDayId = signal(this.data?.days[0]?.id || "");
   readonly selectedPlaceIds = signal<string[]>([]);
+  readonly dayOptions: IsumiChoiceOption[] = (this.data?.days || []).map((day) => ({
+    value: day.id,
+    label: `Dia ${day.position + 1} · ${day.date.slice(8, 10)}/${day.date.slice(5, 7)}`,
+    icon: LucideCalendarDays
+  }));
   readonly allocating = signal(false);
   readonly removing = signal(false);
 
